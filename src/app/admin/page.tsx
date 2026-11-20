@@ -1,0 +1,129 @@
+import Link from "next/link";
+import { db } from "@/lib/db";
+import { requireStaff, ADMIN_ROLES } from "@/lib/auth";
+import { PageHead, Empty } from "@/components/app/Shell";
+import { Kpi } from "@/components/app/Charts";
+import { TaskCard } from "@/components/app/TaskCard";
+import { DailyChecklist } from "@/components/app/DailyChecklist";
+import { Submit } from "@/components/app/Submit";
+import { logTime } from "@/app/actions/admin";
+import { monthly, projectProfits } from "@/lib/finance";
+import { DAILY_CHECKLIST, ROLE_LABEL } from "@/lib/constants";
+import { dateTime, day, hours, usd } from "@/lib/format";
+
+export default async function AdminHome() {
+  const user = await requireStaff();
+  const today = new Date(); today.setHours(23, 59, 59);
+  const admin = ADMIN_ROLES.includes(user.role);
+  const [myTasks, held, myGoals, weekLogs] = await Promise.all([
+    db.task.findMany({ where: { assigneeId: user.id, status: { not: "DONE" } }, include: { project: true, assignee: true }, orderBy: [{ dueAt: "asc" }] }),
+    db.equipment.findMany({ where: { holderId: user.id } }),
+    db.goal.findMany({ where: { ownerId: user.id } }),
+    db.timeLog.findMany({ where: { userId: user.id, date: { gte: new Date(Date.now() - 7 * 864e5) } } }),
+  ]);
+  const todayTasks = myTasks.filter((t) => !t.dueAt || t.dueAt <= today);
+  const later = myTasks.filter((t) => t.dueAt && t.dueAt > today);
+
+  let overview: React.ReactNode = null;
+  if (admin) {
+    const [rows, profits, overdue, newIdeas, newLeads, lateTasks, team] = await Promise.all([
+      monthly(2),
+      projectProfits(),
+      db.invoice.findMany({ where: { status: { in: ["OVERDUE", "SENT"] }, dueAt: { lt: new Date() } }, include: { client: true } }),
+      db.idea.count({ where: { status: "NEW" } }),
+      db.lead.count({ where: { stage: "NEW" } }),
+      db.task.findMany({ where: { status: { not: "DONE" }, dueAt: { lt: new Date() } }, include: { assignee: true, project: true }, orderBy: { dueAt: "asc" } }),
+      db.user.findMany({ where: { role: { notIn: ["CLIENT", "OWNER"] }, active: true }, include: { tasks: { where: { status: { not: "DONE" } } } } }),
+    ]);
+    const [prev, cur] = rows;
+    const over = profits.filter((p) => p.overBudget && p.status !== "DELIVERED");
+    overview = (
+      <>
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <Kpi label="Income this month" value={usd(cur.income)} delta={prev.income ? `${cur.income >= prev.income ? "+" : ""}${Math.round((cur.income / prev.income - 1) * 100)}% vs last month` : undefined} good={cur.income >= prev.income} />
+          <Kpi label="Profit this month" value={usd(cur.profit)} accent="border-t-yellow" delta={cur.income ? `${Math.round((cur.profit / cur.income) * 100)}% margin` : undefined} good={cur.profit > 0} />
+          <Kpi label="Money to collect" value={usd(overdue.reduce((a, i) => a + i.totalUsd, 0))} accent="border-t-orange" delta={`${overdue.length} late invoice${overdue.length === 1 ? "" : "s"}`} good={!overdue.length} />
+          <Kpi label="New ideas and leads" value={String(newIdeas + newLeads)} accent="border-t-ink" delta={`${newIdeas} ideas, ${newLeads} leads`} good />
+        </div>
+        <div className="mt-5 grid gap-5 lg:grid-cols-3">
+          <div className="card">
+            <div className="card-title">Needs attention</div>
+            <ul className="space-y-2 text-sm">
+              {over.map((p) => <li key={p.id}><span className="pill-r me-2">Over budget</span><Link className="font-semibold hover:text-orange" href={`/admin/projects/${p.id}`}>{p.title}</Link> <span className="text-ink-2">{hours(p.hoursUsed * 60)} of {p.budgetHours} h</span></li>)}
+              {overdue.map((i) => <li key={i.id}><span className="pill-r me-2">Late payment</span>{i.client.company} · {usd(i.totalUsd)} · due {day(i.dueAt)}</li>)}
+              {lateTasks.slice(0, 5).map((t) => <li key={t.id}><span className="pill-o me-2">Late task</span>{t.title} · {t.assignee?.name}</li>)}
+              {!over.length && !overdue.length && !lateTasks.length && <li className="text-ink-2">Nothing urgent. Good day.</li>}
+            </ul>
+          </div>
+          <div className="card lg:col-span-2">
+            <div className="card-title">Team load <Link href="/admin/tasks?who=all" className="text-xs font-bold text-orange">All tasks</Link></div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {team.map((m) => {
+                const late = m.tasks.filter((t) => t.dueAt && t.dueAt < new Date()).length;
+                return (
+                  <Link key={m.id} href={`/admin/tasks?who=${m.id}`} className="rounded-xl bg-panel p-3 hover:bg-grid">
+                    <div className="flex justify-between text-sm"><b>{m.name}</b><span className="text-ink-2">{ROLE_LABEL[m.role]}</span></div>
+                    <div className="bar mt-2"><i style={{ width: `${Math.min(100, m.tasks.length * 20)}%` }} /></div>
+                    <div className="mt-1 text-xs text-ink-2">{m.tasks.length} open tasks{late ? <span className="font-bold text-bad"> · {late} late</span> : null}</div>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+        <h2 className="mb-3 mt-8 text-xl font-black">My tasks</h2>
+      </>
+    );
+  }
+
+  const checklist = DAILY_CHECKLIST[user.role] ?? [];
+  const weekMin = weekLogs.reduce((a, l) => a + l.minutes, 0);
+  return (
+    <>
+      <PageHead title={admin ? `Overview` : `Good day, ${user.name}`} sub={`${today.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })} · ${ROLE_LABEL[user.role]}`}>
+        <Link href="/admin/tasks" className="btn-o btn-sm">Open task board</Link>
+      </PageHead>
+      {overview}
+      <div className="grid gap-5 lg:grid-cols-[2fr_1fr]">
+        <div className="grid content-start gap-3">
+          {!admin && <h2 className="text-lg font-black">Today</h2>}
+          {todayTasks.length === 0 ? <Empty>No tasks for today.</Empty> : todayTasks.map((t) => <TaskCard key={t.id} t={t} />)}
+          {later.length > 0 && <h2 className="mt-3 text-lg font-black">Coming up</h2>}
+          {later.map((t) => <TaskCard key={t.id} t={t} />)}
+        </div>
+        <div className="grid content-start gap-4">
+          {checklist.length > 0 && <div className="card"><div className="card-title">Daily checklist</div><DailyChecklist items={checklist} userId={user.id} /></div>}
+          <form action={logTime} className="card">
+            <div className="card-title">Log hours <span className="text-xs font-semibold text-ink-2">{hours(weekMin)} this week</span></div>
+            <select name="taskId" className="input" aria-label="Task">
+              <option value="">General work</option>
+              {myTasks.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+            </select>
+            <div className="mt-2 flex gap-2">
+              <input name="hours" type="number" step="0.25" min="0.25" max="16" className="input" placeholder="Hours" aria-label="Hours" required />
+              <Submit>Log</Submit>
+            </div>
+            <p className="mt-2 text-xs text-ink-2">Hours feed each project&apos;s real profit.</p>
+          </form>
+          {held.length > 0 && (
+            <div className="card">
+              <div className="card-title">Gear with you</div>
+              {held.map((e) => <div key={e.id} className="flex justify-between py-1 text-sm"><span>{e.name}</span><span className="text-xs text-ink-2">{e.returnBy ? `Return ${dateTime(e.returnBy)}` : ""}</span></div>)}
+            </div>
+          )}
+          {myGoals.length > 0 && (
+            <div className="card">
+              <div className="card-title">My goals</div>
+              {myGoals.map((g) => (
+                <div key={g.id} className="py-1.5">
+                  <div className="flex justify-between text-sm"><span>{g.title}</span><span className="num font-bold">{g.current}/{g.target}{g.unit === "%" ? "%" : ""}</span></div>
+                  <div className="bar mt-1"><i style={{ width: `${Math.min(100, (g.current / g.target) * 100)}%` }} /></div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}

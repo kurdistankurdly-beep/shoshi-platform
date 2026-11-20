@@ -1,0 +1,36 @@
+import Link from "next/link";
+import type { Side } from "@prisma/client";
+import { db } from "@/lib/db";
+import { getDict } from "@/lib/i18n";
+import { PackageCard } from "@/components/site/PackageCard";
+import { Offers } from "@/components/site/Offers";
+import { SIDE_LABEL } from "@/lib/constants";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Packages and offers" };
+
+export default async function Packages({ searchParams }: { searchParams: Promise<{ side?: string }> }) {
+  const { t, locale } = await getDict();
+  const sp = (await searchParams).side?.toUpperCase();
+  const side: Side = sp === "DEV" || sp === "BOTH" ? sp : "PRODUCTION";
+  const packages = await db.package.findMany({ where: { active: true, side }, orderBy: { sortOrder: "asc" } });
+  return (
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-4 py-8">
+        <div>
+          <h1 className="text-4xl font-black">{t.packagesTitle}</h1>
+          <p className="mt-1 text-ink-2">{t.packagesNote}</p>
+        </div>
+        <div className="inline-flex rounded-full border-2 border-ink bg-panel p-1">
+          {(["PRODUCTION", "DEV", "BOTH"] as Side[]).map((s) => (
+            <Link key={s} href={`/packages?side=${s.toLowerCase()}`} className={`rounded-full px-4 py-2 text-sm font-bold ${s === side ? "bg-ink text-white" : ""}`}>
+              {SIDE_LABEL[s]}
+            </Link>
+          ))}
+        </div>
+      </div>
+      <div className="grid gap-5 md:grid-cols-3">{packages.map((p) => <PackageCard key={p.id} p={p} locale={locale} />)}</div>
+      <Offers />
+    </>
+  );
+}

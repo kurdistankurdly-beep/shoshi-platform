@@ -1,0 +1,18 @@
+import { LoginForm } from "./LoginForm";
+
+export const metadata = { title: "Log in" };
+
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const { next } = await searchParams;
+  return (
+    <>
+      <LoginForm next={next} />
+      {process.env.NODE_ENV !== "production" || process.env.SHOW_DEMO_LOGINS === "1" ? (
+        <div className="mt-6 rounded-xl bg-panel p-3 text-xs text-ink-2">
+          <b className="text-ink">Demo accounts</b> (password <code>shoshi123</code>): owner@shoshi.local, manager@shoshi.local, aram@shoshi.local (videographer),
+          shilan@shoshi.local (editor), rebaz@shoshi.local (designer), karwan@shoshi.local (developer), lana@client.local (client)
+        </div>
+      ) : null}
+    </>
+  );
+}

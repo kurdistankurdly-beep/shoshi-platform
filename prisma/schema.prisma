@@ -1,0 +1,422 @@
+// Shoshi platform data model.
+// One database serves the public site, the client portal and the back office.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER
+  MANAGER
+  VIDEOGRAPHER
+  EDITOR
+  DESIGNER
+  DEVELOPER
+  CLIENT
+}
+
+enum Side {
+  PRODUCTION
+  DEV
+  BOTH
+}
+
+enum ProjectStatus {
+  BRIEF
+  IN_PROGRESS
+  REVIEW
+  DELIVERED
+  CANCELLED
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+enum Priority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum IdeaStatus {
+  NEW
+  QUOTED
+  ACCEPTED
+  DECLINED
+}
+
+enum LeadStage {
+  NEW
+  QUOTE_SENT
+  NEGOTIATING
+  WON
+  LOST
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+enum TxType {
+  INCOME
+  EXPENSE
+}
+
+enum GoalStatus {
+  ON_TRACK
+  AT_RISK
+  BEHIND
+  DONE
+}
+
+enum EquipmentStatus {
+  AVAILABLE
+  CHECKED_OUT
+  REPAIR
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  phone        String?
+  role         Role     @default(CLIENT)
+  locale       String   @default("en")
+  active       Boolean  @default(true)
+  hourlyCost   Int      @default(0) // staff cost per hour in USD, used for project profit
+  monthlySalary Int     @default(0)
+  createdAt    DateTime @default(now())
+
+  client        Client?
+  tasks         Task[]         @relation("TaskAssignee")
+  createdTasks  Task[]         @relation("TaskCreator")
+  timeLogs      TimeLog[]
+  comments      Comment[]
+  ideas         Idea[]
+  files         FileAsset[]
+  leadsOwned    Lead[]
+  goalsOwned    Goal[]
+  equipmentHeld Equipment[]
+  notifications Notification[]
+  managedProjects Project[]    @relation("ProjectManager")
+}
+
+model Client {
+  id        String   @id @default(cuid())
+  userId    String?  @unique
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  company   String
+  contact   String
+  phone     String?
+  email     String?
+  city      String?
+  industry  String?
+  points    Int      @default(0) // loyalty points
+  brandKit  Json?    // { colors: string[], fonts: string[], logoFileId?: string }
+  notes     String?
+  createdAt DateTime @default(now())
+
+  projects Project[]
+  invoices Invoice[]
+  ideas    Idea[]
+  files    FileAsset[]
+  subscriptions Subscription[]
+}
+
+model Package {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  side        Side
+  nameEn      String
+  nameKu      String?
+  nameAr      String?
+  descEn      String?
+  descKu      String?
+  descAr      String?
+  priceUsd    Int?     // null = "ask for quote"
+  priceUnit   String   @default("month") // month | once | event | from
+  features    Json     // { en: string[], ku?: string[], ar?: string[] }
+  popular     Boolean  @default(false)
+  active      Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  subscriptions Subscription[]
+  projects      Project[]
+}
+
+model Subscription {
+  id        String   @id @default(cuid())
+  clientId  String
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  packageId String
+  package   Package  @relation(fields: [packageId], references: [id])
+  startDate DateTime @default(now())
+  endDate   DateTime?
+  priceUsd  Int
+  active    Boolean  @default(true)
+}
+
+model Offer {
+  id        String   @id @default(cuid())
+  side      Side
+  titleEn   String
+  titleKu   String?
+  titleAr   String?
+  bodyEn    String
+  bodyKu    String?
+  bodyAr    String?
+  badge     String?
+  endsAt    DateTime?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model PortfolioItem {
+  id        String   @id @default(cuid())
+  side      Side
+  title     String
+  category  String   // reel, brand, event, web, app, system, hardware
+  client    String?
+  summary   String?
+  color     String   @default("teal")
+  url       String?
+  featured  Boolean  @default(false)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model Project {
+  id          String        @id @default(cuid())
+  code        String        @unique
+  title       String
+  side        Side
+  service     String        // video, montage, design, web, app, system, hardware
+  status      ProjectStatus @default(BRIEF)
+  stage       Int           @default(0) // index into the side's stage list
+  clientId    String
+  client      Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  packageId   String?
+  package     Package?      @relation(fields: [packageId], references: [id])
+  managerId   String?
+  manager     User?         @relation("ProjectManager", fields: [managerId], references: [id])
+  priceUsd    Int           @default(0)
+  budgetHours Int           @default(0)
+  extraCostUsd Int          @default(0) // gear rental, travel, licences
+  startDate   DateTime      @default(now())
+  dueDate     DateTime?
+  brief       String?
+  createdAt   DateTime      @default(now())
+
+  tasks    Task[]
+  comments Comment[]
+  files    FileAsset[]
+  invoices Invoice[]
+  timeLogs TimeLog[]
+  transactions Transaction[]
+  idea     Idea?
+}
+
+model Task {
+  id          String     @id @default(cuid())
+  title       String
+  details     String?
+  status      TaskStatus @default(TODO)
+  priority    Priority   @default(NORMAL)
+  role        Role?      // which role the task is for
+  side        Side       @default(PRODUCTION)
+  assigneeId  String?
+  assignee    User?      @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  creatorId   String?
+  creator     User?      @relation("TaskCreator", fields: [creatorId], references: [id], onDelete: SetNull)
+  projectId   String?
+  project     Project?   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  dueAt       DateTime?
+  location    String?
+  checklist   Json?      // [{ text, done }]
+  completedAt DateTime?
+  createdAt   DateTime   @default(now())
+  timeLogs    TimeLog[]
+}
+
+model TimeLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId String?
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  taskId    String?
+  task      Task?    @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  minutes   Int
+  note      String?
+  date      DateTime @default(now())
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  fileId    String?
+  file      FileAsset? @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body      String
+  atSecond  Float?   // pinned moment in a video
+  x         Float?   // pinned spot on an image (0..1)
+  y         Float?
+  resolved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model FileAsset {
+  id         String   @id @default(cuid())
+  name       String
+  mime       String
+  size       Int
+  path       String   // storage key
+  kind       String   @default("deliverable") // deliverable | draft | reference | studio | brand
+  approved   Boolean  @default(false)
+  projectId  String?
+  project    Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  clientId   String?
+  client     Client?  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  uploaderId String?
+  uploader   User?    @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
+  createdAt  DateTime @default(now())
+  comments   Comment[]
+}
+
+model Idea {
+  id          String     @id @default(cuid())
+  clientId    String?
+  client      Client?    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  authorId    String?
+  author      User?      @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  side        Side
+  service     String?
+  title       String
+  body        String
+  links       String?
+  budgetUsd   Int?
+  aiBrief     String?
+  quoteLowUsd  Int?
+  quoteHighUsd Int?
+  status      IdeaStatus @default(NEW)
+  reply       String?
+  projectId   String?    @unique
+  project     Project?   @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  createdAt   DateTime   @default(now())
+}
+
+model Lead {
+  id        String    @id @default(cuid())
+  name      String
+  company   String?
+  phone     String?
+  email     String?
+  side      Side
+  service   String?
+  valueUsd  Int       @default(0)
+  monthly   Boolean   @default(false)
+  stage     LeadStage @default(NEW)
+  source    String?   // website quote, instagram, referral, walk-in
+  note      String?
+  ownerId   String?
+  owner     User?     @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Invoice {
+  id        String        @id @default(cuid())
+  number    String        @unique
+  clientId  String
+  client    Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  projectId String?
+  project   Project?      @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  items     Json          // [{ text, qty, priceUsd }]
+  totalUsd  Int
+  status    InvoiceStatus @default(SENT)
+  issuedAt  DateTime      @default(now())
+  dueAt     DateTime
+  paidAt    DateTime?
+  method    String?       // cash, FIB, Qi Card, ZainCash, bank
+}
+
+model Transaction {
+  id        String   @id @default(cuid())
+  type      TxType
+  side      Side
+  category  String   // income: package, project, other; expense: salaries, equipment, rent, software, marketing, transport, other
+  amountUsd Int
+  note      String?
+  date      DateTime @default(now())
+  projectId String?
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  invoiceId String?  @unique
+}
+
+model Goal {
+  id        String     @id @default(cuid())
+  side      Side
+  quarter   String     // e.g. 2027-Q1
+  title     String
+  metric    String?    // what is counted
+  target    Float
+  current   Float      @default(0)
+  unit      String?    // %, k, clients
+  status    GoalStatus @default(ON_TRACK)
+  ownerId   String?
+  owner     User?      @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  createdAt DateTime   @default(now())
+}
+
+model PlanItem {
+  id        String   @id @default(cuid())
+  side      Side
+  kind      String   // campaign, risk, idea, milestone
+  title     String
+  detail    String?
+  date      DateTime?
+  level     String?  // for risks: low, medium, high
+  done      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Equipment {
+  id        String          @id @default(cuid())
+  name      String
+  category  String          // camera, lens, light, audio, drone, computer, other
+  serial    String?
+  valueUsd  Int             @default(0)
+  status    EquipmentStatus @default(AVAILABLE)
+  holderId  String?
+  holder    User?           @relation(fields: [holderId], references: [id], onDelete: SetNull)
+  returnBy  DateTime?
+  notes     String?
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String?
+  href      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme {
+  --color-teal: #4bb8d0;
+  --color-teal-d: #2f95ad;
+  --color-teal-l: #e2f4f8;
+  --color-orange: #e8622c;
+  --color-orange-d: #c94e1d;
+  --color-orange-l: #fce6dc;
+  --color-yellow: #f5c842;
+  --color-yellow-l: #fdf3d3;
+  --color-ink: #1f2428;
+  --color-ink-2: #5b6670;
+  --color-ink-3: #2b3238;
+  --color-panel: #f6f9fa;
+  --color-line: #dce5e9;
+  --color-grid: #e7eef1;
+  --color-good: #2e9e62;
+  --color-good-l: #dff3e7;
+  --color-warn: #d9921a;
+  --color-bad: #d2452c;
+  --color-bad-l: #fadfd9;
+  --font-sans: var(--font-montserrat), var(--font-arabic), system-ui, sans-serif;
+}
+
+html { -webkit-tap-highlight-color: transparent; }
+body { @apply bg-white text-ink antialiased; }
+h1, h2, h3 { text-wrap: balance; }
+:focus-visible { outline: 3px solid var(--color-teal); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+[dir="rtl"] body, [dir="rtl"] { font-family: var(--font-arabic), var(--font-montserrat), system-ui, sans-serif; }
+
+@utility gridbg {
+  background-color: #fff;
+  background-image: linear-gradient(var(--color-grid) 1px, transparent 1px), linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+@utility rails {
+  border-inline-start: 14px solid var(--color-teal);
+  border-inline-end: 14px solid var(--color-orange);
+  @media (max-width: 768px) { border-inline-start-width: 6px; border-inline-end-width: 6px; }
+}
+@utility btn { @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition disabled:opacity-50; }
+@utility btn-o { @apply btn bg-orange text-white hover:bg-orange-d; }
+@utility btn-t { @apply btn bg-teal text-white hover:bg-teal-d; }
+@utility btn-k { @apply btn border-2 border-ink bg-white text-ink hover:bg-panel; }
+@utility btn-d { @apply btn bg-ink text-white hover:bg-ink-3; }
+@utility btn-ghost { @apply btn text-ink-2 hover:bg-panel; }
+@utility btn-sm { @apply px-3.5 py-1.5 text-xs; }
+@utility card { @apply rounded-2xl border border-line bg-white p-5; }
+@utility card-title { @apply mb-3 flex items-center justify-between gap-2 text-base font-extrabold; }
+@utility pill { @apply inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide; }
+@utility pill-t { @apply pill bg-teal-l text-teal-d; }
+@utility pill-o { @apply pill bg-orange-l text-orange-d; }
+@utility pill-y { @apply pill bg-yellow-l text-[#8a6a0a]; }
+@utility pill-g { @apply pill bg-good-l text-good; }
+@utility pill-r { @apply pill bg-bad-l text-bad; }
+@utility pill-k { @apply pill bg-[#eef1f3] text-ink-2; }
+@utility input { @apply w-full rounded-xl border-[1.5px] border-line bg-white px-3 py-2.5 text-sm outline-none focus:border-teal; }
+@utility label { @apply mb-1.5 mt-3 block text-[13px] font-bold; }
+@utility tbl {
+  @apply w-full border-collapse text-sm;
+  & th { @apply border-b-2 border-line px-2.5 py-2 text-start text-[11px] font-bold uppercase tracking-wide text-ink-2; }
+  & td { @apply border-b border-line px-2.5 py-2.5 align-middle; }
+}
+@utility bar {
+  @apply h-2 overflow-hidden rounded-full bg-grid;
+  & > i { @apply block h-full rounded-full bg-teal; }
+}
+.bar.o > i { background: var(--color-orange); }

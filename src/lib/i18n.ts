@@ -1,0 +1,228 @@
+import "server-only";
+import { cookies } from "next/headers";
+
+export const LOCALES = ["en", "ku", "ar"] as const;
+export type Locale = (typeof LOCALES)[number];
+export const LOCALE_NAME: Record<Locale, string> = { en: "EN", ku: "کوردی", ar: "عربي" };
+export const isRtl = (l: Locale) => l !== "en";
+
+export async function getLocale(): Promise<Locale> {
+  const v = (await cookies()).get("lang")?.value;
+  return (LOCALES as readonly string[]).includes(v ?? "") ? (v as Locale) : "en";
+}
+
+// Kurdish (Sorani) and Arabic texts should be checked by a native speaker before launch.
+const en = {
+  nav: { production: "Production", dev: "Dev", packages: "Packages", work: "Work", quote: "Get a quote", login: "Client login", portal: "My portal", office: "Back office" },
+  hero: {
+    kick: "Get People",
+    big: "TALKING",
+    sub: "About your Brand",
+    p: "Shoshi shoots, edits and designs content that people share, and Shoshi Dev builds the websites, apps and systems behind your business. One team, two sides.",
+    c1: "See packages",
+    c2: "Send us your idea",
+  },
+  prod: {
+    tag: "SHOSHI PRODUCTION",
+    title: "We make your brand move.",
+    items: [
+      ["Video shooting", "Ads, reels, events, interviews, drone"],
+      ["Montage and editing", "Reels, colour grading, motion graphics, subtitles"],
+      ["Graphic design", "Brand identity, social posts, print, packaging"],
+    ],
+  },
+  dev: {
+    tag: "SHOSHI DEV",
+    title: "We build what runs your business.",
+    items: [
+      ["Web and app development", "Websites, online stores, iOS and Android apps"],
+      ["Business systems", "Dashboards, accounting, booking, staff management"],
+      ["Hardware and IoT", "Devices, cameras, networks, smart installations"],
+    ],
+  },
+  how: {
+    title: "How it works",
+    steps: [
+      ["Send your idea", "Write it, record a voice note or share links. Our AI helper turns it into a clear brief."],
+      ["Get a price", "You get a price range at once and a final quote within a day."],
+      ["Follow every step", "See shooting, editing or building progress live in your portal."],
+      ["Review and approve", "Comment on the exact second of a video or spot on a design, then approve."],
+    ],
+  },
+  latest: "Latest work",
+  allWork: "Full portfolio",
+  packagesTitle: "Packages and offers",
+  packagesNote: "Pick a package or ask for a custom quote.",
+  popular: "Most popular",
+  choose: "Choose",
+  askQuote: "Ask for quote",
+  perMonth: "/ month",
+  once: "one time",
+  perEvent: "/ event",
+  from: "from",
+  offers: "Current offers",
+  endsIn: "Ends in",
+  days: "days",
+  quoteTitle: "Get a price in 30 seconds",
+  quoteNeed: "What do you need?",
+  quoteSize: "How many / how big",
+  quoteExtras: "Extras",
+  quoteRange: "Estimated price range",
+  quoteNote: "Final price after a short call.",
+  quoteName: "Your name",
+  quotePhone: "Phone or WhatsApp",
+  quoteSend: "Book a call",
+  quoteThanks: "Thank you. We will call you within one working day.",
+  contact: "Contact",
+  footer: "Video, montage, design, software and hardware. Made in Kurdistan.",
+  workTitle: "Our work",
+  all: "All",
+};
+
+type Dict = typeof en;
+
+const ku: Dict = {
+  nav: { production: "بەرهەمهێنان", dev: "پەرەپێدان", packages: "پاکێجەکان", work: "کارەکان", quote: "نرخ وەربگرە", login: "چوونەژوورەوەی کڕیار", portal: "پۆرتاڵەکەم", office: "نووسینگە" },
+  hero: {
+    kick: "خەڵک بخەرە",
+    big: "قسەکردن",
+    sub: "دەربارەی براندەکەت",
+    p: "شۆشی ڤیدیۆ و مۆنتاژ و دیزاین دروست دەکات کە خەڵک بڵاوی دەکەنەوە، و شۆشی دێڤ ماڵپەڕ و ئەپ و سیستەم بۆ کارەکەت دروست دەکات. یەک تیم، دوو لایەن.",
+    c1: "پاکێجەکان ببینە",
+    c2: "بیرۆکەکەت بنێرە",
+  },
+  prod: {
+    tag: "شۆشی پرۆداکشن",
+    title: "براندەکەت دەجوڵێنین.",
+    items: [
+      ["وێنەگرتنی ڤیدیۆ", "ڕیکلام، ڕیڵ، بۆنە، چاوپێکەوتن، درۆن"],
+      ["مۆنتاژ و دەستکاری", "ڕیڵ، ڕەنگ، مۆشن گرافیک، ژێرنووس"],
+      ["دیزاینی گرافیک", "ناسنامەی براند، پۆستی سۆشیاڵ، چاپ، پاکێجینگ"],
+    ],
+  },
+  dev: {
+    tag: "شۆشی دێڤ",
+    title: "ئەوەی کارەکەت بەڕێوە دەبات دروستی دەکەین.",
+    items: [
+      ["پەرەپێدانی ماڵپەڕ و ئەپ", "ماڵپەڕ، فرۆشگای ئۆنلاین، ئەپی iOS و Android"],
+      ["سیستەمی کار", "داشبۆرد، ژمێریاری، حجزکردن، بەڕێوەبردنی کارمەند"],
+      ["هاردوێر و IoT", "ئامێر، کامێرا، تۆڕ، دامەزراندنی زیرەک"],
+    ],
+  },
+  how: {
+    title: "چۆن کار دەکات",
+    steps: [
+      ["بیرۆکەکەت بنێرە", "بینووسە، دەنگ تۆمار بکە یان لینک بنێرە. یاریدەدەری AI دەیکاتە بریفێکی ڕوون."],
+      ["نرخ وەربگرە", "یەکسەر مەودای نرخ وەردەگریت و لە ماوەی ڕۆژێکدا نرخی کۆتایی."],
+      ["هەموو هەنگاوێک ببینە", "پێشکەوتنی کارەکەت ڕاستەوخۆ لە پۆرتاڵەکەت ببینە."],
+      ["پێداچوونەوە و پەسەندکردن", "لەسەر چرکەیەکی دیاریکراوی ڤیدیۆ تێبینی بنووسە، پاشان پەسەندی بکە."],
+    ],
+  },
+  latest: "دوایین کارەکان",
+  allWork: "هەموو کارەکان",
+  packagesTitle: "پاکێج و ئۆفەرەکان",
+  packagesNote: "پاکێجێک هەڵبژێرە یان داوای نرخی تایبەت بکە.",
+  popular: "بەناوبانگترین",
+  choose: "هەڵبژاردن",
+  askQuote: "داوای نرخ بکە",
+  perMonth: "/ مانگ",
+  once: "یەک جار",
+  perEvent: "/ بۆنە",
+  from: "لە",
+  offers: "ئۆفەرە ئێستاکان",
+  endsIn: "کۆتایی دێت لە",
+  days: "ڕۆژ",
+  quoteTitle: "لە ٣٠ چرکەدا نرخ وەربگرە",
+  quoteNeed: "چیت پێویستە؟",
+  quoteSize: "چەند / چەند گەورە",
+  quoteExtras: "زیادەکان",
+  quoteRange: "مەودای نرخی خەمڵێنراو",
+  quoteNote: "نرخی کۆتایی دوای پەیوەندییەکی کورت.",
+  quoteName: "ناوت",
+  quotePhone: "ژمارەی مۆبایل یان واتسئاپ",
+  quoteSend: "کاتی پەیوەندی دیاری بکە",
+  quoteThanks: "سوپاس. لە ماوەی یەک ڕۆژی کاردا پەیوەندیت پێوە دەکەین.",
+  contact: "پەیوەندی",
+  footer: "ڤیدیۆ، مۆنتاژ، دیزاین، سۆفتوێر و هاردوێر. دروستکراو لە کوردستان.",
+  workTitle: "کارەکانمان",
+  all: "هەموو",
+};
+
+const ar: Dict = {
+  nav: { production: "الإنتاج", dev: "التطوير", packages: "الباقات", work: "أعمالنا", quote: "اطلب سعراً", login: "دخول العملاء", portal: "بوابتي", office: "المكتب" },
+  hero: {
+    kick: "اجعل الناس",
+    big: "يتحدثون",
+    sub: "عن علامتك التجارية",
+    p: "شوشي تصوّر وتمنتج وتصمم محتوى يشاركه الناس، وشوشي ديف تبني المواقع والتطبيقات والأنظمة لعملك. فريق واحد، جانبان.",
+    c1: "شاهد الباقات",
+    c2: "أرسل فكرتك",
+  },
+  prod: {
+    tag: "شوشي للإنتاج",
+    title: "نجعل علامتك تتحرك.",
+    items: [
+      ["تصوير الفيديو", "إعلانات، ريلز، مناسبات، مقابلات، درون"],
+      ["المونتاج والتحرير", "ريلز، تصحيح ألوان، موشن جرافيك، ترجمة"],
+      ["التصميم الجرافيكي", "هوية بصرية، منشورات، طباعة، تغليف"],
+    ],
+  },
+  dev: {
+    tag: "شوشي ديف",
+    title: "نبني ما يدير عملك.",
+    items: [
+      ["تطوير المواقع والتطبيقات", "مواقع، متاجر إلكترونية، تطبيقات iOS و Android"],
+      ["أنظمة الأعمال", "لوحات تحكم، محاسبة، حجوزات، إدارة موظفين"],
+      ["الأجهزة و IoT", "أجهزة، كاميرات، شبكات، تركيبات ذكية"],
+    ],
+  },
+  how: {
+    title: "كيف نعمل",
+    steps: [
+      ["أرسل فكرتك", "اكتبها أو سجّل رسالة صوتية أو شارك روابط. مساعد الذكاء الاصطناعي يحولها إلى ملخص واضح."],
+      ["احصل على السعر", "تحصل على نطاق سعري فوراً وعرض نهائي خلال يوم."],
+      ["تابع كل خطوة", "شاهد تقدم التصوير أو المونتاج أو البرمجة مباشرة في بوابتك."],
+      ["راجع ووافق", "علّق على ثانية محددة من الفيديو أو نقطة في التصميم ثم وافق."],
+    ],
+  },
+  latest: "أحدث الأعمال",
+  allWork: "كل الأعمال",
+  packagesTitle: "الباقات والعروض",
+  packagesNote: "اختر باقة أو اطلب عرض سعر خاص.",
+  popular: "الأكثر طلباً",
+  choose: "اختر",
+  askQuote: "اطلب السعر",
+  perMonth: "/ شهرياً",
+  once: "مرة واحدة",
+  perEvent: "/ مناسبة",
+  from: "من",
+  offers: "العروض الحالية",
+  endsIn: "ينتهي خلال",
+  days: "أيام",
+  quoteTitle: "احصل على السعر خلال 30 ثانية",
+  quoteNeed: "ماذا تحتاج؟",
+  quoteSize: "الكمية / الحجم",
+  quoteExtras: "إضافات",
+  quoteRange: "النطاق السعري التقديري",
+  quoteNote: "السعر النهائي بعد مكالمة قصيرة.",
+  quoteName: "اسمك",
+  quotePhone: "الهاتف أو واتساب",
+  quoteSend: "احجز مكالمة",
+  quoteThanks: "شكراً لك. سنتصل بك خلال يوم عمل واحد.",
+  contact: "اتصل بنا",
+  footer: "فيديو، مونتاج، تصميم، برمجيات وأجهزة. صُنع في كردستان.",
+  workTitle: "أعمالنا",
+  all: "الكل",
+};
+
+export const DICTS: Record<Locale, Dict> = { en, ku, ar };
+export async function getDict() {
+  const l = await getLocale();
+  return { t: DICTS[l], locale: l };
+}
+
+/** Picks the localized field (nameEn / nameKu / nameAr) with English fallback. */
+export function pick<T extends Record<string, unknown>>(row: T, base: string, l: Locale): string {
+  const suffix = l === "en" ? "En" : l === "ku" ? "Ku" : "Ar";
+  return (row[base + suffix] as string) || (row[base + "En"] as string) || "";
+}
