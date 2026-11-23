@@ -25,12 +25,18 @@ export default async function Home() {
     <>
       <section className="relative py-12 text-center md:py-16">
         {/* Collage shapes in the brand colours, floating slowly behind the title */}
-        <div className="pointer-events-none absolute inset-0 -z-0 hidden sm:block" aria-hidden>
-          <svg className="float-a absolute start-[2%] top-[14%] h-20 w-20 text-teal" viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" strokeWidth="13" /></svg>
-          <svg className="float-b absolute end-[4%] top-[8%] h-16 w-16 text-orange" viewBox="0 0 100 100"><rect x="16" y="16" width="68" height="68" rx="14" fill="currentColor" /></svg>
-          <svg className="float-b absolute bottom-[16%] start-[8%] h-14 w-14 text-yellow" viewBox="0 0 100 100"><path d="M50 10 L92 86 H8 Z" fill="currentColor" /></svg>
-          <svg className="float-a absolute bottom-[22%] end-[9%] h-16 w-24 text-teal" viewBox="0 0 120 60"><path d="M6 40 L26 16 L46 40 L66 16 L86 40 L106 16" fill="none" stroke="currentColor" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          <svg className="spin-slow absolute end-[22%] top-[2%] h-10 w-10 text-yellow" viewBox="0 0 100 100"><path d="M50 6 L58 42 L94 50 L58 58 L50 94 L42 58 L6 50 L42 42 Z" fill="currentColor" /></svg>
+        <div className="pointer-events-none absolute inset-0 -z-0 hidden sm:block" aria-hidden data-parallax>
+          <svg style={{ "--px": .32 } as React.CSSProperties} className="float-a absolute start-[2%] top-[14%] h-20 w-20 text-teal" viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" strokeWidth="13" /></svg>
+          <svg style={{ "--px": .18 } as React.CSSProperties} className="float-b absolute end-[4%] top-[8%] h-16 w-16 text-orange" viewBox="0 0 100 100"><rect x="16" y="16" width="68" height="68" rx="14" fill="currentColor" /></svg>
+          <svg style={{ "--px": .42 } as React.CSSProperties} className="float-b absolute bottom-[16%] start-[8%] h-14 w-14 text-yellow" viewBox="0 0 100 100"><path d="M50 10 L92 86 H8 Z" fill="currentColor" /></svg>
+          <svg style={{ "--px": .26 } as React.CSSProperties} className="float-a absolute bottom-[22%] end-[9%] h-16 w-24 text-teal" viewBox="0 0 120 60"><path d="M6 40 L26 16 L46 40 L66 16 L86 40 L106 16" fill="none" stroke="currentColor" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <svg style={{ "--px": .5 } as React.CSSProperties} className="spin-slow absolute end-[22%] top-[2%] h-10 w-10 text-yellow" viewBox="0 0 100 100"><path d="M50 6 L58 42 L94 50 L58 58 L50 94 L42 58 L6 50 L42 42 Z" fill="currentColor" /></svg>
+        </div>
+        {/* A camera viewfinder around the hero: the production side of Shoshi */}
+        <div className="pointer-events-none absolute inset-x-0 inset-y-3 md:inset-y-5" aria-hidden>
+          <i className="vf-c tl" /><i className="vf-c tr" /><i className="vf-c bl" /><i className="vf-c br" />
+          <span className="vf-label start-5"><b />REC</span>
+          <span className="vf-label end-5" dir="ltr" data-timecode suppressHydrationWarning>00:00:00:00</span>
         </div>
         <div className="relative">
           <div className="h-anim h-down text-[clamp(22px,3vw,34px)] font-medium text-orange" style={{ "--dl": ".05s" } as React.CSSProperties}>{t.hero.kick}</div>
@@ -45,7 +51,7 @@ export default async function Home() {
           </div>
           <p className="h-anim mx-auto mt-5 max-w-xl text-ink-2 md:text-lg" style={{ "--dl": ".8s" } as React.CSSProperties}>{t.hero.p}</p>
           <div className="h-anim mt-7 flex flex-wrap justify-center gap-3" style={{ "--dl": ".95s" } as React.CSSProperties}>
-            <Link className="btn-o px-6 py-3 text-base shadow-[5px_5px_0_var(--color-yellow)] hover:shadow-[7px_7px_0_var(--color-yellow)]" href="/packages">{t.hero.c1}</Link>
+            <Link className="btn-o shine px-6 py-3 text-base shadow-[5px_5px_0_var(--color-yellow)] hover:shadow-[7px_7px_0_var(--color-yellow)]" href="/packages">{t.hero.c1}</Link>
             <Link className="btn-k px-6 py-3 text-base" href="/register">{t.hero.c2}</Link>
           </div>
         </div>
@@ -116,9 +122,10 @@ export default async function Home() {
 
       <section className="py-10">
         <h2 className="sec-h reveal mb-6 text-[34px] font-black">{t.how.title}</h2>
-        <ol className="grid gap-5 md:grid-cols-4">
+        <ol className="relative grid gap-5 md:grid-cols-4">
+          <span aria-hidden className="steps-line reveal absolute inset-x-[4%] top-[42px] hidden h-1.5 rounded-full bg-[linear-gradient(90deg,var(--color-teal)_0_33%,var(--color-orange)_33%_66%,var(--color-yellow)_66%)] md:block" />
           {t.how.steps.map(([a, b], i) => (
-            <li key={a} style={{ "--d": `${i * 0.1}s` } as React.CSSProperties} className="reveal pop group relative rounded-2xl border-2 border-dashed border-teal bg-white p-5 transition hover:border-solid hover:border-orange">
+            <li key={a} style={{ "--d": `${i * 0.1}s` } as React.CSSProperties} className="reveal pop group relative z-10 rounded-2xl border-2 border-dashed border-teal bg-white p-5 transition hover:border-solid hover:border-orange">
               <span className="inline-block text-4xl font-black text-yellow transition-transform group-hover:-rotate-6 group-hover:scale-110">{i + 1}</span>
               <h3 className="mt-1 font-extrabold">{a}</h3>
               <p className="mt-1 text-sm text-ink-2">{b}</p>

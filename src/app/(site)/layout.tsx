@@ -21,6 +21,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     : <Link className="btn-d btn-sm" href="/login">{t.nav.login}</Link>;
   return (
     <div dir={isRtl(locale) ? "rtl" : "ltr"} lang={locale === "ku" ? "ckb" : locale}>
+      <div id="sprog" aria-hidden />
       <div className="gridbg rails min-h-screen">
         <div className="site-head">
           <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
@@ -57,7 +58,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <h2 className="relative mx-auto max-w-2xl text-[clamp(28px,4.4vw,46px)] font-black leading-tight">{t.band.title}</h2>
             <p className="relative mx-auto mt-3 max-w-xl text-[#cfd6da]">{t.band.sub}</p>
             <div className="relative mt-7 flex flex-wrap justify-center gap-3">
-              <Link href="/register" className="btn-o px-6 py-3 text-base">{t.hero.c2}</Link>
+              <Link href="/register" className="btn-o shine px-6 py-3 text-base">{t.hero.c2}</Link>
               <a href={shoshiWhatsApp()} className="btn border-2 border-white/70 px-6 py-3 text-base text-white hover:bg-white hover:text-ink">{t.band.wa}</a>
             </div>
           </div>
@@ -70,7 +71,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           knowsAbout: ["Video production", "Video editing", "Graphic design", "Web development", "Mobile apps", "Business software"],
         }} />
       </div>
-      <footer className="border-t-[6px] border-yellow bg-ink py-10 text-sm text-[#cfd6da]">
+      <footer className="border-t-[6px] border-yellow bg-ink pt-10 pb-6 text-sm text-[#cfd6da]">
         <div className="mx-auto grid max-w-6xl gap-6 px-6 md:grid-cols-3">
           <div><Logo white h={40} /><p className="mt-3 max-w-xs">{t.footer}</p></div>
           <div>
@@ -90,6 +91,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <InstallButton className="btn-o btn-sm mt-2" label="Install the Shoshi app" />
           </div>
         </div>
+        <div className="foot-word mx-auto mt-10 max-w-6xl overflow-hidden px-6" aria-hidden dir="ltr">{"SHOSHI".split("").map((c, i) => <span key={i}>{c}</span>)}</div>
+        <p className="mx-auto mt-4 max-w-6xl px-6 text-xs text-[#8d989f]" dir="ltr">© {new Date().getFullYear()} Shoshi · Production · Dev</p>
       </footer>
       <a href={shoshiWhatsApp()} className="fixed bottom-5 end-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25d366] text-white shadow-lg transition hover:scale-110" aria-label="WhatsApp">
         <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>

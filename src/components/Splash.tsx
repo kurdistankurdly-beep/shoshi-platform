@@ -1,8 +1,9 @@
 /**
- * The opening screen: the three blocks of the logo (teal S, orange H, yellow O/I) drop in one by one,
- * the name appears, then the screen lifts away. Shown once per visit (per browser tab), never with
- * "reduce motion", and it never blocks clicks. Pure CSS plus two lines of script, so it also works
- * before the app's JavaScript loads.
+ * The opening screen, like the first second of a film: a dark stage with a camera viewfinder, REC and a
+ * running timecode (the production side) and a code tag (the dev side). The three blocks of the logo fly
+ * in, a shutter flash, the name bounces in, then three curtains in the brand colours sweep over and lift
+ * away to show the page. Shown once per visit (per browser tab), never with "reduce motion", and it never
+ * blocks clicks. Pure CSS plus a few lines of script, so it works before the app's JavaScript loads.
  */
 export function Splash({ tagline }: { tagline: string }) {
   return (
@@ -10,25 +11,31 @@ export function Splash({ tagline }: { tagline: string }) {
       <script
         data-keep
         dangerouslySetInnerHTML={{
-          __html: `var d=document.documentElement;d.classList.add('js');if('IntersectionObserver' in window)d.classList.add('io');var seen=window.name.indexOf('shoshi-splash')>-1;try{seen=seen||!!sessionStorage.getItem('shoshi-splash');sessionStorage.setItem('shoshi-splash','1')}catch(e){}try{if(!seen)window.name=(window.name+' shoshi-splash').trim()}catch(e){}if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('nosplash');else setTimeout(function(){d.classList.add('nosplash')},2700);`,
+          __html: `var d=document.documentElement;d.classList.add('js');if('IntersectionObserver' in window)d.classList.add('io');var seen=window.name.indexOf('shoshi-splash')>-1;try{seen=seen||!!sessionStorage.getItem('shoshi-splash');sessionStorage.setItem('shoshi-splash','1')}catch(e){}try{if(!seen)window.name=(window.name+' shoshi-splash').trim()}catch(e){}if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('nosplash');else{var t0=Date.now(),tc=setInterval(function(){var el=document.getElementById('sp-tc');if(!el)return;var f=Math.floor((Date.now()-t0)/40),p=function(n){return(n<10?'0':'')+n};el.textContent='00:00:'+p(Math.floor(f/25))+':'+p(f%25)},40);setTimeout(function(){clearInterval(tc);d.classList.add('nosplash')},3100)}`,
         }}
       />
       <div id="splash" aria-hidden="true">
-        <div className="splash-rail splash-rail-t" />
-        <div className="splash-rail splash-rail-o" />
-        <div className="splash-center">
-          <div className="splash-logo">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-color.png" alt="" className="splash-part p1" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-color.png" alt="" className="splash-part p2" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-color.png" alt="" className="splash-part p3" />
+        <div className="sp-stage">
+          <i className="sp-corner tl" /><i className="sp-corner tr" /><i className="sp-corner bl" /><i className="sp-corner br" />
+          <div className="sp-rec"><b />REC</div>
+          <div className="sp-tc" id="sp-tc" suppressHydrationWarning>00:00:00:00</div>
+          <div className="sp-code">&lt;/&gt; shoshi.dev</div>
+          <div className="sp-center">
+            <div className="sp-logo">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo-color.png" alt="" className="sp-part p1" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo-color.png" alt="" className="sp-part p2" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo-color.png" alt="" className="sp-part p3" />
+              <i className="sp-flash" />
+            </div>
+            <div className="sp-name">{"SHOSHI".split("").map((c, i) => <span key={i} style={{ "--i": i } as React.CSSProperties}>{c}</span>)}</div>
+            <div className="sp-tag">{tagline}</div>
+            <div className="sp-bar"><i /><i /><i /></div>
           </div>
-          <div className="splash-name">SHOSHI</div>
-          <div className="splash-tag">{tagline}</div>
-          <div className="splash-bar"><i /><i /><i /></div>
         </div>
+        <i className="sp-panel a" /><i className="sp-panel b" /><i className="sp-panel c" />
       </div>
     </>
   );

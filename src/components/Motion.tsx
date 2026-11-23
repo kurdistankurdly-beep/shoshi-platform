@@ -1,7 +1,9 @@
 /**
  * Small motion helper for the whole site and app (no library): things with the class "reveal" slide in
  * when they scroll into view (a "--d" style sets a delay for a staggered row), and the header gets a
- * shadow once the page scrolls. Content stays visible if this script does not run.
+ * shadow once the page scrolls. Also: the thin progress bar at the top, the slow parallax of the hero
+ * shapes, the running camera timecode, and the 3D tilt of cards under the mouse. Content stays visible
+ * and usable if this script does not run, and "reduce motion" turns the extras off.
  */
 export function Motion() {
   return (
@@ -13,7 +15,13 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isInter
 function scan(){var n=document.querySelectorAll('.reveal:not(.in):not([data-io])');for(var i=0;i<n.length;i++){n[i].setAttribute('data-io','');io.observe(n[i])}}
 scan();d.classList.add('io-ok');new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('.menu a');if(a){var m=a.closest('details');if(m)m.removeAttribute('open')}});
-function sc(){d.classList.toggle('scrolled',window.scrollY>8)}sc();addEventListener('scroll',sc,{passive:true});
+var calm=matchMedia('(prefers-reduced-motion: reduce)').matches,tk=0;
+function sc(){tk=0;var y=window.scrollY,h=document.documentElement.scrollHeight-innerHeight;d.classList.toggle('scrolled',y>8);
+var bar=document.getElementById('sprog');if(bar)bar.style.setProperty('--p',h>0?Math.min(1,y/h).toFixed(4):'0');
+if(!calm){var px=document.querySelectorAll('[data-parallax]');for(var i=0;i<px.length;i++)px[i].style.setProperty('--sy',Math.min(y,1200))}}
+sc();addEventListener('scroll',function(){if(!tk)tk=requestAnimationFrame(sc)},{passive:true});addEventListener('resize',sc);
+if(!calm){var t0=Date.now(),pd=function(n){return(n<10?'0':'')+n};setInterval(function(){var n=document.querySelectorAll('[data-timecode]');if(!n.length||document.hidden)return;var f=Math.floor((Date.now()-t0)/40),s=Math.floor(f/25),v=pd(Math.floor(s/3600))+':'+pd(Math.floor(s/60)%60)+':'+pd(s%60)+':'+pd(f%25);for(var i=0;i<n.length;i++)if(n[i].getBoundingClientRect().bottom>0)n[i].textContent=v},40);
+if(matchMedia('(hover: hover) and (pointer: fine)').matches)document.addEventListener('pointermove',function(e){var c=e.target&&e.target.closest&&e.target.closest('.tilt3d');if(!c)return;var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--ry',((x-.5)*9).toFixed(2)+'deg');c.style.setProperty('--rx',((.5-y)*9).toFixed(2)+'deg');c.style.setProperty('--mx',(x*100).toFixed(1)+'%');c.style.setProperty('--my',(y*100).toFixed(1)+'%')},{passive:true})}
 }catch(e){}})();`,
       }}
     />
