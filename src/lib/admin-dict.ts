@@ -8,8 +8,12 @@ export const k = <S extends string>(s: S) => s;
 
 export function translate(dict: Dict | null, s: string, vars?: Vars) {
   const out = (dict && dict[s]) || s;
-  return vars ? out.replace(/\{(\w+)\}/g, (m, key: string) => (key in vars ? String(vars[key]) : m)) : out;
+  const filled = vars ? out.replace(/\{(\w+)\}/g, (m, key: string) => (key in vars ? String(vars[key]) : m)) : out;
+  return dict && vars ? isolateLtr(filled) : filled;
 }
+
+/** In Kurdish and Arabic text, keeps "$1,200" and "2026-11" in reading order (the browser would show "1,200$" and "11-2026"). */
+export const isolateLtr = (s: string) => s.replace(/\$-?[\d,.]+|\b\d{4}-\d{2}(?:-\d{2})?\b/g, (m) => `\u2066${m}\u2069`);
 
 const T: Record<string, [string, string]> = {
   // Menu and shell
@@ -654,6 +658,20 @@ const T: Record<string, [string, string]> = {
   "Made a portal login for {company}": ["چوونەژوورەوەی پۆرتاڵ بۆ {company} دروست کرا", "أُنشئ دخول للبوابة لـ {company}"],
   "Started {package} for {company}: ${amount} a month": ["{package} بۆ {company} دەستی پێکرد: ${amount} مانگانە", "بدأت {package} لـ {company}: ${amount} شهرياً"],
   "Stopped {package} for {company}": ["{package} بۆ {company} ڕاگیرا", "أُوقفت {package} لـ {company}"],
+
+  // Shoot requests
+  "{company} asked for a shoot on {d}": ["{company} داوای وێنەگرتنی کرد بۆ {d}", "{company} طلب تصويراً في {d}"],
+  "We can't shoot on {d}. Please pick another day.": ["ناتوانین لە {d} وێنە بگرین. تکایە ڕۆژێکی تر هەڵبژێرە.", "لا نستطيع التصوير في {d}. يرجى اختيار يوم آخر."],
+  "Your shoot on {d} is confirmed": ["وێنەگرتنەکەت لە {d} پشتڕاست کرایەوە", "تم تأكيد تصويرك في {d}"],
+  "Shoot requests": ["داواکارییەکانی وێنەگرتن", "طلبات التصوير"],
+  "Shoot request": ["داواکاری وێنەگرتن", "طلب تصوير"],
+  "Clients asked for these days. Confirming makes a task for the videographer.": ["کڕیاران داوای ئەم ڕۆژانەیان کردووە. پشتڕاستکردنەوە ئەرکێک بۆ ڤیدیۆگرافەر دروست دەکات.", "طلب العملاء هذه الأيام. التأكيد ينشئ مهمة للمصوّر."],
+  "Confirm": ["پشتڕاستکردنەوە", "تأكيد"],
+  "Who shoots?": ["کێ وێنە دەگرێت؟", "من يصوّر؟"],
+  "{n} h": ["{n} کاتژمێر", "{n} ساعة"],
+  "{n} shoot requests waiting": ["{n} داواکاری وێنەگرتن چاوەڕێن", "{n} طلبات تصوير بانتظار الرد"],
+  "Shoot asked": ["داوای وێنەگرتن", "طلب تصوير"],
+  "Reason (optional)": ["هۆکار (ئارەزوومەندانە)", "السبب (اختياري)"],
 
   // Catalog
   "Client reviews": ["هەڵسەنگاندنی کڕیاران", "تقييمات العملاء"],

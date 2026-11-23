@@ -4,7 +4,7 @@ import { getLocale, type Locale } from "./i18n";
 // Client portal texts in English, Kurdish (Sorani) and Arabic.
 // Have a native speaker check the Kurdish and Arabic before launch.
 const en = {
-  nav: { projects: "My projects", projectsShort: "Projects", content: "Content calendar", contentShort: "Content", ideas: "Ideas", studio: "Shoshi Studio", studioShort: "Studio", files: "Files", invoices: "Invoices", brand: "Brand kit", profile: "My profile", website: "Website", install: "Install the app", logout: "Log out", notifications: "Notifications", more: "More", points: "points", client: "Client" },
+  nav: { projects: "My projects", projectsShort: "Projects", content: "Content calendar", contentShort: "Content", ideas: "Ideas", studio: "Shoshi Studio", studioShort: "Studio", files: "Files", invoices: "Invoices", brand: "Brand kit", profile: "My profile", website: "Website", install: "Install the app", logout: "Log out", notifications: "Notifications", more: "More", points: "points", client: "Client", shoot: "Book a shoot", shootShort: "Shoot" },
   side: { PRODUCTION: "Production", DEV: "Dev", BOTH: "Production + Dev" },
   stages: { PRODUCTION: ["Brief", "Shooting", "Editing", "Your review", "Delivered"], DEV: ["Plan", "Design", "Build", "Test", "Live"], BOTH: ["Brief", "Production", "Development", "Your review", "Delivered"] },
   home: {
@@ -24,6 +24,7 @@ const en = {
     commentAt: "Comment at", commentSpot: "Comment on this spot", commentImage: "Write a comment (click the image to pin it)", send: "Send comment", you: "You", comments: "Comments",
   },
   rate: { title: "How did we do?", sub: "Your review helps other businesses find us. We show it on our website after a quick check.", stars: "Stars", text: "Your words", textPh: "What did you like? What changed for your business?", name: "Show my name as", send: "Send review", thanks: "Thank you for your review!", pending: "We will show it on our website soon.", live: "It is on our website." },
+  shoot: { title: "Book a shoot", sub: "Pick a free day and time. We confirm within one working day.", day: "Day", free: "Free", busy: "Few places", full: "Full", closed: "Closed", time: "Start time", hours: "How long", hoursUnit: "hours", location: "Where", locationPh: "Address or Google Maps link", project: "For which project", none: "New shoot (no project yet)", note: "What should we film?", notePh: "Products, people, style, anything we should know", send: "Ask for this shoot", sending: "Sending…", sent: "Request sent. We will confirm soon.", mine: "Your shoots", empty: "No shoots booked yet.", status: { REQUESTED: "Waiting for us", CONFIRMED: "Confirmed", DECLINED: "Not possible" }, cancel: "Cancel request", pickDay: "Pick a free day and a start time.", badLocation: "Write where we should shoot.", badDay: "This day is full now. Please pick another one." },
   ideas: {
     title: "Ideas", sub: "Tell us what you want. Our AI helper writes a brief and a first price at once.", empty: "Your ideas will show here.",
     status: { NEW: "Waiting for quote", QUOTED: "Quote ready", ACCEPTED: "Started", DECLINED: "Closed" }, aiBrief: "AI brief", quote: "Quote", openProject: "Open project",
@@ -31,7 +32,7 @@ const en = {
       title: "Send a new idea", name: "Title", namePh: "Hot chocolate launch video", body: "Tell us your idea",
       bodyPh: "What do you want, where will you use it, any examples you like? Write in Kurdish, Arabic or English.",
       type: "Type", prod: "Production (video, montage, design)", dev: "Dev (website, app, system, hardware)", budget: "Budget in USD (optional)",
-      links: "Links to examples (optional)", linksPh: "Instagram or YouTube links", files: "Photos, voice notes or files (optional)", send: "Send idea", sending: "Sending…",
+      links: "Links to examples (optional)", linksPh: "Instagram or YouTube links", files: "Photos, voice notes or files (optional)", send: "Send idea", errTitle: "Give your idea a short title.", errBody: "Tell us a bit more about your idea.", sent: "Idea sent. We will reply with a quote soon.", sending: "Sending…",
     },
   },
   files: { title: "Files", sub: "Everything we delivered, your uploads and your Studio edits.", upload: "Upload", uploading: "Uploading…", empty: "No files yet.", download: "Download",
@@ -66,7 +67,7 @@ const en = {
 export type PortalDict = typeof en;
 
 const ku: PortalDict = {
-  nav: { projects: "پرۆژەکانم", projectsShort: "پرۆژەکان", content: "خشتەی ناوەڕۆک", contentShort: "ناوەڕۆک", ideas: "بیرۆکەکان", studio: "ستۆدیۆی شۆشی", studioShort: "ستۆدیۆ", files: "فایلەکان", invoices: "پسوولەکان", brand: "کیتی براند", profile: "پرۆفایلەکەم", website: "ماڵپەڕ", install: "دابەزاندنی ئەپ", logout: "چوونەدەرەوە", notifications: "ئاگادارکردنەوەکان", more: "زیاتر", points: "خاڵ", client: "کڕیار" },
+  nav: { projects: "پرۆژەکانم", projectsShort: "پرۆژەکان", content: "خشتەی ناوەڕۆک", contentShort: "ناوەڕۆک", ideas: "بیرۆکەکان", studio: "ستۆدیۆی شۆشی", studioShort: "ستۆدیۆ", files: "فایلەکان", invoices: "پسوولەکان", brand: "کیتی براند", profile: "پرۆفایلەکەم", website: "ماڵپەڕ", install: "دابەزاندنی ئەپ", logout: "چوونەدەرەوە", notifications: "ئاگادارکردنەوەکان", more: "زیاتر", points: "خاڵ", client: "کڕیار", shoot: "حجزکردنی وێنەگرتن", shootShort: "وێنەگرتن" },
   side: { PRODUCTION: "بەرهەمهێنان", DEV: "پەرەپێدان", BOTH: "بەرهەمهێنان + پەرەپێدان" },
   stages: { PRODUCTION: ["پوختە", "وێنەگرتن", "مۆنتاژ", "پێداچوونەوەی تۆ", "ڕادەستکرا"], DEV: ["پلان", "دیزاین", "دروستکردن", "تاقیکردنەوە", "کارا"], BOTH: ["پوختە", "بەرهەمهێنان", "پەرەپێدان", "پێداچوونەوەی تۆ", "ڕادەستکرا"] },
   home: {
@@ -86,6 +87,7 @@ const ku: PortalDict = {
     commentAt: "تێبینی لە", commentSpot: "تێبینی لەسەر ئەم شوێنە", commentImage: "تێبینییەک بنووسە (کرتە لە وێنەکە بکە بۆ دیاریکردنی شوێن)", send: "ناردنی تێبینی", you: "تۆ", comments: "تێبینییەکان",
   },
   rate: { title: "کارەکەمان چۆن بوو؟", sub: "هەڵسەنگاندنەکەت یارمەتی بازرگانییەکانی تر دەدات بمانناسن. دوای پشکنینێکی خێرا لە ماڵپەڕەکەمان پیشانی دەدەین.", stars: "ئەستێرە", text: "قسەکانت", textPh: "چیت پێخۆش بوو؟ چی گۆڕا بۆ کارەکەت؟", name: "ناوم بەم شێوەیە پیشان بدە", send: "ناردنی هەڵسەنگاندن", thanks: "سوپاس بۆ هەڵسەنگاندنەکەت!", pending: "بەم زووانە لە ماڵپەڕەکەمان پیشانی دەدەین.", live: "لە ماڵپەڕەکەماندایە." },
+  shoot: { title: "حجزکردنی وێنەگرتن", sub: "ڕۆژ و کاتێکی بەتاڵ هەڵبژێرە. لە ماوەی یەک ڕۆژی کاردا پشتڕاستی دەکەینەوە.", day: "ڕۆژ", free: "بەتاڵ", busy: "جێی کەم", full: "پڕ", closed: "داخراو", time: "کاتی دەستپێک", hours: "چەند کاتژمێر", hoursUnit: "کاتژمێر", location: "لە کوێ", locationPh: "ناونیشان یان بەستەری Google Maps", project: "بۆ کام پرۆژە", none: "وێنەگرتنی نوێ (هێشتا پرۆژە نییە)", note: "چی وێنە بگرین؟", notePh: "بەرهەم، کەسەکان، ستایل، هەر شتێک پێویستە بیزانین", send: "داواکردنی ئەم وێنەگرتنە", sending: "دەنێردرێت…", sent: "داواکاری نێردرا. بەم زووانە پشتڕاستی دەکەینەوە.", mine: "وێنەگرتنەکانت", empty: "هێشتا هیچ وێنەگرتنێک حجز نەکراوە.", status: { REQUESTED: "چاوەڕێی ئێمەیە", CONFIRMED: "پشتڕاست کرایەوە", DECLINED: "ناکرێت" }, cancel: "هەڵوەشاندنەوەی داواکاری", pickDay: "ڕۆژێکی بەتاڵ و کاتی دەستپێک هەڵبژێرە.", badLocation: "بنووسە لە کوێ وێنە بگرین.", badDay: "ئەم ڕۆژە ئێستا پڕە. تکایە ڕۆژێکی تر هەڵبژێرە." },
   ideas: {
     title: "بیرۆکەکان", sub: "پێمان بڵێ چیت دەوێت. یاریدەدەری زیرەکمان یەکسەر پوختە و نرخێکی سەرەتایی دەنووسێت.", empty: "بیرۆکەکانت لێرە دەردەکەون.",
     status: { NEW: "چاوەڕێی نرخ", QUOTED: "نرخ ئامادەیە", ACCEPTED: "دەستی پێکرد", DECLINED: "داخرا" }, aiBrief: "پوختەی زیرەک", quote: "نرخ", openProject: "کردنەوەی پرۆژە",
@@ -93,7 +95,7 @@ const ku: PortalDict = {
       title: "بیرۆکەیەکی نوێ بنێرە", name: "ناونیشان", namePh: "ڤیدیۆی ناساندنی چۆکلێتی گەرم", body: "بیرۆکەکەت بۆمان باس بکە",
       bodyPh: "چیت دەوێت، لە کوێ بەکاری دەهێنیت، نموونەیەکت هەیە کە بەدڵت بێت؟ بە کوردی، عەرەبی یان ئینگلیزی بنووسە.",
       type: "جۆر", prod: "بەرهەمهێنان (ڤیدیۆ، مۆنتاژ، دیزاین)", dev: "پەرەپێدان (ماڵپەڕ، ئەپ، سیستەم، هاردوێر)", budget: "بودجە بە دۆلار (ئارەزوومەندانە)",
-      links: "لینکی نموونە (ئارەزوومەندانە)", linksPh: "لینکی ئینستاگرام یان یوتیوب", files: "وێنە، تۆماری دەنگ یان فایل (ئارەزوومەندانە)", send: "ناردنی بیرۆکە", sending: "دەنێردرێت…",
+      links: "لینکی نموونە (ئارەزوومەندانە)", linksPh: "لینکی ئینستاگرام یان یوتیوب", files: "وێنە، تۆماری دەنگ یان فایل (ئارەزوومەندانە)", send: "ناردنی بیرۆکە", errTitle: "ناونیشانێکی کورت بۆ بیرۆکەکەت بنووسە.", errBody: "کەمێک زیاتر باسی بیرۆکەکەت بکە.", sent: "بیرۆکە نێردرا. بەم زووانە بە نرخەوە وەڵام دەدەینەوە.", sending: "دەنێردرێت…",
     },
   },
   files: { title: "فایلەکان", sub: "هەموو ئەوەی ڕادەستمان کردووە، ئەوەی تۆ بارت کردووە و دەستکارییەکانی ستۆدیۆ.", upload: "بارکردن", uploading: "بار دەکرێت…", empty: "هێشتا فایل نییە.", download: "داگرتن",
@@ -126,7 +128,7 @@ const ku: PortalDict = {
 };
 
 const ar: PortalDict = {
-  nav: { projects: "مشاريعي", projectsShort: "المشاريع", content: "تقويم المحتوى", contentShort: "المحتوى", ideas: "الأفكار", studio: "استوديو شوشي", studioShort: "الاستوديو", files: "الملفات", invoices: "الفواتير", brand: "هوية العلامة", profile: "ملفي الشخصي", website: "الموقع", install: "تثبيت التطبيق", logout: "تسجيل الخروج", notifications: "الإشعارات", more: "المزيد", points: "نقطة", client: "عميل" },
+  nav: { projects: "مشاريعي", projectsShort: "المشاريع", content: "تقويم المحتوى", contentShort: "المحتوى", ideas: "الأفكار", studio: "استوديو شوشي", studioShort: "الاستوديو", files: "الملفات", invoices: "الفواتير", brand: "هوية العلامة", profile: "ملفي الشخصي", website: "الموقع", install: "تثبيت التطبيق", logout: "تسجيل الخروج", notifications: "الإشعارات", more: "المزيد", points: "نقطة", client: "عميل", shoot: "احجز تصويراً", shootShort: "تصوير" },
   side: { PRODUCTION: "الإنتاج", DEV: "التطوير", BOTH: "الإنتاج + التطوير" },
   stages: { PRODUCTION: ["الملخص", "التصوير", "المونتاج", "مراجعتك", "تم التسليم"], DEV: ["الخطة", "التصميم", "البناء", "الاختبار", "يعمل"], BOTH: ["الملخص", "الإنتاج", "التطوير", "مراجعتك", "تم التسليم"] },
   home: {
@@ -146,6 +148,7 @@ const ar: PortalDict = {
     commentAt: "تعليق عند", commentSpot: "تعليق على هذا المكان", commentImage: "اكتب تعليقاً (انقر على الصورة لتحديد المكان)", send: "إرسال التعليق", you: "أنت", comments: "التعليقات",
   },
   rate: { title: "كيف كان عملنا؟", sub: "تقييمك يساعد الشركات الأخرى على معرفتنا. نعرضه على موقعنا بعد مراجعة سريعة.", stars: "النجوم", text: "كلماتك", textPh: "ماذا أعجبك؟ وما الذي تغيّر في عملك؟", name: "اعرض اسمي هكذا", send: "إرسال التقييم", thanks: "شكراً على تقييمك!", pending: "سنعرضه على موقعنا قريباً.", live: "إنه على موقعنا." },
+  shoot: { title: "احجز تصويراً", sub: "اختر يوماً ووقتاً متاحين. نؤكد خلال يوم عمل واحد.", day: "اليوم", free: "متاح", busy: "أماكن قليلة", full: "ممتلئ", closed: "مغلق", time: "وقت البدء", hours: "المدة", hoursUnit: "ساعات", location: "المكان", locationPh: "العنوان أو رابط Google Maps", project: "لأي مشروع", none: "تصوير جديد (بدون مشروع بعد)", note: "ماذا نصوّر؟", notePh: "المنتجات، الأشخاص، الأسلوب، أي شيء يجب أن نعرفه", send: "اطلب هذا التصوير", sending: "جارٍ الإرسال…", sent: "تم إرسال الطلب. سنؤكد قريباً.", mine: "مواعيد التصوير", empty: "لا يوجد تصوير محجوز بعد.", status: { REQUESTED: "بانتظارنا", CONFIRMED: "مؤكد", DECLINED: "غير ممكن" }, cancel: "إلغاء الطلب", pickDay: "اختر يوماً متاحاً ووقت بدء.", badLocation: "اكتب أين نصوّر.", badDay: "هذا اليوم ممتلئ الآن. يرجى اختيار يوم آخر." },
   ideas: {
     title: "الأفكار", sub: "أخبرنا بما تريد. مساعدنا الذكي يكتب ملخصاً وسعراً أولياً فوراً.", empty: "ستظهر أفكارك هنا.",
     status: { NEW: "بانتظار السعر", QUOTED: "السعر جاهز", ACCEPTED: "بدأ العمل", DECLINED: "مغلق" }, aiBrief: "الملخص الذكي", quote: "السعر", openProject: "فتح المشروع",
@@ -153,7 +156,7 @@ const ar: PortalDict = {
       title: "أرسل فكرة جديدة", name: "العنوان", namePh: "فيديو إطلاق الشوكولاتة الساخنة", body: "أخبرنا بفكرتك",
       bodyPh: "ماذا تريد، وأين ستستخدمه، وهل لديك أمثلة تعجبك؟ اكتب بالكردية أو العربية أو الإنجليزية.",
       type: "النوع", prod: "الإنتاج (فيديو، مونتاج، تصميم)", dev: "التطوير (موقع، تطبيق، نظام، أجهزة)", budget: "الميزانية بالدولار (اختياري)",
-      links: "روابط أمثلة (اختياري)", linksPh: "روابط إنستغرام أو يوتيوب", files: "صور أو رسائل صوتية أو ملفات (اختياري)", send: "إرسال الفكرة", sending: "جارٍ الإرسال…",
+      links: "روابط أمثلة (اختياري)", linksPh: "روابط إنستغرام أو يوتيوب", files: "صور أو رسائل صوتية أو ملفات (اختياري)", send: "إرسال الفكرة", errTitle: "أعطِ فكرتك عنواناً قصيراً.", errBody: "أخبرنا المزيد عن فكرتك.", sent: "تم إرسال الفكرة. سنرد بعرض سعر قريباً.", sending: "جارٍ الإرسال…",
     },
   },
   files: { title: "الملفات", sub: "كل ما سلّمناه، وما رفعته أنت، وتعديلاتك في الاستوديو.", upload: "رفع", uploading: "جارٍ الرفع…", empty: "لا توجد ملفات بعد.", download: "تنزيل",

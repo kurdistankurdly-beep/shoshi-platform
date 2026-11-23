@@ -9,6 +9,9 @@ import { msg, notify, notifyRoles, projectTeam } from "@/lib/notify";
 import { k } from "@/lib/admin-dict";
 import { saveUpload } from "@/lib/storage";
 import type { FormState } from "./auth";
+import { getPortalDict } from "@/lib/portal-i18n";
+import { dayKey, dayStatus, parseShootStart } from "@/lib/shoots";
+import { shootLoad } from "@/lib/shoot-load";
 
 async function ownProject(projectId: string) {
   const user = await requireClient();
@@ -18,8 +21,8 @@ async function ownProject(projectId: string) {
 }
 
 const IdeaSchema = z.object({
-  title: z.string().trim().min(2, "Give your idea a short title."),
-  body: z.string().trim().min(5, "Tell us a bit more about your idea."),
+  title: z.string().trim().min(2, "errTitle"),
+  body: z.string().trim().min(5, "errBody"),
   side: z.enum(["PRODUCTION", "DEV"]),
   links: z.string().optional(),
   budgetUsd: z.coerce.number().int().min(0).optional(),
@@ -28,7 +31,8 @@ const IdeaSchema = z.object({
 export async function submitIdea(_: FormState, form: FormData): Promise<FormState> {
   const user = await requireClient();
   const p = IdeaSchema.safeParse({ ...Object.fromEntries(form), budgetUsd: form.get("budgetUsd") || undefined });
-  if (!p.success) return { error: p.error.issues[0].message };
+  const f = (await getPortalDict()).p.ideas.form;
+  if (!p.success) return { error: f[p.error.issues[0].message as "errTitle" | "errBody"] ?? f.errBody };
   const brief = makeBrief(`${p.data.title} ${p.data.body}`, p.data.side);
   const idea = await db.idea.create({
     data: {
@@ -44,7 +48,7 @@ export async function submitIdea(_: FormState, form: FormData): Promise<FormStat
   }
   await notifyRoles(["OWNER", "MANAGER"], msg(k("New idea from {company}: {title}"), { company: user.client.company, title: idea.title }), "/admin/ideas");
   revalidatePath("/portal/ideas");
-  return { ok: "Idea sent. We will reply with a quote soon." };
+  return { ok: f.sent };
 }
 
 export async function addComment(form: FormData) {
@@ -173,4 +177,33 @@ export async function reviewPost(form: FormData) {
     note || undefined,
   );
   revalidatePath("/portal/content");
+}
+
+/* ---------------- Shoot booking ---------------- */
+
+export async function requestShoot(_: FormState, form: FormData): Promise<FormState> {
+  const user = await requireClient();
+  const x = (await getPortalDict()).p.shoot;
+  const start = parseShootStart(String(form.get("day") ?? ""), String(form.get("hour") ?? ""), new Date());
+  if (!start) return { error: x.pickDay };
+  const location = String(form.get("location") ?? "").trim().slice(0, 300);
+  if (location.length < 2) return { error: x.badLocation };
+  const hours = Math.min(10, Math.max(1, Number(form.get("hours")) || 2));
+  const projectId = String(form.get("projectId") ?? "") || null;
+  if (projectId && !(await db.project.findFirst({ where: { id: projectId, clientId: user.client.id } }))) return { error: x.pickDay };
+  const dayStart = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+  const { load, capacity } = await shootLoad(dayStart, new Date(dayStart.getTime() + 864e5));
+  const st = dayStatus(start, load.get(dayKey(start)) ?? 0, capacity);
+  if (st === "full" || st === "closed") return { error: x.badDay };
+  const note = String(form.get("note") ?? "").trim().slice(0, 1000) || null;
+  await db.shootRequest.create({ data: { clientId: user.client.id, projectId, start, hours, location, note } });
+  await notifyRoles(["OWNER", "MANAGER"], msg(k("{company} asked for a shoot on {d}"), { company: user.client.company, d: start }), "/admin/calendar", note ?? undefined);
+  revalidatePath("/portal/shoots");
+  return { ok: x.sent };
+}
+
+export async function cancelShoot(form: FormData) {
+  const user = await requireClient();
+  await db.shootRequest.deleteMany({ where: { id: String(form.get("id")), clientId: user.client.id, status: "REQUESTED" } });
+  revalidatePath("/portal/shoots");
 }

@@ -4,14 +4,16 @@ import { requireStaff, ADMIN_ROLES } from "@/lib/auth";
 import { PageHead } from "@/components/app/Shell";
 import { getAdminT } from "@/lib/admin-i18n";
 import { k } from "@/lib/admin-dict";
+import { answerShoot } from "@/app/actions/admin";
 
 export const metadata = { title: "Calendar" };
 
-type Kind = "shoot" | "task" | "deadline" | "post" | "gear" | "plan";
+type Kind = "shoot" | "request" | "task" | "deadline" | "post" | "gear" | "plan";
 type Ev = { at: Date; kind: Kind; title: string; sub?: string; href: string; done?: boolean };
 
 const KIND: Record<Kind, { label: string; cls: string; dot: string }> = {
-  shoot: { label: k("Shoot"), cls: "bg-orange text-white", dot: "bg-orange" },
+  shoot: { label: k("Shoot"), cls: "bg-orange-d text-white", dot: "bg-orange" },
+  request: { label: k("Shoot request"), cls: "border border-dashed border-orange bg-white text-orange-d", dot: "border border-dashed border-orange bg-white" },
   task: { label: k("Task"), cls: "bg-teal-l text-teal-d", dot: "bg-teal" },
   deadline: { label: k("Deadline"), cls: "bg-ink text-white", dot: "bg-ink" },
   post: { label: k("Post"), cls: "bg-yellow-l text-[#8a6a0a]", dot: "bg-yellow" },
@@ -38,12 +40,14 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
   const last = new Date(y, m, 0, 23, 59, 59);
   const range = { gte: first, lte: last };
 
-  const [tasks, projects, posts, bookings, plans] = await Promise.all([
+  const [tasks, projects, posts, bookings, plans, requests, shooters] = await Promise.all([
     db.task.findMany({ where: { dueAt: range, ...(mine ? { assigneeId: me.id } : {}) }, include: { assignee: true, project: true } }),
     db.project.findMany({ where: { dueDate: range, status: { not: "CANCELLED" }, ...(mine ? { OR: [{ managerId: me.id }, { tasks: { some: { assigneeId: me.id } } }] } : {}) }, include: { client: true } }),
     db.contentPost.findMany({ where: { date: range, ...(mine ? { assigneeId: me.id } : {}) }, include: { client: true } }),
     db.equipmentBooking.findMany({ where: { start: { lte: last }, end: { gte: first }, ...(mine ? { userId: me.id } : {}) }, include: { equipment: true, user: true } }),
     admin && !mine ? db.planItem.findMany({ where: { date: range } }) : [],
+    admin ? db.shootRequest.findMany({ where: { status: "REQUESTED" }, include: { client: true, project: true }, orderBy: { start: "asc" } }) : [],
+    admin ? db.user.findMany({ where: { active: true, role: { in: ["VIDEOGRAPHER", "MANAGER", "OWNER"] } }, orderBy: [{ role: "desc" }, { name: "asc" }] }) : [],
   ]);
 
   const events: Ev[] = [
@@ -55,6 +59,7 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
     ...posts.map((p) => ({ at: p.date, kind: "post" as Kind, title: p.title, sub: `${p.client.company} · ${p.platform}`, href: `/admin/content?client=${p.clientId}`, done: p.status === "PUBLISHED" })),
     ...bookings.map((b) => ({ at: b.start < first ? first : b.start, kind: "gear" as Kind, title: b.equipment.name, sub: `${b.user.name}${b.note ? ` · ${b.note}` : ""}`, href: "/admin/equipment" })),
     ...plans.map((p) => ({ at: p.date!, kind: "plan" as Kind, title: p.title, sub: p.kind, href: "/admin/strategy", done: p.done })),
+    ...requests.filter((r) => r.start >= first && r.start <= last).map((r) => ({ at: r.start, kind: "request" as Kind, title: r.client.company, sub: r.location, href: "#shoot-requests" })),
   ].sort((a, b) => a.at.getTime() - b.at.getTime());
 
   const byDay = new Map<string, Ev[]>();
@@ -81,6 +86,38 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
           <Link href={q({ who: "all" })} className={`rounded-full px-3 py-1 ${!mine ? "bg-ink text-white" : ""}`}>{t("Everyone")}</Link>
         </div>
       </PageHead>
+
+      {requests.length > 0 && (
+        <section id="shoot-requests" className="card mb-5 border-s-4 border-s-orange">
+          <div className="card-title">{t("Shoot requests")} <span className="pill-o">{requests.length}</span></div>
+          <p className="-mt-2 mb-3 text-sm text-ink-2">{t("Clients asked for these days. Confirming makes a task for the videographer.")}</p>
+          <ul className="divide-y divide-line">
+            {requests.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center gap-3 py-3">
+                <div className="min-w-56 flex-1 text-sm">
+                  <b>{r.client.company}</b> · <span className="num">{L.weekday(r.start)} {L.day(r.start)} {L.time(r.start)}</span> · {t("{n} h", { n: r.hours })}
+                  <span className="block text-ink-2">{r.location}{r.project ? ` · ${r.project.title}` : ""}</span>
+                  {r.note && <span className="block whitespace-pre-line text-ink-2">{r.note}</span>}
+                </div>
+                <form action={answerShoot} className="flex flex-wrap items-center gap-2">
+                  <input type="hidden" name="id" value={r.id} />
+                  <input type="hidden" name="act" value="confirm" />
+                  <select name="assigneeId" className="input w-44 py-1.5" aria-label={t("Who shoots?")}>
+                    {shooters.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+                  </select>
+                  <button className="btn-o btn-sm">{t("Confirm")}</button>
+                </form>
+                <form action={answerShoot} className="flex items-center gap-2">
+                  <input type="hidden" name="id" value={r.id} />
+                  <input type="hidden" name="act" value="decline" />
+                  <input name="reason" className="input w-40 py-1.5" placeholder={t("Reason (optional)")} aria-label={t("Reason (optional)")} />
+                  <button className="btn-ghost btn-sm">{t("Decline")}</button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Link href={q({ m: mm(new Date(y, m - 2, 1)) })} className="btn-ghost btn-sm" aria-label={t("Previous month")}>{prevA}</Link>

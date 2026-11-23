@@ -225,6 +225,12 @@ async function main() {
     ],
   });
 
+  // A client asked for a shoot (waiting for the manager on the calendar)
+  const ask = daysFromNow(4);
+  if (ask.getDay() === 5) ask.setDate(ask.getDate() + 1); // not on Friday
+  ask.setHours(11, 0, 0, 0);
+  await db.shootRequest.create({ data: { clientId: c["Zagros Motors"].id, start: ask, hours: 3, location: "Zagros Motors showroom, Gulan Street, Erbil", note: "New SUV arrival: walk-around video and 10 photos for Instagram." } });
+
   // Strategy
   const q = `${now.getFullYear() + (now.getMonth() >= 9 ? 1 : 0)}-Q${now.getMonth() >= 9 ? 1 : Math.floor(now.getMonth() / 3) + 2}`;
   await db.goal.createMany({

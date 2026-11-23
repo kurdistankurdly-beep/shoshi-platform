@@ -15,9 +15,10 @@ export default async function PortalLayout({ children }: { children: React.React
   const ideas: NavItem = { href: "/portal/ideas", label: n.ideas, icon: "ideas" };
   const studio: NavItem = { href: "/portal/studio", label: n.studio, short: n.studioShort, icon: "studio" };
   const files: NavItem = { href: "/portal/files", label: n.files, icon: "files" };
+  const shoot: NavItem = { href: "/portal/shoots", label: n.shoot, short: n.shootShort, icon: "calendar" };
   const content: NavItem = { href: "/portal/content", label: n.content, short: n.contentShort, icon: "content" };
   const nav: NavItem[] = [
-    projects, ...(posts ? [content] : []), ideas, studio, files,
+    projects, ...(posts ? [content] : []), shoot, ideas, studio, files,
     { href: "/portal/invoices", label: n.invoices, icon: "invoices" },
     { href: "/portal/brand", label: n.brand, icon: "brand" },
   ];

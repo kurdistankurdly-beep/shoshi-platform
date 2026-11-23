@@ -621,3 +621,27 @@ export async function stopSubscription(form: FormData) {
   await logActivity(me.id, k("Stopped {package} for {company}"), { package: sub.package.nameEn, company: sub.client.company }, `/admin/clients/${sub.clientId}`);
   revalidatePath(`/admin/clients/${sub.clientId}`);
 }
+
+/* ---------------- Shoot requests from clients ---------------- */
+
+export async function answerShoot(form: FormData) {
+  const me = await requireAdmin();
+  const r = await db.shootRequest.findUniqueOrThrow({ where: { id: s(form, "id") }, include: { client: true, project: true } });
+  if (r.status !== "REQUESTED") return;
+  if (s(form, "act") === "decline") {
+    await db.shootRequest.update({ where: { id: r.id }, data: { status: "DECLINED" } });
+    await notify([r.client.userId], msg(k("We can't shoot on {d}. Please pick another day."), { d: r.start }), "/portal/shoots", opt(form, "reason") ?? undefined);
+  } else {
+    const assigneeId = opt(form, "assigneeId");
+    const title = `Shoot · ${r.project?.title ?? r.client.company}`;
+    const details = [`${r.hours} h · ${r.client.company}`, r.note].filter(Boolean).join("\n");
+    const task = await db.task.create({
+      data: { title, details, role: "VIDEOGRAPHER", side: "PRODUCTION", priority: "HIGH", assigneeId, creatorId: me.id, projectId: r.projectId, dueAt: r.start, location: r.location },
+    });
+    await db.shootRequest.update({ where: { id: r.id }, data: { status: "CONFIRMED", taskId: task.id } });
+    await notify([r.client.userId], msg(k("Your shoot on {d} is confirmed"), { d: r.start }), "/portal/shoots");
+    await notify([assigneeId], msg(k("New task: {title}"), { title }), "/admin/tasks");
+  }
+  revalidatePath("/admin/calendar");
+  revalidatePath("/admin");
+}

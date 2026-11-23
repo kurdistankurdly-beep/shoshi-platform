@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { msg, notifyRoles } from "@/lib/notify";
 import { k } from "@/lib/admin-dict";
+import { getDict } from "@/lib/i18n";
 import { quoteRange, QUOTE_SERVICES } from "@/lib/quote";
 import type { FormState } from "./auth";
 import { allow, clientIp } from "@/lib/ratelimit";
@@ -18,8 +19,9 @@ const Schema = z.object({
 /** Public quote form: creates a lead in the sales pipeline and alerts managers. */
 export async function requestQuote(_: FormState, form: FormData): Promise<FormState> {
   const p = Schema.safeParse(Object.fromEntries(form));
-  if (!p.success) return { error: "Please write your name and phone number." };
-  if (!allow(`quote:${await clientIp()}`, 5, 60 * 60_000)) return { error: "We already got your request. We will call you soon." };
+  const e = (await getDict()).t.errs;
+  if (!p.success) return { error: e.quote };
+  if (!allow(`quote:${await clientIp()}`, 5, 60 * 60_000)) return { error: e.quoteLimit };
   const extras = (p.data.extras ?? "").split(",").filter(Boolean);
   const r = quoteRange(p.data.service, p.data.qty, extras);
   const svc = QUOTE_SERVICES.find((s) => s.key === p.data.service);
@@ -45,9 +47,10 @@ const ContactSchema = z.object({
 /** Contact form: becomes a lead so nothing gets lost in an inbox. */
 export async function sendContact(_: FormState, form: FormData): Promise<FormState> {
   const p = ContactSchema.safeParse(Object.fromEntries(form));
-  if (!p.success) return { error: "Please write your name, phone and a short message." };
+  const e = (await getDict()).t.errs;
+  if (!p.success) return { error: e.contact };
   if (p.data.website) return { ok: "sent" };
-  if (!allow(`contact:${await clientIp()}`, 5, 60 * 60_000)) return { error: "Too many messages. Please call or WhatsApp us." };
+  if (!allow(`contact:${await clientIp()}`, 5, 60 * 60_000)) return { error: e.contactLimit };
   await db.lead.create({
     data: {
       name: p.data.name, phone: p.data.phone, email: p.data.email || null, side: p.data.side,
