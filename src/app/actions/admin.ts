@@ -19,6 +19,7 @@ import { timerMinutes } from "@/lib/timer";
 import { AUTO_METRICS, isAuto } from "@/lib/goals";
 import { rewardReferral } from "@/lib/referral";
 import { planTasks } from "@/lib/templates";
+import { asRepeat, nextDue } from "@/lib/repeat";
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const n = (f: FormData, k: string) => Number(f.get(k) || 0);
@@ -139,7 +140,7 @@ export async function createTask(form: FormData) {
     data: {
       title: s(form, "title"), details: opt(form, "details"), assigneeId, creatorId: me.id, role: assignee?.role ?? null, side: side(form),
       projectId: opt(form, "projectId"), dueAt: date(form, "dueAt"), location: opt(form, "location"), priority: (s(form, "priority") || "NORMAL") as Priority,
-      checklist: checklist.length ? checklist : undefined,
+      checklist: checklist.length ? checklist : undefined, repeat: asRepeat(s(form, "repeat")),
     },
   });
   if (assigneeId !== me.id) await notify([assigneeId], msg(k("New task: {title}"), { title: t.title }), "/admin/tasks");
@@ -154,6 +155,21 @@ export async function moveTask(form: FormData) {
   const status = s(form, "status") as TaskStatus;
   const t = await db.task.update({ where: { id }, data: { status, completedAt: status === "DONE" ? new Date() : null }, include: { project: true } });
   if (status === "DONE" && t.project?.managerId && t.project.managerId !== me.id) await notify([t.project.managerId], msg(k("{name} finished: {title}"), { name: me.name, title: t.title }), `/admin/projects/${t.projectId}`);
+  const rep = asRepeat(t.repeat);
+  if (status === "DONE" && rep) {
+    // The next copy, unless one is already open (done, undone and done again).
+    const dueAt = nextDue(t.dueAt, rep);
+    const open = await db.task.findFirst({ where: { title: t.title, assigneeId: t.assigneeId, repeat: rep, status: { not: "DONE" }, id: { not: t.id } } });
+    if (!open) {
+      const list = ((t.checklist as { text: string; done: boolean }[] | null) ?? []).map((c) => ({ text: c.text, done: false }));
+      await db.task.create({
+        data: {
+          title: t.title, details: t.details, priority: t.priority, role: t.role, side: t.side, assigneeId: t.assigneeId, creatorId: t.creatorId, projectId: t.projectId,
+          location: t.location, repeat: rep, dueAt, checklist: list.length ? list : undefined,
+        },
+      });
+    }
+  }
   revalidatePath("/admin/tasks");
   revalidatePath("/admin");
 }

@@ -351,6 +351,14 @@ async function main() {
   // Monthly spending limits: equipment is over, marketing is close
   await db.budget.createMany({ data: [{ category: "equipment", limitUsd: 500 }, { category: "marketing", limitUsd: 400 }, { category: "rent", limitUsd: 750 }, { category: "software", limitUsd: 350 }] });
 
+  // Repeating tasks
+  const at = (days: number, h: number) => { const d = daysFromNow(days); d.setHours(h, 0, 0, 0); return d; };
+  await db.task.createMany({ data: [
+    { title: "Post Lana Café stories", role: "DESIGNER", side: "PRODUCTION", assigneeId: u.Rebaz.id, creatorId: u.Dilan.id, dueAt: at(0, 13), repeat: "DAILY", checklist: [{ text: "3 stories", done: false }, { text: "Reply to comments", done: false }] },
+    { title: "Weekly team meeting: shoots and deadlines", role: "MANAGER", side: "BOTH", assigneeId: u.Dilan.id, creatorId: u.Hassan.id, dueAt: at(2, 10), repeat: "WEEKLY" },
+    { title: "Back up the edit drives", role: "EDITOR", side: "PRODUCTION", assigneeId: u.Shilan.id, creatorId: u.Dilan.id, dueAt: at(4, 16), repeat: "WEEKLY" },
+  ] });
+
   // End-of-day check-ins
   const dayAt = (back: number) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - back); return d; };
   await db.dayReport.createMany({ data: [

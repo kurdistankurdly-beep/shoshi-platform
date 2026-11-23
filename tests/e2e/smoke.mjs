@@ -395,7 +395,15 @@ check(await o.p.locator("text=/accepted price offer P-\\d+/").count() && await o
 await lanaShoots.ctx.close();
 
 // Designer sees the content plan
-await session("rebaz@shoshi.local", ["/admin/content"]);
+const rz = await session("rebaz@shoshi.local", ["/admin/content"]);
+// Repeating task: finishing today's stories makes the next one, with the checklist cleared
+await rz.p.goto(BASE + "/admin/tasks");
+const stories = () => rz.p.locator("[data-task]", { hasText: "Post Lana Café stories" }).filter({ hasText: "Every work day" });
+check((await stories().count()) === 1, "repeating task is missing or shows twice");
+await stories().first().locator('button:has-text("Start")').click(); await rz.p.waitForTimeout(1200);
+await stories().first().locator('button:has-text("Done")').click(); await rz.p.waitForTimeout(1500);
+await rz.p.goto(BASE + "/admin/tasks");
+check((await stories().count()) === 2, "finishing a repeating task did not make the next one");
 
 // Phone
 const m = await session("lana@client.local", ["/portal"], devices["iPhone 13"]);

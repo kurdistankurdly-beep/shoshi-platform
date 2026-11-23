@@ -6,6 +6,7 @@ import { PageHead } from "@/components/app/Shell";
 import { TaskCard } from "@/components/app/TaskCard";
 import { Submit } from "@/components/app/Submit";
 import { createTask } from "@/app/actions/admin";
+import { REPEATS, REPEAT_LABEL } from "@/lib/repeat";
 import { ROLE_LABEL, TASK_STATUS_LABEL } from "@/lib/constants";
 import { getAdminT } from "@/lib/admin-i18n";
 
@@ -73,6 +74,7 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<{ 
             <select name="priority" className="input" aria-label={t("Priority")}><option value="NORMAL">{t("Normal")}</option><option value="HIGH">{t("High")}</option><option value="URGENT">{t("Urgent")}</option><option value="LOW">{t("Low")}</option></select>
           </div>
           <input name="dueAt" type="datetime-local" className="input mt-2" aria-label={t("Due")} />
+          <select name="repeat" className="input mt-2" aria-label={t("Repeat")}><option value="">{t("Does not repeat")}</option>{REPEATS.map((r) => <option key={r} value={r}>{t(REPEAT_LABEL[r])}</option>)}</select>
           <input name="location" className="input mt-2" placeholder={t("Location (for shoots)")} aria-label={t("Location")} />
           <textarea name="checklist" className="input mt-2" placeholder={t("Checklist, one per line\nShot list, gear, etc.")} aria-label={t("Checklist")} />
           <div className="mt-3"><Submit>{t("Add task")}</Submit></div>

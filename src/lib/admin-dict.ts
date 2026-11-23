@@ -1017,6 +1017,14 @@ const T: Record<string, [string, string]> = {
   "{n} new tasks for you on {code}": ["{n} ئەرکی نوێ بۆ تۆ لە {code}", "{n} مهام جديدة لك في {code}"],
   "Add the usual tasks for this service, with dates and people": ["ئەرکە ئاساییەکانی ئەم خزمەتگوزارییە زیاد بکە، بە بەروار و کەسەکان", "أضف المهام المعتادة لهذه الخدمة مع التواريخ والأشخاص"],
 
+  // Repeating tasks
+  "Every work day": ["هەموو ڕۆژێکی کار", "كل يوم عمل"],
+  "Every week": ["هەموو هەفتەیەک", "كل أسبوع"],
+  "Every month": ["هەموو مانگێک", "كل شهر"],
+  "Repeat": ["دووبارەکردنەوە", "التكرار"],
+  "Does not repeat": ["دووبارە نابێتەوە", "لا يتكرر"],
+  "Repeats": ["دووبارە دەبێتەوە", "يتكرر"],
+
   // Catalog
   "Client reviews": ["هەڵسەنگاندنی کڕیاران", "تقييمات العملاء"],
   "Clients rate a project when it is delivered. Approved reviews show on the home page (best 3).": ["کڕیاران دوای ڕادەستکردنی پرۆژە هەڵیدەسەنگێنن. هەڵسەنگاندنە پەسەندکراوەکان لە پەڕەی سەرەکی پیشان دەدرێن (باشترین ٣).", "يقيّم العملاء المشروع عند تسليمه. تظهر التقييمات المعتمدة في الصفحة الرئيسية (أفضل 3)."],

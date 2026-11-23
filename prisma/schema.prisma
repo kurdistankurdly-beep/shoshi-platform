@@ -281,6 +281,7 @@ model Task {
   dueAt       DateTime?
   location    String?
   checklist   Json?      // [{ text, done }]
+  repeat      String?    // DAILY (work days) | WEEKLY | MONTHLY: a new copy is made when this one is done
   completedAt DateTime?
   createdAt   DateTime   @default(now())
   timeLogs    TimeLog[]

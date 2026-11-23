@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Task, Project, User } from "@prisma/client";
+import { asRepeat, REPEAT_LABEL } from "@/lib/repeat";
 import { moveTask, startTimer, stopTimer, toggleCheck } from "@/app/actions/admin";
 import { isLate } from "@/lib/format";
 import { getAdminT } from "@/lib/admin-i18n";
@@ -15,7 +16,7 @@ export async function TaskCard({ t, showWho = false, me }: { t: T; showWho?: boo
   const late = t.status !== "DONE" && isLate(t.dueAt);
   const next = t.status === "TODO" ? "IN_PROGRESS" : t.status === "IN_PROGRESS" ? "DONE" : null;
   return (
-    <div className={`rounded-xl border-s-[5px] bg-white p-3 shadow-[0_1px_0_var(--color-line)] ${t.side === "DEV" ? "border-s-orange" : "border-s-teal"}`}>
+    <div data-task={t.id} className={`rounded-xl border-s-[5px] bg-white p-3 shadow-[0_1px_0_var(--color-line)] ${t.side === "DEV" ? "border-s-orange" : "border-s-teal"}`}>
       <div className="flex items-start justify-between gap-2">
         <b className="text-sm">{t.title}</b>
         {(t.priority === "HIGH" || t.priority === "URGENT") && <span className={t.priority === "URGENT" ? "pill-r" : "pill-o"}>{tr(PRIORITY_LABEL[t.priority])}</span>}
@@ -37,6 +38,7 @@ export async function TaskCard({ t, showWho = false, me }: { t: T; showWho?: boo
         {t.project && <Link href={`/admin/projects/${t.project.id}`} className="font-semibold hover:text-orange">{t.project.title}</Link>}
         {t.dueAt && <span className={late ? "pill-r" : t.status === "DONE" ? "pill-g" : "pill-k"}>{t.status === "DONE" ? tr("Done") : late ? tr("Late · {d}", { d: L.dateTime(t.dueAt) }) : L.dateTime(t.dueAt)}</span>}
         {showWho && t.assignee && <span className="pill-k">{t.assignee.name}</span>}
+        {asRepeat(t.repeat) && <span className="pill-t" title={tr("Repeats")}>↻ {tr(REPEAT_LABEL[asRepeat(t.repeat)!])}</span>}
         <span className="ms-auto flex gap-1">
           {me && t.status !== "DONE" && (t.assigneeId === me.id || !t.assigneeId) && (me.timerTaskId === t.id ? (
             <form action={stopTimer}><button className="rounded-md bg-orange px-2 py-0.5 font-bold text-white">■ {tr("Stop timer")}</button></form>
