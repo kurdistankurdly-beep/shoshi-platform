@@ -208,7 +208,18 @@ async function main() {
       ["salaries", "PRODUCTION", 2650 + i * 80], ["salaries", "DEV", 1200 + i * 60], ["rent", "BOTH", 700], ["equipment", "PRODUCTION", 250 + i * 60],
       ["software", "BOTH", 180 + i * 20], ["marketing", "BOTH", 300 + i * 40], ["transport", "PRODUCTION", 120 + i * 15],
     ];
-    for (const [category, side, amountUsd] of exp) await db.transaction.create({ data: { type: "EXPENSE", side, category, amountUsd, date: monthsAgo(m, 20) } });
+    for (const [category, side, amountUsd] of exp) {
+      if (category === "salaries" && m <= 2) continue; // paid per person below
+      await db.transaction.create({ data: { type: "EXPENSE", side, category, amountUsd, date: monthsAgo(m, 20) } });
+    }
+    if (m <= 2) {
+      const d = monthsAgo(m, 28);
+      const period = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      for (const s of staff.filter((x) => x.monthlySalary > 0)) {
+        const side: Side = s.role === "DEVELOPER" ? "DEV" : s.role === "MANAGER" ? "BOTH" : "PRODUCTION";
+        await db.transaction.create({ data: { type: "EXPENSE", side, category: "salaries", amountUsd: s.monthlySalary, date: d, userId: u[s.name].id, period, note: `Salary ${period} · ${s.name}` } });
+      }
+    }
   }
   const thisMonth: [string, "INCOME" | "EXPENSE", Side, number][] = [
     ["package", "INCOME", "PRODUCTION", 4500], ["project", "INCOME", "DEV", 2200],

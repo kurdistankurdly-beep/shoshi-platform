@@ -249,6 +249,14 @@ await v.p.click('button:has-text("Check out to me")'); await v.p.waitForTimeout(
 check(await v.p.locator("text=Aram has it.").count() || await v.p.locator("text=has it.").count(), "item page check-out failed");
 await v.p.click('button:has-text("I brought it back")'); await v.p.waitForTimeout(1200);
 check(await v.p.locator(".pill-g", { hasText: "Available" }).count(), "item page return failed");
+// My pay: Aram sees his own payslips only
+await v.p.goto(BASE + "/admin/pay");
+check((await v.p.locator("tbody tr").count()) >= 2 && await v.p.locator("text=$950").count(), "Aram's pay page does not list his salary");
+const slipHref = await v.p.locator('a:has-text("Payslip")').first().getAttribute("href");
+await v.p.goto(BASE + slipHref);
+check(await v.p.locator("text=PAYSLIP").count() && await v.p.locator("text=Aram").count(), "payslip does not open");
+const otherSlip = await v.p.goto(BASE + "/payslip/" + (slipHref ?? "").split("/").pop() + "x");
+check(otherSlip.status() === 404, "unknown payslip does not 404");
 // Work timer: start on a task, the bar shows on every page, stop clears it
 await v.p.goto(BASE + "/admin/tasks");
 await v.p.locator('button[aria-label="Start timer"]').first().click(); await v.p.waitForTimeout(1200);

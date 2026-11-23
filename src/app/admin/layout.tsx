@@ -24,6 +24,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     ...(content ? [{ href: "/admin/content", label: t("Content plan"), section: W, icon: "content" }] : []),
     { href: "/admin/equipment", label: t("Equipment"), section: W, icon: "gear" },
     { href: "/admin/time-off", label: t("Time off"), section: W, icon: "away" },
+    ...(user.role !== "OWNER" ? [{ href: "/admin/pay", label: t("My pay"), section: W, icon: "money" }] : []),
     { href: "/admin/studio", label: t("Shoshi Studio"), short: t("Studio"), section: W, icon: "studio" },
     ...(canSupport(user.role) ? [{ href: "/admin/support", label: t("Support"), section: W, icon: "support" }] : []),
     ...(admin
