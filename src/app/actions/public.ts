@@ -26,7 +26,7 @@ export async function requestQuote(_: FormState, form: FormData): Promise<FormSt
   const extras = (p.data.extras ?? "").split(",").filter(Boolean);
   const r = quoteRange(p.data.service, p.data.qty, extras);
   const svc = QUOTE_SERVICES.find((s) => s.key === p.data.service);
-  const ref = await referrerFromCookie();
+  const ref = await referrerFromCookie(p.data.phone);
   await db.lead.create({
     data: {
       name: p.data.name, phone: p.data.phone, side: r.side, service: `${svc?.label.en ?? p.data.service} × ${p.data.qty}${extras.length ? ` + ${extras.join(", ")}` : ""}`,
@@ -53,7 +53,7 @@ export async function sendContact(_: FormState, form: FormData): Promise<FormSta
   if (!p.success) return { error: e.contact };
   if (p.data.website) return { ok: "sent" };
   if (!allow(`contact:${await clientIp()}`, 5, 60 * 60_000)) return { error: e.contactLimit };
-  const ref = await referrerFromCookie();
+  const ref = await referrerFromCookie(p.data.phone);
   await db.lead.create({
     data: {
       name: p.data.name, phone: p.data.phone, email: p.data.email || null, side: p.data.side,

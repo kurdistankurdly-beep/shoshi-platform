@@ -25,11 +25,14 @@ export async function referralCode(clientId: string) {
   throw new Error("Could not make a referral code");
 }
 
-/** Which client sent this visitor (from the /r/CODE link), if any. */
-export async function referrerFromCookie() {
+/** Which client sent this visitor (from the /r/CODE link), if any. A client cannot refer themselves (same phone). */
+export async function referrerFromCookie(phone?: string) {
   const code = (await cookies()).get("ref")?.value?.toUpperCase();
   if (!code || !/^[A-Z0-9]{6}$/.test(code)) return null;
-  return db.client.findUnique({ where: { refCode: code }, select: { id: true, company: true } });
+  const c = await db.client.findUnique({ where: { refCode: code }, select: { id: true, company: true, phone: true } });
+  const digits = (x?: string | null) => (x ?? "").replace(/\D/g, "").slice(-9);
+  if (!c || (phone && c.phone && digits(phone) === digits(c.phone))) return null;
+  return c;
 }
 
 /** A referred lead became a client: thank the client who sent them, once. */
