@@ -85,6 +85,10 @@ await o.p.locator(".card", { hasText: "E2E reel idea" }).locator('button:has-tex
 await o.p.waitForURL(/\/admin\/projects\/.+/);
 await o.p.goto(BASE + "/admin/finance");
 await o.p.locator('button:has-text("Paid")').first().click(); await o.p.waitForTimeout(1500);
+await o.p.click('button:has-text("package invoices")'); await o.p.waitForTimeout(1500);
+check(await o.p.locator("text=Every package is billed for this month.").count(), "monthly package billing failed");
+await o.p.click('button:has-text("Record salaries")'); await o.p.waitForTimeout(1500);
+check(await o.p.locator("text=All salaries are recorded for this month.").count(), "salary run failed");
 const csv = await o.p.request.get(BASE + "/admin/finance/export?type=transactions");
 check(csv.ok() && (await csv.text()).includes("Amount USD"), "CSV export failed");
 await o.p.goto(BASE + "/admin/strategy");
@@ -111,6 +115,16 @@ check(await o.p.locator("text=/Clash: DJI Mavic 3 Pro/").count(), "gear clash wa
 await o.p.goto(BASE + "/admin/projects"); await o.p.click('a:has-text("Winter menu reel")'); await o.p.waitForLoadState("load");
 const vid = await o.p.locator("video").first().getAttribute("src").catch(() => null);
 if (vid) check((await o.p.request.get(BASE + vid, { headers: { Range: "bytes=0-99" } })).status() === 206, "video Range request did not return 206");
+
+// Client approves the reel and rates it; the owner puts the review on the website
+await c.p.goto(BASE + "/portal"); await c.p.click("text=Winter menu reel"); await c.p.waitForLoadState("load");
+await c.p.click('button:has-text("Approve and finish")'); await c.p.waitForTimeout(1500);
+await c.p.selectOption("select[name=rating]", "4"); await c.p.fill("textarea[name=text]", "E2E review: great reel");
+await c.p.click('button:has-text("Send review")'); await c.p.waitForTimeout(1500);
+check(await c.p.locator("text=Thank you for your review").count(), "review was not saved");
+await o.p.goto(BASE + "/admin/catalog");
+await o.p.locator(".card", { hasText: "E2E review: great reel" }).locator('button:has-text("Show on website")').click(); await o.p.waitForTimeout(1500);
+check((await (await o.p.request.get(BASE + "/")).text()).includes("E2E review: great reel"), "approved review is not on the home page");
 
 // Videographer
 const v = await session("aram@shoshi.local", ["/admin", "/admin/calendar", "/admin/tasks", "/admin/equipment", "/admin/strategy", "/admin/profile"]);

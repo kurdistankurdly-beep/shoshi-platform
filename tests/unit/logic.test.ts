@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { quoteRange, QUOTE_SERVICES } from "../../src/lib/quote";
 import { makeBrief } from "../../src/lib/brief";
-import { projectMoney, sideShare, budgetLevelCrossed } from "../../src/lib/money";
+import { projectMoney, sideShare, budgetLevelCrossed, periodOf, salarySide, nextInvoiceNumber } from "../../src/lib/money";
 import { createLimiter } from "../../src/lib/limiter";
 import { featuresI18n } from "../../prisma/seed-i18n";
 
@@ -68,6 +68,17 @@ test("budget alert fires once at 80% and once at 100%", () => {
   assert.equal(budgetLevelCrossed(9 * 60, 11 * 60, 10), 1);
   assert.equal(budgetLevelCrossed(7 * 60, 11 * 60, 10), 1);
   assert.equal(budgetLevelCrossed(0, 999, 0), null);
+});
+
+test("monthly bills and salaries: month keys, sides and invoice numbers", () => {
+  assert.equal(periodOf(new Date(2026, 0, 31)), "2026-01");
+  assert.equal(periodOf(new Date(2026, 10, 1)), "2026-11");
+  assert.equal(salarySide("DEVELOPER"), "DEV");
+  assert.equal(salarySide("EDITOR"), "PRODUCTION");
+  assert.equal(salarySide("MANAGER"), "BOTH");
+  assert.equal(nextInvoiceNumber([]), "INV-1001");
+  assert.equal(nextInvoiceNumber(["INV-1040", "INV-1046", "INV-1042"]), "INV-1047");
+  assert.equal(nextInvoiceNumber(["INV-9999", "INV-10000"]), "INV-10001");
 });
 
 test("rate limiter blocks after max tries and frees up after the window", () => {

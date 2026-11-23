@@ -8,7 +8,7 @@ import { notify } from "@/lib/notify";
 import { saveUpload } from "@/lib/storage";
 import { STAGES } from "@/lib/constants";
 import type { FormState } from "./auth";
-import { budgetLevelCrossed } from "@/lib/money";
+import { budgetLevelCrossed, nextInvoiceNumber, periodOf, salarySide } from "@/lib/money";
 import { getAdminT } from "@/lib/admin-i18n";
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -188,25 +188,75 @@ export async function createInvoice(form: FormData) {
     return m ? { text: m[1], qty: 1, priceUsd: Number(m[2]) } : { text: l, qty: 1, priceUsd: 0 };
   });
   const total = lines.reduce((a, l) => a + l.priceUsd * l.qty, 0);
-  const last = await db.invoice.findFirst({ orderBy: { number: "desc" } });
-  const num = last ? Number(last.number.replace(/\D/g, "")) + 1 : 1001;
   const inv = await db.invoice.create({
-    data: { number: `INV-${num}`, clientId: s(form, "clientId"), projectId: opt(form, "projectId"), items: lines, totalUsd: total, status: "SENT", dueAt: date(form, "dueAt") ?? new Date(Date.now() + 14 * 864e5) },
+    data: { number: await newInvoiceNumber(), clientId: s(form, "clientId"), projectId: opt(form, "projectId"), items: lines, totalUsd: total, status: "SENT", dueAt: date(form, "dueAt") ?? new Date(Date.now() + 14 * 864e5) },
     include: { client: true },
   });
   await notify([inv.client.userId], `New invoice ${inv.number}: $${total}`, "/portal/invoices");
   revalidatePath("/admin/finance");
 }
 
+async function newInvoiceNumber() {
+  return nextInvoiceNumber((await db.invoice.findMany({ select: { number: true } })).map((i) => i.number));
+}
+
+/** Bills every active monthly package once for the chosen month (default: this month). Safe to click twice. */
+export async function billPackages(form: FormData) {
+  await requireAdmin();
+  const period = /^\d{4}-\d{2}$/.test(s(form, "period")) ? s(form, "period") : periodOf(new Date());
+  const [y, m] = period.split("-").map(Number);
+  const label = new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+  const subs = await db.subscription.findMany({
+    where: { active: true, startDate: { lt: new Date(y, m, 1) }, invoices: { none: { period } } },
+    include: { package: true, client: true },
+  });
+  for (const sub of subs) {
+    const inv = await db.invoice.create({
+      data: {
+        number: await newInvoiceNumber(), clientId: sub.clientId, subscriptionId: sub.id, period,
+        items: [{ text: `${sub.package.nameEn}, ${label}`, qty: 1, priceUsd: sub.priceUsd }], totalUsd: sub.priceUsd, status: "SENT",
+        dueAt: new Date(Math.max(Date.now(), new Date(y, m - 1, 1).getTime()) + 10 * 864e5),
+      },
+    });
+    await notify([sub.client.userId], `New invoice ${inv.number}: $${sub.priceUsd}`, "/portal/invoices", `${sub.package.nameEn}, ${label}`);
+  }
+  revalidatePath("/admin/finance");
+}
+
+/** Books the month's salary for every active team member as an expense, once per person per month. Owner only. */
+export async function recordSalaries(form: FormData) {
+  const me = await requireAdmin();
+  if (me.role !== "OWNER") return;
+  const period = /^\d{4}-\d{2}$/.test(s(form, "period")) ? s(form, "period") : periodOf(new Date());
+  const staff = await db.user.findMany({ where: { active: true, role: { notIn: ["CLIENT", "OWNER"] }, monthlySalary: { gt: 0 }, salaryPayments: { none: { period } } } });
+  if (staff.length) {
+    await db.transaction.createMany({
+      data: staff.map((u) => ({ type: "EXPENSE" as const, category: "salaries", side: salarySide(u.role), amountUsd: u.monthlySalary, userId: u.id, period, note: `Salary ${period} · ${u.name}` })),
+      skipDuplicates: true,
+    });
+  }
+  revalidatePath("/admin/finance");
+  revalidatePath("/admin/team");
+}
+
+export async function setReview(form: FormData) {
+  await requireAdmin();
+  const id = s(form, "id");
+  if (s(form, "act") === "delete") await db.review.delete({ where: { id } });
+  else await db.review.update({ where: { id }, data: { approved: s(form, "act") === "show" } });
+  revalidatePath("/admin/catalog");
+  revalidatePath("/");
+}
+
 export async function setInvoiceStatus(form: FormData) {
   await requireAdmin();
   const id = s(form, "id");
   const status = s(form, "status") as InvoiceStatus;
-  const inv = await db.invoice.findUniqueOrThrow({ where: { id }, include: { project: true } });
+  const inv = await db.invoice.findUniqueOrThrow({ where: { id }, include: { project: true, subscription: { include: { package: true } } } });
   if (status === "PAID" && inv.status !== "PAID") {
     await db.$transaction([
       db.invoice.update({ where: { id }, data: { status, paidAt: new Date(), method: opt(form, "method") ?? inv.method ?? "Cash" } }),
-      db.transaction.create({ data: { type: "INCOME", side: inv.project?.side ?? "PRODUCTION", category: inv.projectId ? "project" : "package", amountUsd: inv.totalUsd, projectId: inv.projectId, invoiceId: id, note: inv.number } }),
+      db.transaction.create({ data: { type: "INCOME", side: inv.project?.side ?? inv.subscription?.package.side ?? "PRODUCTION", category: inv.projectId ? "project" : "package", amountUsd: inv.totalUsd, projectId: inv.projectId, invoiceId: id, note: inv.number } }),
     ]);
   } else {
     await db.invoice.update({ where: { id }, data: { status } });

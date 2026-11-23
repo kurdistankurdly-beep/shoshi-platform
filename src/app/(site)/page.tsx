@@ -9,9 +9,10 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const { t, locale } = await getDict();
-  const [work, packages] = await Promise.all([
+  const [work, packages, reviews] = await Promise.all([
     db.portfolioItem.findMany({ where: { featured: true }, orderBy: { sortOrder: "asc" }, take: 4 }),
     db.package.findMany({ where: { active: true, popular: true }, orderBy: [{ side: "asc" }, { sortOrder: "asc" }] }),
+    db.review.findMany({ where: { approved: true }, orderBy: [{ rating: "desc" }, { createdAt: "desc" }], take: 3 }),
   ]);
   return (
     <>
@@ -55,6 +56,21 @@ export default async function Home() {
         </div>
         <div className="grid grid-cols-2 gap-5 md:grid-cols-4">{work.map((w, i) => <WorkTile key={w.id} item={w} i={i} />)}</div>
       </section>
+
+      {reviews.length > 0 && (
+        <section className="py-10">
+          <h2 className="mb-6 text-[34px] font-black">{t.more.reviewsTitle}</h2>
+          <div className="grid gap-5 md:grid-cols-3">
+            {reviews.map((r, i) => (
+              <figure key={r.id} className={`rounded-3xl border-t-[6px] bg-white p-6 shadow-sm ${["border-teal", "border-orange", "border-yellow"][i % 3]}`}>
+                <div className="text-lg tracking-widest text-yellow" aria-label={`${r.rating} / 5`}>{"★".repeat(r.rating)}<span className="text-line">{"★".repeat(5 - r.rating)}</span></div>
+                <blockquote className="mt-2 text-ink">“{r.text}”</blockquote>
+                <figcaption className="mt-3 text-sm font-bold text-ink-2">{r.name}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="py-10">
         <h2 className="mb-6 text-[34px] font-black">{t.how.title}</h2>

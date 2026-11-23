@@ -31,3 +31,17 @@ export function budgetLevelCrossed(beforeMin: number, afterMin: number, budgetHo
   if (beforeMin < b * 0.8 && afterMin >= b * 0.8) return 0.8;
   return null;
 }
+
+/** Month key used for monthly bills and salaries, e.g. "2026-11". */
+export const periodOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+
+/** Which side a person's salary is booked to. Managers work for both sides. */
+export function salarySide(role: string): "PRODUCTION" | "DEV" | "BOTH" {
+  return role === "DEVELOPER" ? "DEV" : role === "MANAGER" || role === "OWNER" ? "BOTH" : "PRODUCTION";
+}
+
+/** Next invoice number after the highest one so far (INV-1001 first). Compares numbers, not text, so INV-10000 follows INV-9999. */
+export function nextInvoiceNumber(existing: string[]) {
+  const max = existing.reduce((m, s) => Math.max(m, Number(s.replace(/\D/g, "")) || 0), 1000);
+  return `INV-${max + 1}`;
+}

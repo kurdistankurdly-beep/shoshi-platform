@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { PageHead } from "@/components/app/Shell";
 import { Submit } from "@/components/app/Submit";
-import { deletePortfolio, saveOffer, savePackage, savePortfolio } from "@/app/actions/admin";
+import { deletePortfolio, saveOffer, savePackage, savePortfolio, setReview } from "@/app/actions/admin";
 import { SIDE_LABEL } from "@/lib/constants";
 import { getAdminT } from "@/lib/admin-i18n";
 import { k } from "@/lib/admin-dict";
@@ -48,10 +48,11 @@ async function PackageForm({ p }: { p?: Awaited<ReturnType<typeof db.package.fin
 export default async function Catalog() {
   await requireAdmin();
   const { t } = await getAdminT();
-  const [packages, offers, work] = await Promise.all([
+  const [packages, offers, work, reviews] = await Promise.all([
     db.package.findMany({ orderBy: [{ side: "asc" }, { sortOrder: "asc" }] }),
     db.offer.findMany({ orderBy: { createdAt: "desc" } }),
     db.portfolioItem.findMany({ orderBy: { sortOrder: "asc" } }),
+    db.review.findMany({ include: { client: true, project: true }, orderBy: [{ approved: "asc" }, { createdAt: "desc" }] }),
   ]);
   const iso = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : "");
   return (
@@ -59,6 +60,22 @@ export default async function Catalog() {
       <PageHead title={t("Packages and website")} sub={t("Change packages, prices, offers and portfolio. The website updates at once.")} />
       <h2 className="mb-3 text-lg font-black">{t("Packages")}</h2>
       <div className="grid gap-4 xl:grid-cols-2">{packages.map((p) => <PackageForm key={p.id} p={p} />)}<PackageForm /></div>
+      <h2 id="reviews" className="mb-3 mt-8 text-lg font-black">{t("Client reviews")}</h2>
+      <p className="mb-3 text-sm text-ink-2">{t("Clients rate a project when it is delivered. Approved reviews show on the home page (best 3).")}</p>
+      <div className="grid gap-4 xl:grid-cols-3">
+        {reviews.length === 0 && <p className="text-sm text-ink-2">{t("No reviews yet.")}</p>}
+        {reviews.map((r) => (
+          <div key={r.id} className={`card ${r.approved ? "" : "border-yellow"}`}>
+            <div className="card-title"><span className="tracking-widest text-yellow">{"★".repeat(r.rating)}<span className="text-line">{"★".repeat(5 - r.rating)}</span></span>{r.approved ? <span className="pill-g">{t("On website")}</span> : <span className="pill-y">{t("Waiting for you")}</span>}</div>
+            <p className="text-sm">“{r.text}”</p>
+            <p className="mt-2 text-xs font-bold text-ink-2">{r.name}{r.project ? ` · ${r.project.title}` : ""}</p>
+            <div className="mt-3 flex gap-2">
+              <form action={setReview}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="act" value={r.approved ? "hide" : "show"} /><Submit className={r.approved ? "btn-ghost btn-sm" : "btn-t btn-sm"}>{r.approved ? t("Hide") : t("Show on website")}</Submit></form>
+              <form action={setReview}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="act" value="delete" /><button className="text-xs text-ink-2 hover:text-bad">{t("Delete")}</button></form>
+            </div>
+          </div>
+        ))}
+      </div>
       <h2 className="mb-3 mt-8 text-lg font-black">{t("Offers")}</h2>
       <div className="grid gap-4 xl:grid-cols-2">
         {[...offers, null].map((o, i) => (

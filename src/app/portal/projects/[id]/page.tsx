@@ -6,8 +6,8 @@ import { PageHead } from "@/components/app/Shell";
 import { Stages } from "@/components/app/Stages";
 import { ReviewPlayer } from "@/components/app/ReviewPlayer";
 import { Submit } from "@/components/app/Submit";
-import { addComment, approveProject, requestChanges, uploadClientFile } from "@/app/actions/portal";
-import { bytes, dateTime, usd } from "@/lib/format";
+import { addComment, approveProject, requestChanges, submitReview, uploadClientFile } from "@/app/actions/portal";
+import { bytes, usd } from "@/lib/format";
 import { dateIn, getPortalDict } from "@/lib/portal-i18n";
 
 export default async function ClientProject({ params }: { params: Promise<{ id: string }> }) {
@@ -23,6 +23,7 @@ export default async function ClientProject({ params }: { params: Promise<{ id: 
       invoices: true,
       manager: true,
       tasks: { where: { status: "DONE" }, select: { id: true } },
+      review: true,
     },
   });
   if (!p) notFound();
@@ -39,7 +40,7 @@ export default async function ClientProject({ params }: { params: Promise<{ id: 
         <ReviewPlayer
           projectId={p.id}
           files={shared.filter((f) => f.kind !== "reference")}
-          comments={p.comments.map((c) => ({ id: c.id, body: c.body, atSecond: c.atSecond, x: c.x, y: c.y, fileId: c.fileId, author: c.author.id === user.id ? t.player.you : c.author.name, mine: c.author.id === user.id, when: dateTime(c.createdAt) }))}
+          comments={p.comments.map((c) => ({ id: c.id, body: c.body, atSecond: c.atSecond, x: c.x, y: c.y, fileId: c.fileId, author: c.author.id === user.id ? t.player.you : c.author.name, mine: c.author.id === user.id, when: dateIn(locale, c.createdAt, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) }))}
           action={addComment}
           text={t.player}
         />
@@ -54,6 +55,27 @@ export default async function ClientProject({ params }: { params: Promise<{ id: 
           </div>
         )}
       </div>
+      {p.status === "DELIVERED" && (
+        <div className="card mb-5 border-yellow bg-yellow-l/40">
+          <div className="card-title">{t.rate.title}</div>
+          {p.review ? (
+            <p className="text-sm"><span className="me-2 text-lg tracking-widest text-yellow">{"★".repeat(p.review.rating)}</span><b>{t.rate.thanks}</b> {p.review.approved ? t.rate.live : t.rate.pending}</p>
+          ) : (
+            <form action={submitReview} className="grid gap-3">
+              <input type="hidden" name="projectId" value={p.id} />
+              <p className="text-sm text-ink-2">{t.rate.sub}</p>
+              <label><span className="label">{t.rate.stars}</span>
+                <select name="rating" defaultValue="5" className="input w-auto text-lg tracking-widest text-[#c99a0a]" dir="ltr">
+                  {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{"★".repeat(n)}{"☆".repeat(5 - n)}</option>)}
+                </select>
+              </label>
+              <label><span className="label">{t.rate.text}</span><textarea name="text" className="input min-h-20" placeholder={t.rate.textPh} required minLength={3} maxLength={600} /></label>
+              <label><span className="label">{t.rate.name}</span><input name="name" className="input" defaultValue={`${user.name}, ${user.client.company}`} maxLength={80} /></label>
+              <div><Submit className="btn-o btn-sm">{t.rate.send}</Submit></div>
+            </form>
+          )}
+        </div>
+      )}
       <div className="grid gap-5 md:grid-cols-2">
         <div className="card">
           <div className="card-title">{x.brief}</div>

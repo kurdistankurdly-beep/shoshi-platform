@@ -78,6 +78,7 @@ const en = {
   workTitle: "Our work",
   all: "All",
   more: {
+    reviewsTitle: "What clients say",
     about: "About",
     contactUs: "Contact",
     aboutKick: "ABOUT SHOSHI",
@@ -183,6 +184,7 @@ const ku: Dict = {
   workTitle: "کارەکانمان",
   all: "هەموو",
   more: {
+    reviewsTitle: "کڕیاران چی دەڵێن",
     about: "دەربارە",
     contactUs: "پەیوەندی",
     aboutKick: "دەربارەی شۆشی",
@@ -286,6 +288,7 @@ const ar: Dict = {
   workTitle: "أعمالنا",
   all: "الكل",
   more: {
+    reviewsTitle: "ماذا يقول عملاؤنا",
     about: "من نحن",
     contactUs: "اتصل بنا",
     aboutKick: "عن شوشي",

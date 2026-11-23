@@ -119,6 +119,7 @@ model User {
   equipmentHeld Equipment[]
   notifications Notification[]
   managedProjects Project[]    @relation("ProjectManager")
+  salaryPayments  Transaction[]
 }
 
 model Client {
@@ -142,6 +143,7 @@ model Client {
   files    FileAsset[]
   subscriptions Subscription[]
   contentPosts  ContentPost[]
+  reviews       Review[]
 }
 
 model Package {
@@ -176,6 +178,7 @@ model Subscription {
   endDate   DateTime?
   priceUsd  Int
   active    Boolean  @default(true)
+  invoices  Invoice[]
 }
 
 model Offer {
@@ -240,6 +243,7 @@ model Project {
   invoices Invoice[]
   timeLogs TimeLog[]
   transactions Transaction[]
+  review   Review?
   idea     Idea?
 }
 
@@ -368,6 +372,12 @@ model Invoice {
   dueAt     DateTime
   paidAt    DateTime?
   method    String?       // cash, FIB, Qi Card, ZainCash, bank
+  // Monthly package bills: one per subscription per month ("2026-11").
+  subscriptionId String?
+  subscription   Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  period         String?
+
+  @@unique([subscriptionId, period])
 }
 
 model Transaction {
@@ -381,6 +391,26 @@ model Transaction {
   projectId String?
   project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
   invoiceId String?  @unique
+  // Salary payments: one per person per month ("2026-11").
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  period    String?
+
+  @@unique([userId, period])
+}
+
+/// A client's rating of finished work. Shown on the website after the owner approves it.
+model Review {
+  id        String   @id @default(cuid())
+  clientId  String
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  projectId String?  @unique
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  rating    Int
+  text      String
+  name      String   // how the client wants to be named, e.g. "Lana, Lana Café"
+  approved  Boolean  @default(false)
+  createdAt DateTime @default(now())
 }
 
 model Goal {

@@ -112,7 +112,7 @@ async function main() {
   ]);
   const [reel, site, promo, booking, event, posts] = proj;
 
-  await db.subscription.create({ data: { clientId: c["Lana Café"].id, packageId: pBoost.id, priceUsd: 1200, startDate: monthsAgo(3, 1) } });
+  const lanaSub = await db.subscription.create({ data: { clientId: c["Lana Café"].id, packageId: pBoost.id, priceUsd: 1200, startDate: monthsAgo(3, 1) } });
   await db.subscription.create({ data: { clientId: c["Zagros Motors"].id, packageId: pStarter.id, priceUsd: 450, startDate: monthsAgo(5, 1) } });
 
   // Tasks
@@ -177,16 +177,18 @@ async function main() {
 
   // Invoices + transactions
   let n = 1040;
-  const inv = async (clientId: string, projectId: string | null, text: string, total: number, issuedDaysAgo: number, dueIn: number, paid: boolean, side: Side, method = "FIB") => {
+  const inv = async (clientId: string, projectId: string | null, text: string, total: number, issuedDaysAgo: number, dueIn: number, paid: boolean, side: Side, method = "FIB", bill?: { subscriptionId: string; period: string }) => {
     const i = await db.invoice.create({
       data: {
-        number: `INV-${n++}`, clientId, projectId, items: [{ text, qty: 1, priceUsd: total }], totalUsd: total,
+        number: `INV-${n++}`, clientId, projectId, ...bill, items: [{ text, qty: 1, priceUsd: total }], totalUsd: total,
         status: paid ? "PAID" : dueIn < 0 ? "OVERDUE" : "SENT", issuedAt: daysFromNow(-issuedDaysAgo), dueAt: daysFromNow(dueIn), paidAt: paid ? daysFromNow(-issuedDaysAgo + 3) : null, method: paid ? method : null,
       },
     });
     if (paid) await db.transaction.create({ data: { type: "INCOME", side, category: projectId ? "project" : "package", amountUsd: total, date: daysFromNow(-issuedDaysAgo + 3), projectId, invoiceId: i.id, note: i.number } });
   };
-  await inv(c["Lana Café"].id, reel.id, "Brand Boost, November", 1200, 18, -4, true, "PRODUCTION", "Qi Card");
+  // This month's Brand Boost bill is already sent; Zagros Motors' Starter Social is left for the "Bill packages" button.
+  const thisPeriod = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  await inv(c["Lana Café"].id, reel.id, "Brand Boost, November", 1200, 18, -4, true, "PRODUCTION", "Qi Card", { subscriptionId: lanaSub.id, period: thisPeriod });
   await inv(c["Hawler School"].id, site.id, "Website, first half", 600, 20, -6, true, "DEV", "Bank transfer");
   await inv(c["Hawler School"].id, site.id, "Website, second half", 650, 2, 25, false, "DEV");
   await inv(c["Nova Clinic"].id, booking.id, "Booking app, phase 1 deposit", 1800, 16, -8, false, "DEV");
@@ -210,9 +212,18 @@ async function main() {
   }
   const thisMonth: [string, "INCOME" | "EXPENSE", Side, number][] = [
     ["package", "INCOME", "PRODUCTION", 4500], ["project", "INCOME", "DEV", 2200],
-    ["salaries", "EXPENSE", "PRODUCTION", 2650], ["salaries", "EXPENSE", "DEV", 1200], ["rent", "EXPENSE", "BOTH", 700], ["equipment", "EXPENSE", "PRODUCTION", 620], ["software", "EXPENSE", "BOTH", 260], ["marketing", "EXPENSE", "BOTH", 380], ["transport", "EXPENSE", "PRODUCTION", 140],
+    ["rent", "EXPENSE", "BOTH", 700], ["equipment", "EXPENSE", "PRODUCTION", 620], ["software", "EXPENSE", "BOTH", 260], ["marketing", "EXPENSE", "BOTH", 380], ["transport", "EXPENSE", "PRODUCTION", 140],
   ];
   for (const [category, type, side, amountUsd] of thisMonth) await db.transaction.create({ data: { type, side, category, amountUsd, date: daysFromNow(-Math.min(now.getDate() - 1, 3)) } });
+
+  // Client reviews (two on the website, one waiting for the owner)
+  await db.review.createMany({
+    data: [
+      { clientId: c["Lana Café"].id, rating: 5, approved: true, name: "Lana, Lana Café", text: "Our winter reel brought people to the café the same weekend. Fast, friendly and they understood our brand from day one." },
+      { clientId: c["Zagros Motors"].id, projectId: event.id, rating: 5, approved: true, name: "Kamal, Zagros Motors", text: "The highlight video was ready the same night. Our guests shared it everywhere." },
+      { clientId: c["Hawler School"].id, rating: 4, approved: false, name: "Shno, Hawler School", text: "Parents finally find everything on the website. Good communication the whole way." },
+    ],
+  });
 
   // Strategy
   const q = `${now.getFullYear() + (now.getMonth() >= 9 ? 1 : 0)}-Q${now.getMonth() >= 9 ? 1 : Math.floor(now.getMonth() / 3) + 2}`;

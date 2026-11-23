@@ -4,7 +4,8 @@ import { requireAdmin } from "@/lib/auth";
 import { PageHead } from "@/components/app/Shell";
 import { Kpi, MoneyChart } from "@/components/app/Charts";
 import { Submit } from "@/components/app/Submit";
-import { addTransaction, createInvoice, deleteTransaction, setInvoiceStatus } from "@/app/actions/admin";
+import { addTransaction, billPackages, createInvoice, deleteTransaction, recordSalaries, setInvoiceStatus } from "@/app/actions/admin";
+import { periodOf } from "@/lib/money";
 import { costBreakdown, monthly, projectProfits, type SideFilter } from "@/lib/finance";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, INVOICE_STATUS_LABEL, PAYMENT_METHODS, SIDE_LABEL } from "@/lib/constants";
 import { iqd, usd } from "@/lib/format";
@@ -30,6 +31,14 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
     db.client.findMany({ orderBy: { company: "asc" } }),
     db.project.findMany({ where: { status: { not: "CANCELLED" } }, orderBy: { createdAt: "desc" } }),
   ]);
+  const period = periodOf(new Date());
+  const monthEnd = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1);
+  const [subs, payroll] = await Promise.all([
+    db.subscription.findMany({ where: { active: true, startDate: { lt: monthEnd } }, include: { invoices: { where: { period } }, package: true, client: true } }),
+    db.user.findMany({ where: { active: true, role: { notIn: ["CLIENT", "OWNER"] }, monthlySalary: { gt: 0 } }, include: { salaryPayments: { where: { period } } } }),
+  ]);
+  const toBill = subs.filter((x) => !x.invoices.length);
+  const unpaidStaff = payroll.filter((u) => !u.salaryPayments.length);
   const rows = raw.map((r) => { const [y, mo] = r.key.split("-").map(Number); return { ...r, label: A.month(new Date(y, mo, 1), "short", false) }; });
   const L = rows.length - 1, cur = rows[L], prev = rows[L - 1];
   const delta = (a: number, b: number) => (b ? t("{p}% vs last month", { p: `${a >= b ? "+" : ""}${Math.round((a / b - 1) * 100)}` }) : "");
@@ -143,6 +152,29 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
           </table>
         </div>
         <div className="grid content-start gap-5">
+          <div className="card">
+            <div className="card-title">{t("This month")} <span className="text-xs font-semibold text-ink-2">{A.month(new Date())}</span></div>
+            <form action={billPackages} className="border-b border-line pb-3">
+              <div className="flex justify-between text-sm"><b>{t("Monthly packages")}</b><span className="num">{t("{a} of {b} billed", { a: subs.length - toBill.length, b: subs.length })}</span></div>
+              {toBill.length > 0 ? (
+                <>
+                  <p className="mt-1 text-xs text-ink-2">{toBill.map((x) => `${x.client.company} (${usd(x.priceUsd)})`).join(", ")}</p>
+                  <div className="mt-2"><Submit className="btn-o btn-sm">{t("Send {n} package invoices", { n: toBill.length })}</Submit></div>
+                </>
+              ) : <p className="mt-1 text-xs font-semibold text-good">{t("Every package is billed for this month.")}</p>}
+            </form>
+            {me.role === "OWNER" && (
+              <form action={recordSalaries} className="pt-3">
+                <div className="flex justify-between text-sm"><b>{t("Salaries")}</b><span className="num">{t("{a} of {b} recorded", { a: payroll.length - unpaidStaff.length, b: payroll.length })}</span></div>
+                {unpaidStaff.length > 0 ? (
+                  <>
+                    <p className="mt-1 text-xs text-ink-2">{unpaidStaff.map((u) => `${u.name} ${usd(u.monthlySalary)}`).join(", ")}</p>
+                    <div className="mt-2"><Submit className="btn-k btn-sm">{t("Record salaries ({v})", { v: usd(unpaidStaff.reduce((a, u) => a + u.monthlySalary, 0)) })}</Submit></div>
+                  </>
+                ) : <p className="mt-1 text-xs font-semibold text-good">{t("All salaries are recorded for this month.")}</p>}
+              </form>
+            )}
+          </div>
           <form action={createInvoice} className="card">
             <div className="card-title">{t("New invoice")}</div>
             <select name="clientId" className="input" required aria-label={t("Client")}><option value="">{t("Choose client")}</option>{clients.map((c) => <option key={c.id} value={c.id}>{c.company}</option>)}</select>

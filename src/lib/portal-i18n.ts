@@ -23,6 +23,7 @@ const en = {
     videoHint: "Click the bar, or pause the video, to comment on that exact second.", download: "Download", noComments: "No comments yet.",
     commentAt: "Comment at", commentSpot: "Comment on this spot", commentImage: "Write a comment (click the image to pin it)", send: "Send comment", you: "You", comments: "Comments",
   },
+  rate: { title: "How did we do?", sub: "Your review helps other businesses find us. We show it on our website after a quick check.", stars: "Stars", text: "Your words", textPh: "What did you like? What changed for your business?", name: "Show my name as", send: "Send review", thanks: "Thank you for your review!", pending: "We will show it on our website soon.", live: "It is on our website." },
   ideas: {
     title: "Ideas", sub: "Tell us what you want. Our AI helper writes a brief and a first price at once.", empty: "Your ideas will show here.",
     status: { NEW: "Waiting for quote", QUOTED: "Quote ready", ACCEPTED: "Started", DECLINED: "Closed" }, aiBrief: "AI brief", quote: "Quote", openProject: "Open project",
@@ -84,6 +85,7 @@ const ku: PortalDict = {
     videoHint: "کرتە لە هێڵەکە بکە، یان ڤیدیۆکە ڕابگرە، بۆ تێبینی لەسەر ئەو چرکەیە.", download: "داگرتن", noComments: "هێشتا تێبینی نییە.",
     commentAt: "تێبینی لە", commentSpot: "تێبینی لەسەر ئەم شوێنە", commentImage: "تێبینییەک بنووسە (کرتە لە وێنەکە بکە بۆ دیاریکردنی شوێن)", send: "ناردنی تێبینی", you: "تۆ", comments: "تێبینییەکان",
   },
+  rate: { title: "کارەکەمان چۆن بوو؟", sub: "هەڵسەنگاندنەکەت یارمەتی بازرگانییەکانی تر دەدات بمانناسن. دوای پشکنینێکی خێرا لە ماڵپەڕەکەمان پیشانی دەدەین.", stars: "ئەستێرە", text: "قسەکانت", textPh: "چیت پێخۆش بوو؟ چی گۆڕا بۆ کارەکەت؟", name: "ناوم بەم شێوەیە پیشان بدە", send: "ناردنی هەڵسەنگاندن", thanks: "سوپاس بۆ هەڵسەنگاندنەکەت!", pending: "بەم زووانە لە ماڵپەڕەکەمان پیشانی دەدەین.", live: "لە ماڵپەڕەکەماندایە." },
   ideas: {
     title: "بیرۆکەکان", sub: "پێمان بڵێ چیت دەوێت. یاریدەدەری زیرەکمان یەکسەر پوختە و نرخێکی سەرەتایی دەنووسێت.", empty: "بیرۆکەکانت لێرە دەردەکەون.",
     status: { NEW: "چاوەڕێی نرخ", QUOTED: "نرخ ئامادەیە", ACCEPTED: "دەستی پێکرد", DECLINED: "داخرا" }, aiBrief: "پوختەی زیرەک", quote: "نرخ", openProject: "کردنەوەی پرۆژە",
@@ -143,6 +145,7 @@ const ar: PortalDict = {
     videoHint: "انقر على الشريط، أو أوقف الفيديو، للتعليق على تلك الثانية بالضبط.", download: "تنزيل", noComments: "لا توجد تعليقات بعد.",
     commentAt: "تعليق عند", commentSpot: "تعليق على هذا المكان", commentImage: "اكتب تعليقاً (انقر على الصورة لتحديد المكان)", send: "إرسال التعليق", you: "أنت", comments: "التعليقات",
   },
+  rate: { title: "كيف كان عملنا؟", sub: "تقييمك يساعد الشركات الأخرى على معرفتنا. نعرضه على موقعنا بعد مراجعة سريعة.", stars: "النجوم", text: "كلماتك", textPh: "ماذا أعجبك؟ وما الذي تغيّر في عملك؟", name: "اعرض اسمي هكذا", send: "إرسال التقييم", thanks: "شكراً على تقييمك!", pending: "سنعرضه على موقعنا قريباً.", live: "إنه على موقعنا." },
   ideas: {
     title: "الأفكار", sub: "أخبرنا بما تريد. مساعدنا الذكي يكتب ملخصاً وسعراً أولياً فوراً.", empty: "ستظهر أفكارك هنا.",
     status: { NEW: "بانتظار السعر", QUOTED: "السعر جاهز", ACCEPTED: "بدأ العمل", DECLINED: "مغلق" }, aiBrief: "الملخص الذكي", quote: "السعر", openProject: "فتح المشروع",

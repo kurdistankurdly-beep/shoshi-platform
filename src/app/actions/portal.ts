@@ -72,6 +72,23 @@ export async function approveProject(form: FormData) {
   revalidatePath(`/portal/projects/${project.id}`);
 }
 
+/** The client rates a delivered project. The owner approves it before it shows on the website. */
+export async function submitReview(form: FormData) {
+  const { user, project } = await ownProject(String(form.get("projectId")));
+  if (project.status !== "DELIVERED") return;
+  const rating = Math.min(5, Math.max(1, Math.round(Number(form.get("rating")) || 5)));
+  const text = String(form.get("text") ?? "").trim().slice(0, 600);
+  const name = String(form.get("name") ?? "").trim().slice(0, 80) || `${user.name}, ${user.client.company}`;
+  if (text.length < 3) return;
+  await db.review.upsert({
+    where: { projectId: project.id },
+    create: { clientId: user.client.id, projectId: project.id, rating, text, name },
+    update: { rating, text, name, approved: false },
+  });
+  await notifyRoles(["OWNER", "MANAGER"], `${user.client.company} rated ${project.title}: ${"★".repeat(rating)}`, "/admin/catalog#reviews", text);
+  revalidatePath(`/portal/projects/${project.id}`);
+}
+
 export async function requestChanges(form: FormData) {
   const { user, project } = await ownProject(String(form.get("projectId")));
   const note = String(form.get("note") ?? "").trim();
