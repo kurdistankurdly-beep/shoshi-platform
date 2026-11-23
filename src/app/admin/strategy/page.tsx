@@ -3,7 +3,9 @@ import { db } from "@/lib/db";
 import { requireStaff, ADMIN_ROLES } from "@/lib/auth";
 import { PageHead } from "@/components/app/Shell";
 import { Submit } from "@/components/app/Submit";
-import { createGoal, createLead, createPlanItem, moveLead, togglePlanItem, updateGoal } from "@/app/actions/admin";
+import { createGoal, createLead, createPlanItem, moveLead, setLeadFollowUp, togglePlanItem, updateGoal } from "@/app/actions/admin";
+import { followUpState } from "@/lib/leads";
+import { dayKey } from "@/lib/shoots";
 import { GOAL_STATUS_LABEL, LEAD_STAGE_LABEL, SIDE_LABEL } from "@/lib/constants";
 import { usd } from "@/lib/format";
 import { getAdminT } from "@/lib/admin-i18n";
@@ -57,13 +59,13 @@ export default async function Strategy() {
         {sideCard("DEV", "border-t-orange", "o")}
       </div>
 
-      <div className="card mt-5">
+      <div className="card mt-5" id="pipeline">
         <div className="card-title">{t("Sales pipeline")}
           <span className="text-xs font-semibold text-ink-2">{t("Open:")} <b className="num text-ink">{usd(open.reduce((a, l) => a + l.valueUsd, 0))}</b> · {t("Win rate {p}%", { p: winRate })}</span>
         </div>
         <div className="grid gap-3 overflow-x-auto md:grid-cols-5">
           {STAGES.map((st) => {
-            const list = leads.filter((l) => l.stage === st);
+            const list = leads.filter((l) => l.stage === st).sort((a, b) => (a.nextAt?.getTime() ?? Infinity) - (b.nextAt?.getTime() ?? Infinity));
             return (
               <div key={st} className="min-w-44 rounded-xl bg-[#eaf0f2] p-2.5">
                 <h4 className="mb-2 flex justify-between px-1 text-xs font-extrabold uppercase tracking-wide">{t(LEAD_STAGE_LABEL[st])}<span>{list.length}</span></h4>
@@ -73,6 +75,18 @@ export default async function Strategy() {
                     <span className="text-xs text-ink-2">{l.service} · <span className="num">{usd(l.valueUsd)}{l.monthly ? t("/mo") : ""}</span></span>
                     {l.phone && <a href={`https://wa.me/${l.phone.replace(/\D/g, "")}`} target="_blank" className="block text-xs font-bold text-good">{l.phone}</a>}
                     {l.source && <span className="block text-[11px] text-ink-2">{l.source}</span>}
+                    {(() => {
+                      const f = followUpState(l.nextAt, new Date());
+                      if (!f) return null;
+                      return <span className={`mt-1 inline-block ${f === "late" ? "pill-r" : f === "today" ? "pill-o" : "pill-k"}`}>{f === "late" ? t("Follow-up late") : f === "today" ? t("Follow up today") : t("Follow up {d}", { d: L.day(l.nextAt!) })}</span>;
+                    })()}
+                    {!["WON", "LOST"].includes(l.stage) && (
+                      <form action={setLeadFollowUp} className="mt-1.5 flex gap-1">
+                        <input type="hidden" name="id" value={l.id} />
+                        <input type="date" name="nextAt" defaultValue={l.nextAt ? dayKey(l.nextAt) : ""} className="input min-w-0 px-1.5 py-1 text-xs" aria-label={t("Next follow-up")} />
+                        <button className="rounded-md border border-line px-2 text-xs font-bold">{t("Set")}</button>
+                      </form>
+                    )}
                     <form action={moveLead} className="mt-1.5 flex gap-1">
                       <input type="hidden" name="id" value={l.id} />
                       <select name="stage" defaultValue={l.stage} className="input px-1.5 py-1 text-xs" aria-label={t("Stage")}>{STAGES.map((s) => <option key={s} value={s}>{t(LEAD_STAGE_LABEL[s])}</option>)}</select>

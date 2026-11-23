@@ -28,7 +28,7 @@ export async function requestQuote(_: FormState, form: FormData): Promise<FormSt
   await db.lead.create({
     data: {
       name: p.data.name, phone: p.data.phone, side: r.side, service: `${svc?.label.en ?? p.data.service} × ${p.data.qty}${extras.length ? ` + ${extras.join(", ")}` : ""}`,
-      valueUsd: Math.round((r.low + r.high) / 2), stage: "NEW", source: "Website quote", note: `Estimate $${r.low}–$${r.high}`,
+      valueUsd: Math.round((r.low + r.high) / 2), stage: "NEW", source: "Website quote", note: `Estimate $${r.low}–$${r.high}`, nextAt: new Date(),
     },
   });
   await notifyRoles(["OWNER", "MANAGER"], msg(k("New quote request from {name}"), { name: p.data.name }), "/admin/strategy", p.data.phone);
@@ -54,7 +54,7 @@ export async function sendContact(_: FormState, form: FormData): Promise<FormSta
   await db.lead.create({
     data: {
       name: p.data.name, phone: p.data.phone, email: p.data.email || null, side: p.data.side,
-      stage: "NEW", source: "Website contact", note: p.data.message.slice(0, 1000), service: p.data.side === "BOTH" ? "Not sure yet" : null,
+      stage: "NEW", source: "Website contact", nextAt: new Date(), note: p.data.message.slice(0, 1000), service: p.data.side === "BOTH" ? "Not sure yet" : null,
     },
   });
   await notifyRoles(["OWNER", "MANAGER"], msg(k("New message from {name}"), { name: p.data.name }), "/admin/strategy", p.data.message.slice(0, 120));

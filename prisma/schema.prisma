@@ -366,6 +366,7 @@ model Lead {
   stage     LeadStage @default(NEW)
   source    String?   // website quote, instagram, referral, walk-in
   note      String?
+  nextAt    DateTime? // when to call or message them again
   ownerId   String?
   owner     User?     @relation(fields: [ownerId], references: [id], onDelete: SetNull)
   createdAt DateTime  @default(now())

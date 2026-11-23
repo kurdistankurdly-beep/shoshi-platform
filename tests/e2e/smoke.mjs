@@ -142,6 +142,14 @@ check(!(await o.p.locator("#shoot-requests li", { hasText: "E2E Lana Café terra
 check(await o.p.locator("#shoot-requests li", { hasText: "Zagros Motors" }).count(), "demo shoot request from Zagros Motors is missing");
 await o.p.goto(BASE + "/admin/finance");
 check((await o.p.locator("#forecast tbody tr").count()) === 3, "money forecast does not show 3 months");
+// Sales follow-ups: a late one is flagged, the overview counts today's, and a new date can be set
+await o.p.goto(BASE + "/admin/strategy");
+const pharmacy = o.p.locator("#pipeline div.bg-white", { hasText: "City Pharmacy" });
+check(await pharmacy.locator("text=Follow-up late").count(), "late lead follow-up is not flagged");
+const later = new Date(); later.setDate(later.getDate() + 5);
+await pharmacy.locator("input[name=nextAt]").fill(`${later.getFullYear()}-${String(later.getMonth() + 1).padStart(2, "0")}-${String(later.getDate()).padStart(2, "0")}`);
+await pharmacy.locator('button:has-text("Set")').click(); await o.p.waitForTimeout(1200);
+check(!(await o.p.locator("#pipeline div.bg-white", { hasText: "City Pharmacy" }).locator("text=Follow-up late").count()), "lead follow-up date was not saved");
 // An expense typed in dinars, with a receipt photo; only the owner and managers can open the receipt
 await o.p.goto(BASE + "/admin/finance");
 await o.p.fill("form:has(select[name=currency]) input[name=amountUsd]", "262000");

@@ -13,6 +13,7 @@ import { budgetLevelCrossed, nextInvoiceNumber, periodOf, salarySide } from "@/l
 import { getAdminT } from "@/lib/admin-i18n";
 import { logActivity } from "@/lib/activity";
 import { iqdRate } from "@/lib/format";
+import { nextFollowUp } from "@/lib/leads";
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const n = (f: FormData, k: string) => Number(f.get(k) || 0);
@@ -351,15 +352,29 @@ export async function updateGoal(form: FormData) {
 export async function createLead(form: FormData) {
   const me = await requireStaff();
   await db.lead.create({
-    data: { name: s(form, "name"), phone: opt(form, "phone"), side: side(form), service: opt(form, "service"), valueUsd: n(form, "valueUsd"), monthly: form.get("monthly") === "on", source: opt(form, "source"), ownerId: me.id },
+    data: { name: s(form, "name"), phone: opt(form, "phone"), side: side(form), service: opt(form, "service"), valueUsd: n(form, "valueUsd"), monthly: form.get("monthly") === "on", source: opt(form, "source"), ownerId: me.id, nextAt: date(form, "nextAt") ?? nextFollowUp("NEW", new Date()) },
   });
   revalidatePath("/admin/strategy");
 }
 
 export async function moveLead(form: FormData) {
   await requireStaff();
-  await db.lead.update({ where: { id: s(form, "id") }, data: { stage: s(form, "stage") as LeadStage } });
+  const stage = s(form, "stage") as LeadStage;
+  const lead = await db.lead.findUniqueOrThrow({ where: { id: s(form, "id") } });
+  // Moving a lead sets the next follow-up for that stage (a closed lead has none).
+  const nextAt = lead.stage === stage ? lead.nextAt : nextFollowUp(stage, new Date());
+  await db.lead.update({ where: { id: lead.id }, data: { stage, nextAt } });
   revalidatePath("/admin/strategy");
+  revalidatePath("/admin");
+}
+
+/** Pick the next follow-up day for a lead (empty clears it). */
+export async function setLeadFollowUp(form: FormData) {
+  await requireStaff();
+  const d = s(form, "nextAt");
+  await db.lead.update({ where: { id: s(form, "id") }, data: { nextAt: /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(`${d}T10:00:00`) : null } });
+  revalidatePath("/admin/strategy");
+  revalidatePath("/admin");
 }
 
 export async function createPlanItem(form: FormData) {

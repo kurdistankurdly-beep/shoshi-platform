@@ -49,7 +49,16 @@ export async function runDaily(now = new Date()) {
   const gear = await db.equipment.findMany({ where: { status: "CHECKED_OUT", returnBy: { lt: today } }, select: { name: true, holderId: true } });
   for (const g of gear) await send([g.holderId], msg(k("Please bring back {name}"), { name: g.name }), "/admin/equipment");
 
-  // 5. A short brief for the owner and managers.
+  // 5. Sales: leads to call or message today (to the lead's owner, or the owner and managers).
+  const leads = await db.lead.findMany({ where: { stage: { notIn: ["WON", "LOST"] }, nextAt: { lt: tomorrow } }, select: { name: true, ownerId: true } });
+  const bossIds = (await db.user.findMany({ where: { active: true, role: { in: ["OWNER", "MANAGER"] } }, select: { id: true } })).map((b) => b.id);
+  const perPerson = new Map<string, string[]>();
+  for (const l of leads) for (const id of l.ownerId ? [l.ownerId] : bossIds) perPerson.set(id, [...(perPerson.get(id) ?? []), l.name]);
+  for (const [id, names] of perPerson) {
+    await send([id], names.length === 1 ? msg(k("Follow up today: {name}"), { name: names[0] }) : msg(k("{n} leads to follow up today"), { n: names.length }), "/admin/strategy#pipeline", names.length > 1 ? names.slice(0, 6).join(", ") : undefined);
+  }
+
+  // 6. A short brief for the owner and managers.
   const [shootsToday, ideas, shootAsks, offAsks, tickets, money] = await Promise.all([
     db.task.count({ where: { status: { not: "DONE" }, dueAt: { gte: today, lt: tomorrow }, OR: [{ role: "VIDEOGRAPHER" }, { location: { not: null } }] } }),
     db.idea.count({ where: { status: "NEW" } }),

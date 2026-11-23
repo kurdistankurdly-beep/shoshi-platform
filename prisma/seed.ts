@@ -266,12 +266,12 @@ async function main() {
   });
   await db.lead.createMany({
     data: [
-      { name: "Dilan Gym", side: "PRODUCTION", service: "Reels package", valueUsd: 450, monthly: true, stage: "NEW", source: "Instagram" },
-      { name: "Rojava Bakery", side: "PRODUCTION", service: "Brand identity", valueUsd: 900, stage: "NEW", source: "Referral" },
-      { name: "City Pharmacy", side: "DEV", service: "Online store", valueUsd: 1800, stage: "NEW", source: "Website quote" },
-      { name: "Nova Clinic", side: "DEV", service: "Booking app phase 2", valueUsd: 3500, stage: "QUOTE_SENT", source: "Existing client" },
-      { name: "Kurd Tours", side: "PRODUCTION", service: "Summer campaign", valueUsd: 1400, stage: "QUOTE_SENT", source: "Existing client" },
-      { name: "Zagros Motors", side: "BOTH", service: "Full Growth", valueUsd: 1800, monthly: true, stage: "NEGOTIATING", source: "Existing client" },
+      { name: "Dilan Gym", side: "PRODUCTION", service: "Reels package", valueUsd: 450, monthly: true, stage: "NEW", source: "Instagram", nextAt: daysFromNow(0) },
+      { name: "Rojava Bakery", side: "PRODUCTION", service: "Brand identity", valueUsd: 900, stage: "NEW", source: "Referral", nextAt: daysFromNow(2) },
+      { name: "City Pharmacy", side: "DEV", service: "Online store", valueUsd: 1800, stage: "NEW", source: "Website quote", nextAt: daysFromNow(-1) },
+      { name: "Nova Clinic", side: "DEV", service: "Booking app phase 2", valueUsd: 3500, stage: "QUOTE_SENT", source: "Existing client", nextAt: daysFromNow(3) },
+      { name: "Kurd Tours", side: "PRODUCTION", service: "Summer campaign", valueUsd: 1400, stage: "QUOTE_SENT", source: "Existing client", nextAt: daysFromNow(1) },
+      { name: "Zagros Motors", side: "BOTH", service: "Full Growth", valueUsd: 1800, monthly: true, stage: "NEGOTIATING", source: "Existing client", nextAt: daysFromNow(4) },
       { name: "Lana Café", side: "PRODUCTION", service: "Brand Boost", valueUsd: 1200, monthly: true, stage: "WON", source: "Walk-in" },
       { name: "Hawler School", side: "DEV", service: "Website", valueUsd: 1250, stage: "WON", source: "Referral" },
     ],
