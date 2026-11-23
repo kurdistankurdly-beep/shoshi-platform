@@ -45,7 +45,7 @@ export async function projectProfits(where: { side?: Side; id?: string } = {}) {
   return projects.map((p) => {
     const m = projectMoney(p, p.timeLogs.map((l) => ({ minutes: l.minutes, hourlyCost: l.user.hourlyCost })));
     return {
-      id: p.id, code: p.code, title: p.title, client: p.client.company, side: p.side, status: p.status, price: p.priceUsd,
+      id: p.id, code: p.code, title: p.title, client: p.client.company, side: p.side, service: p.service, status: p.status, price: p.priceUsd,
       cost: m.cost, profit: m.profit, hoursUsed: m.hoursUsed, budgetHours: p.budgetHours, overBudget: m.overBudget, margin: m.margin,
     };
   });

@@ -142,6 +142,9 @@ check((await c.p.request.get(BASE + "/admin/finance/export?type=invoices")).stat
 
 // Owner
 const o = await session("owner@shoshi.local", ["/admin", "/admin/clients", "/admin/calendar", "/admin/content", "/admin/finance", "/admin/finance?side=dev&cur=iqd", "/admin/projects", "/admin/tasks", "/admin/clients", "/admin/ideas", "/admin/strategy", "/admin/equipment", "/admin/team", "/admin/team/hiring", "/admin/catalog", "/admin/studio", "/admin/notifications", "/admin/search?q=lana", "/admin/profile"]);
+// Service mix on the strategy page: ranked, with one "sell more" pick
+await o.p.goto(BASE + "/admin/strategy");
+check((await o.p.locator("#service-mix tbody tr").count()) >= 3 && (await o.p.locator("#service-mix >> text=Sell more of this").count()) === 1, "service mix table is missing or has no pick");
 // Client health: Kurd Tours (late invoice, never replied) is flagged on the list, the overview and its page
 await o.p.goto(BASE + "/admin/clients");
 check(await o.p.locator('tr', { hasText: "Kurd Tours" }).locator('[data-health="risk"]').count(), "Kurd Tours is not flagged at risk");

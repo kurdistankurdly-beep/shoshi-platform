@@ -13,6 +13,9 @@ import { GOAL_STATUS_LABEL, LEAD_STAGE_LABEL, SIDE_LABEL } from "@/lib/constants
 import { usd } from "@/lib/format";
 import { getAdminT } from "@/lib/admin-i18n";
 import { k } from "@/lib/admin-dict";
+import { projectProfits } from "@/lib/finance";
+import { serviceMix } from "@/lib/service-mix";
+import { SERVICES } from "@/lib/constants";
 
 const LEVEL: Record<string, string> = { low: k("Low"), medium: k("Medium"), high: k("High") };
 
@@ -25,6 +28,7 @@ export default async function Strategy() {
   const L = await getAdminT();
   const { t } = L;
   const admin = ADMIN_ROLES.includes(user.role);
+  const mix = admin ? serviceMix(await projectProfits()) : [];
   await refreshAutoGoals();
   const [goals, leads, plan, staff] = await Promise.all([
     db.goal.findMany({ include: { owner: true }, orderBy: [{ quarter: "desc" }, { createdAt: "asc" }] }),
@@ -71,6 +75,28 @@ export default async function Strategy() {
         {sideCard("PRODUCTION", "border-t-teal", "")}
         {sideCard("DEV", "border-t-orange", "o")}
       </div>
+
+      {admin && mix.length > 0 && (
+        <div className="card mt-5 overflow-x-auto" id="service-mix">
+          <div className="card-title">{t("Which services pay best")} <span className="text-xs font-semibold text-ink-2">{t("All projects, profit after staff hours and extra costs")}</span></div>
+          <table className="tbl">
+            <thead><tr><th>{t("Service")}</th><th className="text-end">{t("Projects")}</th><th className="text-end">{t("Income")}</th><th className="text-end">{t("Profit")}</th><th className="text-end">{t("Margin")}</th><th className="text-end">{t("Profit per hour")}</th><th></th></tr></thead>
+            <tbody>
+              {mix.map((x) => (
+                <tr key={x.service} data-service={x.service}>
+                  <td><b>{t(SERVICES.find((s) => s.key === x.service)?.label ?? x.service)}</b> <span className={x.side === "DEV" ? "pill-o" : "pill-t"}>{t(SIDE_LABEL[x.side as Side])}</span></td>
+                  <td className="num text-end">{x.projects}</td>
+                  <td className="num text-end" dir="ltr">{usd(x.revenue)}</td>
+                  <td className={`num text-end ${x.profit < 0 ? "text-bad" : ""}`} dir="ltr">{usd(x.profit)}</td>
+                  <td className="num text-end">{x.revenue ? `${x.margin}%` : "—"}</td>
+                  <td className="num text-end font-bold" dir="ltr">{x.perHour === null ? "—" : usd(x.perHour)}</td>
+                  <td>{x.best ? <span className="pill-g">{t("Sell more of this")}</span> : x.weak ? <span className="pill-y">{t("Raise the price or cut hours")}</span> : null}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       <div className="card mt-5" id="pipeline">
         <div className="card-title">{t("Sales pipeline")}
