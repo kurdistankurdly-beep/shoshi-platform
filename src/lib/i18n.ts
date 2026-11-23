@@ -1,5 +1,5 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 export const LOCALES = ["en", "ku", "ar"] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -7,7 +7,8 @@ export const LOCALE_NAME: Record<Locale, string> = { en: "EN", ku: "کوردی",
 export const isRtl = (l: Locale) => l !== "en";
 
 export async function getLocale(): Promise<Locale> {
-  const v = (await cookies()).get("lang")?.value;
+  // A "?lang=" link wins (set by the middleware), then the visitor's saved choice.
+  const v = (await headers()).get("x-lang") ?? (await cookies()).get("lang")?.value;
   return (LOCALES as readonly string[]).includes(v ?? "") ? (v as Locale) : "en";
 }
 

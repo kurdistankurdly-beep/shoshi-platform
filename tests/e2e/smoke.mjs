@@ -51,6 +51,17 @@ check(await pub.p.locator("text=Thank you").count(), "quote thank-you missing");
 await pub.ctx.addCookies([{ name: "lang", value: "ku", url: BASE }]);
 await pub.p.goto(BASE + "/packages");
 check((await pub.p.locator("[dir=rtl]").count()) > 0, "Kurdish page is not right-to-left");
+{
+  // A shared "?lang=ar" link opens in Arabic for a new visitor, and tells Google about the other languages.
+  const ac = await b.newContext(); const ap = await ac.newPage();
+  await ap.goto(BASE + "/packages?lang=ar");
+  check((await ap.getAttribute("html", "lang")) === "ar", "?lang=ar did not set the page language");
+  check((await ap.locator("[dir=rtl]").count()) > 0, "?lang=ar page is not right-to-left");
+  check((await ap.locator('link[rel=alternate][hreflang="ckb"]').count()) === 1, "Kurdish alternate link missing");
+  await ap.goto(BASE + "/about");
+  check((await ap.getAttribute("html", "lang")) === "ar", "language from ?lang= was not remembered");
+  await ac.close();
+}
 
 // Client
 const c = await session("lana@client.local", ["/portal", "/portal/content", "/portal/ideas", "/portal/files", "/portal/invoices", "/portal/brand", "/portal/studio", "/portal/notifications", "/portal/profile"]);

@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Montserrat, Noto_Sans_Arabic } from "next/font/google";
+import { headers } from "next/headers";
 import "./globals.css";
+import { getLocale } from "@/lib/i18n";
 
 const montserrat = Montserrat({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800", "900"], variable: "--font-montserrat" });
 const arabic = Noto_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "600", "700", "800"], variable: "--font-arabic" });
@@ -8,7 +10,7 @@ const arabic = Noto_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "600", "7
 const SITE_URL = process.env.SITE_URL ?? "http://localhost:3000";
 const DESCRIPTION = "Video shooting, montage, graphic design, websites, apps, systems and hardware in Erbil, Kurdistan. One team, two sides.";
 
-export const metadata: Metadata = {
+const BASE_META: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "Shoshi · Production and Dev", template: "%s · Shoshi" },
   description: DESCRIPTION,
@@ -19,11 +21,21 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Shoshi", statusBarStyle: "default" },
 };
 
+/** Each public page says which address shows it in English, Kurdish and Arabic, so Google can offer the right one. */
+export async function generateMetadata(): Promise<Metadata> {
+  const path = (await headers()).get("x-path") ?? "/";
+  const site = !/^\/(admin|portal|report|invoice|files|login|register)/.test(path);
+  if (!site) return BASE_META;
+  const url = (l?: string) => `${path}${l ? `?lang=${l}` : ""}`;
+  return { ...BASE_META, alternates: { canonical: url(), languages: { en: url("en"), ckb: url("ku"), ar: url("ar"), "x-default": url() } as Record<string, string> } };
+}
+
 export const viewport: Viewport = { themeColor: "#1f2428", width: "device-width", initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = await getLocale();
   return (
-    <html lang="en" className={`${montserrat.variable} ${arabic.variable}`}>
+    <html lang={locale === "ku" ? "ckb" : locale} className={`${montserrat.variable} ${arabic.variable}`}>
       <body>
         {children}
         <script
