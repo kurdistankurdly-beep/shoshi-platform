@@ -308,6 +308,14 @@ check(await o.p.locator("#checkins article", { hasText: "Aram" }).locator("text=
 await o.p.goto(BASE + "/admin/notifications");
 check(await o.p.locator("text=Aram is stuck").count(), "blocker did not notify the owner");
 check((await v.p.goto(BASE + lanaRecap)).status() === 404, "a team member who is not a manager can open a client recap");
+// Phone calendar: Aram makes his private link; the feed has his tasks; a wrong link is 404
+await v.p.goto(BASE + "/admin/profile");
+await v.p.click('#calendar-link button:has-text("Make my calendar link")'); await v.p.waitForTimeout(1200);
+const calUrl = await v.p.locator("#calendar-link input[readonly]").inputValue();
+const cal = await v.p.request.get(calUrl.replace(/^https?:\/\/[^/]+/, BASE));
+const calText = await cal.text();
+check(cal.status() === 200 && calText.startsWith("BEGIN:VCALENDAR") && calText.includes("BEGIN:VEVENT"), "phone calendar feed is empty or broken");
+check((await v.p.request.get(BASE + "/cal/not-a-real-token-123456789")).status() === 404, "unknown calendar link does not 404");
 // My pay: Aram sees his own payslips only
 await v.p.goto(BASE + "/admin/pay");
 check((await v.p.locator("tbody tr").count()) >= 2 && await v.p.locator("text=$950").count(), "Aram's pay page does not list his salary");

@@ -106,6 +106,7 @@ model User {
   // Work timer: the task being timed right now and when it started
   timerTaskId  String?
   timerStart   DateTime?
+  calToken     String?   @unique // secret link for the phone calendar feed (/cal/TOKEN)
   createdAt    DateTime @default(now())
 
   bookings      EquipmentBooking[]

@@ -5,7 +5,7 @@ import * as C from "../../src/lib/constants";
 
 const ROOT = join(__dirname, "../..");
 const FILES = [
-  "src/app/admin", "src/app/invoice", "src/app/report", "src/lib/admin-i18n.ts", "src/components/app/TaskCard.tsx", "src/app/actions/admin.ts", "src/app/actions/account.ts", "src/app/actions/portal.ts", "src/app/actions/public.ts", "src/app/actions/auth.ts", "src/app/actions/support.ts", "src/app/actions/timeoff.ts", "src/lib/timeoff.ts", "src/lib/daily.ts", "src/lib/referral.ts", "src/lib/goals.ts", "src/app/actions/proposals.ts", "src/app/p", "src/app/payslip", "src/app/actions/hiring.ts", "src/lib/hiring.ts", "src/app/actions/dayreport.ts", "src/lib/health.ts", "src/lib/templates.ts", "src/lib/repeat.ts",
+  "src/app/admin", "src/app/invoice", "src/app/report", "src/lib/admin-i18n.ts", "src/components/app/TaskCard.tsx", "src/app/actions/admin.ts", "src/app/actions/account.ts", "src/app/actions/portal.ts", "src/app/actions/public.ts", "src/app/actions/auth.ts", "src/app/actions/support.ts", "src/app/actions/timeoff.ts", "src/lib/timeoff.ts", "src/lib/daily.ts", "src/lib/referral.ts", "src/lib/goals.ts", "src/app/actions/proposals.ts", "src/app/p", "src/app/payslip", "src/app/actions/hiring.ts", "src/lib/hiring.ts", "src/app/actions/dayreport.ts", "src/lib/health.ts", "src/lib/templates.ts", "src/lib/repeat.ts", "src/app/cal",
 ];
 const walk = (p: string): string[] => (statSync(p).isDirectory() ? readdirSync(p).flatMap((f) => walk(join(p, f))) : /\.tsx?$/.test(p) ? [p] : []);
 

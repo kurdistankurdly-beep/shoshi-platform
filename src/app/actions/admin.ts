@@ -809,3 +809,11 @@ export async function staffPassword(_: FormState, form: FormData): Promise<FormS
   await logActivity(me.id, k("Made a new password for {name}"), { name: u.name }, "/admin/team");
   return { ok: `${u.email}|${password}` };
 }
+
+/** Makes (or replaces) the secret link to this person's phone calendar feed. A new link stops the old one. */
+export async function newCalendarLink() {
+  const me = await requireStaff();
+  const { randomBytes } = await import("node:crypto");
+  await db.user.update({ where: { id: me.id }, data: { calToken: randomBytes(18).toString("base64url") } });
+  revalidatePath("/admin/profile");
+}

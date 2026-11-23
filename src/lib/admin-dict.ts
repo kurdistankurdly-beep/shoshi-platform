@@ -1033,6 +1033,19 @@ const T: Record<string, [string, string]> = {
   "Sell more of this": ["زیاتر لەمە بفرۆشە", "بِع المزيد من هذا"],
   "Raise the price or cut hours": ["نرخ بەرز بکەرەوە یان کاتژمێر کەم بکەرەوە", "ارفع السعر أو قلّل الساعات"],
 
+  // Phone calendar
+  "My work in my phone calendar": ["کارەکانم لە ڕۆژژمێری مۆبایلەکەم", "عملي في تقويم هاتفي"],
+  "Your tasks with a date, shoots and days off show in Google Calendar or the iPhone calendar, and update on their own.": ["ئەرکە بەرواردارەکانت، وێنەگرتنەکان و پشووەکان لە Google Calendar یان ڕۆژژمێری ئایفۆن دەردەکەون و خۆیان نوێ دەبنەوە.", "تظهر مهامك ذات التاريخ وجلسات التصوير والإجازات في تقويم Google أو تقويم آيفون، وتتحدث تلقائياً."],
+  "Copy link": ["کۆپیکردنی بەستەر", "نسخ الرابط"],
+  "Copied": ["کۆپی کرا", "تم النسخ"],
+  "Add to my phone": ["زیادکردن بۆ مۆبایلەکەم", "أضف إلى هاتفي"],
+  "Make a new link (the old one stops working)": ["بەستەرێکی نوێ دروست بکە (کۆنەکە کار ناکات)", "أنشئ رابطاً جديداً (يتوقف القديم)"],
+  "Make my calendar link": ["بەستەری ڕۆژژمێرەکەم دروست بکە", "أنشئ رابط تقويمي"],
+  "Keep this link private: anyone with it can see your tasks.": ["ئەم بەستەرە بە نهێنی بهێڵەرەوە: هەرکەسێک هەیبێت دەتوانێت ئەرکەکانت ببینێت.", "احتفظ بهذا الرابط سراً: من يملكه يرى مهامك."],
+
+  "{name}: day off": ["{name}: پشوو", "{name}: إجازة"],
+  "Shoot: {client}": ["وێنەگرتن: {client}", "تصوير: {client}"],
+
   // Catalog
   "Client reviews": ["هەڵسەنگاندنی کڕیاران", "تقييمات العملاء"],
   "Clients rate a project when it is delivered. Approved reviews show on the home page (best 3).": ["کڕیاران دوای ڕادەستکردنی پرۆژە هەڵیدەسەنگێنن. هەڵسەنگاندنە پەسەندکراوەکان لە پەڕەی سەرەکی پیشان دەدرێن (باشترین ٣).", "يقيّم العملاء المشروع عند تسليمه. تظهر التقييمات المعتمدة في الصفحة الرئيسية (أفضل 3)."],
