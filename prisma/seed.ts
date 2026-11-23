@@ -240,14 +240,16 @@ async function main() {
   await db.ticket.create({ data: { number: "T-1001", clientId: c["Hawler School"].id, projectId: site.id, title: "Admissions form does not send on iPhone", body: "Parents say the form shows a spinning wheel on iPhone and never sends. On Android it works.", priority: "HIGH", createdAt: daysFromNow(-0.2) } });
 
   // Strategy
-  const q = `${now.getFullYear() + (now.getMonth() >= 9 ? 1 : 0)}-Q${now.getMonth() >= 9 ? 1 : Math.floor(now.getMonth() / 3) + 2}`;
+  const q = `${now.getFullYear()}-Q${Math.floor(now.getMonth() / 3) + 1}`;
   await db.goal.createMany({
     data: [
-      { side: "PRODUCTION", quarter: q, title: "Sign 10 monthly retainer clients", target: 10, current: 6, unit: "clients", ownerId: u.Dilan.id },
+      { side: "PRODUCTION", quarter: q, title: "Bring in $20,000 from Production", target: 20000, current: 0, unit: "$", metric: "income", ownerId: u.Hassan.id },
+      { side: "PRODUCTION", quarter: q, title: "Sign 10 monthly retainer clients", target: 10, current: 0, unit: "clients", metric: "monthly_clients", ownerId: u.Dilan.id },
       { side: "PRODUCTION", quarter: q, title: "Deliver every reel within 72 hours", target: 100, current: 82, unit: "%", status: "AT_RISK", ownerId: u.Shilan.id },
       { side: "PRODUCTION", quarter: q, title: "Grow Instagram to 25k followers", target: 25, current: 17.4, unit: "k", ownerId: u.Rebaz.id },
       { side: "DEV", quarter: q, title: "Launch 4 client websites", target: 4, current: 1, unit: "sites", status: "BEHIND", ownerId: u.Karwan.id },
       { side: "DEV", quarter: q, title: "Sell 2 business systems", target: 2, current: 1, unit: "systems", ownerId: u.Hassan.id },
+      { side: "DEV", quarter: q, title: "Win 5 Dev deals", target: 5, current: 0, unit: "deals", metric: "deals_won", ownerId: u.Karwan.id },
       { side: "DEV", quarter: q, title: "Release Shoshi Studio to all clients", target: 100, current: 40, unit: "%", ownerId: u.Karwan.id },
     ],
   });

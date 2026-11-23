@@ -6,6 +6,8 @@ import { PageHead } from "@/components/app/Shell";
 import { Submit } from "@/components/app/Submit";
 import { createGoal, createLead, createPlanItem, moveLead, setLeadFollowUp, togglePlanItem, updateGoal } from "@/app/actions/admin";
 import { followUpState } from "@/lib/leads";
+import { AUTO_METRICS, isAuto, quarterOf } from "@/lib/goals";
+import { refreshAutoGoals } from "@/lib/goals-auto";
 import { dayKey } from "@/lib/shoots";
 import { GOAL_STATUS_LABEL, LEAD_STAGE_LABEL, SIDE_LABEL } from "@/lib/constants";
 import { usd } from "@/lib/format";
@@ -23,13 +25,15 @@ export default async function Strategy() {
   const L = await getAdminT();
   const { t } = L;
   const admin = ADMIN_ROLES.includes(user.role);
+  await refreshAutoGoals();
   const [goals, leads, plan, staff] = await Promise.all([
     db.goal.findMany({ include: { owner: true }, orderBy: [{ quarter: "desc" }, { createdAt: "asc" }] }),
     db.lead.findMany({ orderBy: { updatedAt: "desc" } }),
     db.planItem.findMany({ orderBy: [{ done: "asc" }, { date: "asc" }] }),
     db.user.findMany({ where: { role: { not: "CLIENT" }, active: true } }),
   ]);
-  const quarter = goals[0]?.quarter ?? "";
+  const quarter = goals[0]?.quarter ?? quarterOf(new Date());
+  const val = (g: { unit: string | null }, v: number) => (g.unit === "$" ? usd(v) : `${v}${g.unit === "%" ? "%" : ""}`);
   const open = leads.filter((l) => !["WON", "LOST"].includes(l.stage));
   const won = leads.filter((l) => l.stage === "WON");
   const winRate = leads.filter((l) => ["WON", "LOST"].includes(l.stage)).length ? Math.round((won.length / leads.filter((l) => ["WON", "LOST"].includes(l.stage)).length) * 100) : 0;
@@ -38,8 +42,15 @@ export default async function Strategy() {
       <div className="card-title">{t("Shoshi {side}", { side: t(SIDE_LABEL[side]) })} <span className={side === "DEV" ? "pill-o" : "pill-t"}>{quarter}</span></div>
       {goals.filter((g) => g.side === side).map((g) => (
         <div key={g.id} className="border-b border-line py-3">
-          <div className="flex justify-between gap-3 text-sm font-bold"><span>{g.title}</span><span className="num shrink-0">{g.current}{g.unit === "%" ? "%" : ""} / {g.target}{g.unit === "%" ? "%" : ` ${g.unit ?? ""}`}</span></div>
+          <div className="flex justify-between gap-3 text-sm font-bold"><span>{g.title}</span><span className="num shrink-0" dir="ltr">{val(g, g.current)} / {val(g, g.target)}{g.unit === "%" || g.unit === "$" ? "" : ` ${g.unit ?? ""}`}</span></div>
           <div className={`bar mt-1.5 ${barCls}`}><i style={{ width: `${Math.min(100, (g.current / g.target) * 100)}%` }} /></div>
+          {isAuto(g.metric) ? (
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+              <span className={GPILL[g.status]}>{t(GOAL_STATUS_LABEL[g.status])}</span>
+              {g.owner && <span className="text-ink-2">{g.owner.name}</span>}
+              <span className="pill-t ms-auto" title={t(AUTO_METRICS[g.metric].label)}>{t("Counts itself")}</span>
+            </div>
+          ) : (
           <form action={updateGoal} className="mt-2 flex flex-wrap items-center gap-2 text-xs">
             <input type="hidden" name="id" value={g.id} />
             <span className={GPILL[g.status]}>{t(GOAL_STATUS_LABEL[g.status])}</span>
@@ -48,6 +59,7 @@ export default async function Strategy() {
             <select name="status" defaultValue={g.status} className="input w-auto px-2 py-1 text-xs" aria-label={t("Status")}>{Object.entries(GOAL_STATUS_LABEL).map(([key, v]) => <option key={key} value={key}>{t(v)}</option>)}</select>
             <Submit className="btn-k btn-sm">{t("Update")}</Submit>
           </form>
+          )}
         </div>
       ))}
     </div>
@@ -133,6 +145,10 @@ export default async function Strategy() {
           <form action={createGoal} className="card">
             <div className="card-title">{t("New goal")}</div>
             <input name="title" className="input" placeholder={t("Goal")} aria-label={t("Goal")} required />
+            <select name="metric" className="input mt-2" aria-label={t("How it is counted")}>
+              <option value="">{t("Counted by hand")}</option>
+              {(Object.keys(AUTO_METRICS) as (keyof typeof AUTO_METRICS)[]).map((m) => <option key={m} value={m}>{t("Counts itself: {what}", { what: t(AUTO_METRICS[m].label) })}</option>)}
+            </select>
             <div className="mt-2 grid grid-cols-3 gap-2">
               <select name="side" className="input" aria-label={t("Side")}><option value="PRODUCTION">{t("Production")}</option><option value="DEV">{t("Dev")}</option></select>
               <input name="quarter" className="input" defaultValue={quarter} aria-label={t("Quarter")} />

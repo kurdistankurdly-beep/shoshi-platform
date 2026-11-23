@@ -850,6 +850,16 @@ const T: Record<string, [string, string]> = {
   "Message us on WhatsApp": ["لە واتسئاپ نامەمان بۆ بنێرە", "راسلنا على واتساب"],
   "Not found": ["نەدۆزرایەوە", "غير موجود"],
 
+  // Goals that count themselves
+  "Income this quarter (USD)": ["داهاتی ئەم چارەگە (دۆلار)", "دخل هذا الربع (دولار)"],
+  "Profit this quarter (USD)": ["قازانجی ئەم چارەگە (دۆلار)", "ربح هذا الربع (دولار)"],
+  "Clients on a monthly package": ["کڕیارانی پاکێجی مانگانە", "عملاء الباقة الشهرية"],
+  "Deals won this quarter": ["ڕێککەوتنە بردراوەکانی ئەم چارەگە", "الصفقات المكسوبة هذا الربع"],
+  "Counts itself": ["خۆی دەژمێرێت", "يُحسب تلقائياً"],
+  "How it is counted": ["چۆن دەژمێردرێت", "كيف يُحسب"],
+  "Counted by hand": ["بە دەست دەژمێردرێت", "يُحسب يدوياً"],
+  "Counts itself: {what}": ["خۆی دەژمێرێت: {what}", "يُحسب تلقائياً: {what}"],
+
   // Catalog
   "Client reviews": ["هەڵسەنگاندنی کڕیاران", "تقييمات العملاء"],
   "Clients rate a project when it is delivered. Approved reviews show on the home page (best 3).": ["کڕیاران دوای ڕادەستکردنی پرۆژە هەڵیدەسەنگێنن. هەڵسەنگاندنە پەسەندکراوەکان لە پەڕەی سەرەکی پیشان دەدرێن (باشترین ٣).", "يقيّم العملاء المشروع عند تسليمه. تظهر التقييمات المعتمدة في الصفحة الرئيسية (أفضل 3)."],

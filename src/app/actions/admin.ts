@@ -15,6 +15,7 @@ import { logActivity } from "@/lib/activity";
 import { iqdRate } from "@/lib/format";
 import { nextFollowUp } from "@/lib/leads";
 import { timerMinutes } from "@/lib/timer";
+import { AUTO_METRICS, isAuto } from "@/lib/goals";
 import { rewardReferral } from "@/lib/referral";
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -374,13 +375,17 @@ export async function declineIdea(form: FormData) {
 
 export async function createGoal(form: FormData) {
   await requireAdmin();
-  await db.goal.create({ data: { side: side(form), quarter: s(form, "quarter"), title: s(form, "title"), target: n(form, "target"), current: n(form, "current"), unit: opt(form, "unit"), ownerId: opt(form, "ownerId") } });
+  const metric = s(form, "metric");
+  const auto = isAuto(metric) ? metric : null;
+  await db.goal.create({ data: { side: side(form), quarter: s(form, "quarter"), title: s(form, "title"), target: n(form, "target"), current: auto ? 0 : n(form, "current"), unit: auto ? AUTO_METRICS[auto].unit : opt(form, "unit"), metric: auto, ownerId: opt(form, "ownerId") } });
   revalidatePath("/admin/strategy");
 }
 
 export async function updateGoal(form: FormData) {
   await requireStaff();
-  await db.goal.update({ where: { id: s(form, "id") }, data: { current: n(form, "current"), status: (s(form, "status") || "ON_TRACK") as GoalStatus } });
+  const g = await db.goal.findUniqueOrThrow({ where: { id: s(form, "id") } });
+  if (isAuto(g.metric)) return; // counts itself
+  await db.goal.update({ where: { id: g.id }, data: { current: n(form, "current"), status: (s(form, "status") || "ON_TRACK") as GoalStatus } });
   revalidatePath("/admin/strategy");
 }
 

@@ -4,6 +4,7 @@ import { requireStaff, ADMIN_ROLES } from "@/lib/auth";
 import { PageHead, Empty } from "@/components/app/Shell";
 import { Kpi } from "@/components/app/Charts";
 import { TaskCard } from "@/components/app/TaskCard";
+import { refreshAutoGoals } from "@/lib/goals-auto";
 import { DailyChecklist } from "@/components/app/DailyChecklist";
 import { Submit } from "@/components/app/Submit";
 import { logTime } from "@/app/actions/admin";
@@ -21,7 +22,7 @@ export default async function AdminHome() {
   const [myTasks, held, myGoals, weekLogs] = await Promise.all([
     db.task.findMany({ where: { assigneeId: user.id, status: { not: "DONE" } }, include: { project: true, assignee: true }, orderBy: [{ dueAt: "asc" }] }),
     db.equipment.findMany({ where: { holderId: user.id } }),
-    db.goal.findMany({ where: { ownerId: user.id } }),
+    refreshAutoGoals().then(() => db.goal.findMany({ where: { ownerId: user.id } })),
     db.timeLog.findMany({ where: { userId: user.id, date: { gte: new Date(Date.now() - 7 * 864e5) } } }),
   ]);
   const todayTasks = myTasks.filter((t) => !t.dueAt || t.dueAt <= today);
@@ -164,7 +165,7 @@ export default async function AdminHome() {
               <div className="card-title">{t("My goals")}</div>
               {myGoals.map((g) => (
                 <div key={g.id} className="py-1.5">
-                  <div className="flex justify-between text-sm"><span>{g.title}</span><span className="num font-bold">{g.current}/{g.target}{g.unit === "%" ? "%" : ""}</span></div>
+                  <div className="flex justify-between text-sm"><span>{g.title}</span><span className="num font-bold" dir="ltr">{g.unit === "$" ? `${usd(g.current)} / ${usd(g.target)}` : `${g.current}/${g.target}${g.unit === "%" ? "%" : ""}`}</span></div>
                   <div className="bar mt-1"><i style={{ width: `${Math.min(100, (g.current / g.target) * 100)}%` }} /></div>
                 </div>
               ))}

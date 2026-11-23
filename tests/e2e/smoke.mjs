@@ -145,6 +145,9 @@ check((await o.p.locator("#forecast tbody tr").count()) === 3, "money forecast d
 // Sales follow-ups: a late one is flagged, the overview counts today's, and a new date can be set
 await o.p.goto(BASE + "/admin/strategy");
 const pharmacy = o.p.locator("#pipeline div.bg-white", { hasText: "City Pharmacy" });
+// Goals that count themselves from the money and sales numbers
+const autoGoal = o.p.locator("div.border-b", { hasText: "Bring in $20,000 from Production" });
+check(await autoGoal.locator("text=Counts itself").count() && /\$[\d,]+ \/ \$20,000/.test(await autoGoal.innerText()), "income goal does not count itself");
 check(await pharmacy.locator("text=Follow-up late").count(), "late lead follow-up is not flagged");
 const later = new Date(); later.setDate(later.getDate() + 5);
 await pharmacy.locator("input[name=nextAt]").fill(`${later.getFullYear()}-${String(later.getMonth() + 1).padStart(2, "0")}-${String(later.getDate()).padStart(2, "0")}`);
