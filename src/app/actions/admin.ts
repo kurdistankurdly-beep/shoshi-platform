@@ -14,6 +14,7 @@ import { getAdminT } from "@/lib/admin-i18n";
 import { logActivity } from "@/lib/activity";
 import { iqdRate } from "@/lib/format";
 import { nextFollowUp } from "@/lib/leads";
+import { rewardReferral } from "@/lib/referral";
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const n = (f: FormData, k: string) => Number(f.get(k) || 0);
@@ -364,6 +365,7 @@ export async function moveLead(form: FormData) {
   // Moving a lead sets the next follow-up for that stage (a closed lead has none).
   const nextAt = lead.stage === stage ? lead.nextAt : nextFollowUp(stage, new Date());
   await db.lead.update({ where: { id: lead.id }, data: { stage, nextAt } });
+  if (stage === "WON") await rewardReferral(lead.id);
   revalidatePath("/admin/strategy");
   revalidatePath("/admin");
 }

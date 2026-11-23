@@ -75,6 +75,7 @@ export default async function Strategy() {
                     <span className="text-xs text-ink-2">{l.service} · <span className="num">{usd(l.valueUsd)}{l.monthly ? t("/mo") : ""}</span></span>
                     {l.phone && <a href={`https://wa.me/${l.phone.replace(/\D/g, "")}`} target="_blank" className="block text-xs font-bold text-good">{l.phone}</a>}
                     {l.source && <span className="block text-[11px] text-ink-2">{l.source}</span>}
+                    {l.rewardedAt && <span className="block text-[11px] font-semibold text-good">{t("Referrer thanked with points")}</span>}
                     {(() => {
                       const f = followUpState(l.nextAt, new Date());
                       if (!f) return null;

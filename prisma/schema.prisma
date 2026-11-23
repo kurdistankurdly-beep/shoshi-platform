@@ -140,6 +140,7 @@ model Client {
   city      String?
   industry  String?
   points    Int      @default(0) // loyalty points
+  refCode   String?  @unique // invite code for shoshi.iq/r/CODE
   brandKit  Json?    // { colors: string[], fonts: string[], logoFileId?: string }
   notes     String?
   createdAt DateTime @default(now())
@@ -153,6 +154,7 @@ model Client {
   reviews       Review[]
   shootRequests ShootRequest[]
   tickets       Ticket[]
+  referrals     Lead[]
 }
 
 model Package {
@@ -367,6 +369,10 @@ model Lead {
   source    String?   // website quote, instagram, referral, walk-in
   note      String?
   nextAt    DateTime? // when to call or message them again
+  // Sent by a client's invite link; rewardedAt is set when they became a client and the referrer got points.
+  referrerId String?
+  referrer   Client?   @relation(fields: [referrerId], references: [id], onDelete: SetNull)
+  rewardedAt DateTime?
   ownerId   String?
   owner     User?     @relation(fields: [ownerId], references: [id], onDelete: SetNull)
   createdAt DateTime  @default(now())

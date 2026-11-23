@@ -798,6 +798,10 @@ const T: Record<string, [string, string]> = {
   "{n} leads to follow up today": ["ئەمڕۆ بەدوای {n} کڕیاری ئەگەری بچۆ", "{n} عملاء محتملين للمتابعة اليوم"],
   "Follow up today: {name}": ["ئەمڕۆ بەدوای {name} بچۆ", "تابع اليوم: {name}"],
 
+  // Referrals
+  "{name} became a Shoshi client thanks to you. You got {n} points.": ["{name} بەهۆی تۆوە بوو بە کڕیاری شۆشی. {n} خاڵت وەرگرت.", "أصبح {name} عميلاً لدى شوشي بفضلك. حصلت على {n} نقطة."],
+  "Referrer thanked with points": ["ناردەرەکە بە خاڵ سوپاس کرا", "تم شكر المُحيل بالنقاط"],
+
   // Catalog
   "Client reviews": ["هەڵسەنگاندنی کڕیاران", "تقييمات العملاء"],
   "Clients rate a project when it is delivered. Approved reviews show on the home page (best 3).": ["کڕیاران دوای ڕادەستکردنی پرۆژە هەڵیدەسەنگێنن. هەڵسەنگاندنە پەسەندکراوەکان لە پەڕەی سەرەکی پیشان دەدرێن (باشترین ٣).", "يقيّم العملاء المشروع عند تسليمه. تظهر التقييمات المعتمدة في الصفحة الرئيسية (أفضل 3)."],

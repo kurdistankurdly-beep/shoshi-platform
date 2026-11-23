@@ -263,6 +263,26 @@ await v.p.goto(BASE + "/admin/notifications");
 check(await v.p.locator("text=/Your time off .* is approved/").count(), "Aram was not told the time off is approved");
 const lanaShoots = await session("lana@client.local", ["/portal/shoots"]);
 check(await lanaShoots.p.locator(`input[name=day][value="${offKey}"]`).isDisabled(), "clients can still book a shoot when the only videographer is off");
+
+// Invite a business: Lana shares her link, a friend asks for a quote, the owner wins the lead, Lana gets points
+await lanaShoots.p.goto(BASE + "/portal/refer");
+const refUrl = await lanaShoots.p.locator("input[readonly]").inputValue();
+check(/\/r\/[A-Z0-9]{6}$/.test(refUrl), "invite link missing: " + refUrl);
+const pointsBefore = Number((await lanaShoots.p.locator("header, aside").first().innerText()).match(/(\d+) points/)?.[1] ?? -1);
+const friend = await b.newContext();
+const fp = await friend.newPage();
+await fp.goto(BASE + new URL(refUrl).pathname); await fp.waitForURL(/\/quote/);
+await fp.fill("input[name=name]", "E2E Friend Bakery"); await fp.fill("input[name=phone]", "+9647509998877");
+await fp.click('button:has-text("Book a call")'); await fp.waitForTimeout(1500);
+await friend.close();
+await o.p.goto(BASE + "/admin/strategy");
+const fl = o.p.locator("#pipeline div.bg-white", { hasText: "E2E Friend Bakery" });
+check(await fl.locator("text=Referral · Lana Café").count(), "referred lead does not say who sent it");
+await fl.locator("select[name=stage]").selectOption("WON"); await fl.locator('button:has-text("Move")').click(); await o.p.waitForTimeout(1500);
+await lanaShoots.p.goto(BASE + "/portal/refer");
+check(await lanaShoots.p.locator("li", { hasText: "E2E Friend Bakery" }).locator("text=Became a client").count(), "client does not see the referral became a client");
+const pointsAfter = Number((await lanaShoots.p.locator("header, aside").first().innerText()).match(/(\d+) points/)?.[1] ?? -1);
+check(pointsAfter === pointsBefore + 100, `referral points not added (${pointsBefore} -> ${pointsAfter})`);
 await lanaShoots.ctx.close();
 
 // Designer sees the content plan

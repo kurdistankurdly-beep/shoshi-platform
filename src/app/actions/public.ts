@@ -7,6 +7,7 @@ import { getDict } from "@/lib/i18n";
 import { quoteRange, QUOTE_SERVICES } from "@/lib/quote";
 import type { FormState } from "./auth";
 import { allow, clientIp } from "@/lib/ratelimit";
+import { referrerFromCookie } from "@/lib/referral";
 
 const Schema = z.object({
   name: z.string().min(2),
@@ -25,10 +26,11 @@ export async function requestQuote(_: FormState, form: FormData): Promise<FormSt
   const extras = (p.data.extras ?? "").split(",").filter(Boolean);
   const r = quoteRange(p.data.service, p.data.qty, extras);
   const svc = QUOTE_SERVICES.find((s) => s.key === p.data.service);
+  const ref = await referrerFromCookie();
   await db.lead.create({
     data: {
       name: p.data.name, phone: p.data.phone, side: r.side, service: `${svc?.label.en ?? p.data.service} × ${p.data.qty}${extras.length ? ` + ${extras.join(", ")}` : ""}`,
-      valueUsd: Math.round((r.low + r.high) / 2), stage: "NEW", source: "Website quote", note: `Estimate $${r.low}–$${r.high}`, nextAt: new Date(),
+      valueUsd: Math.round((r.low + r.high) / 2), stage: "NEW", source: ref ? `Referral · ${ref.company}` : "Website quote", note: `Estimate $${r.low}–$${r.high}`, nextAt: new Date(), referrerId: ref?.id,
     },
   });
   await notifyRoles(["OWNER", "MANAGER"], msg(k("New quote request from {name}"), { name: p.data.name }), "/admin/strategy", p.data.phone);
@@ -51,10 +53,11 @@ export async function sendContact(_: FormState, form: FormData): Promise<FormSta
   if (!p.success) return { error: e.contact };
   if (p.data.website) return { ok: "sent" };
   if (!allow(`contact:${await clientIp()}`, 5, 60 * 60_000)) return { error: e.contactLimit };
+  const ref = await referrerFromCookie();
   await db.lead.create({
     data: {
       name: p.data.name, phone: p.data.phone, email: p.data.email || null, side: p.data.side,
-      stage: "NEW", source: "Website contact", nextAt: new Date(), note: p.data.message.slice(0, 1000), service: p.data.side === "BOTH" ? "Not sure yet" : null,
+      stage: "NEW", source: ref ? `Referral · ${ref.company}` : "Website contact", nextAt: new Date(), referrerId: ref?.id, note: p.data.message.slice(0, 1000), service: p.data.side === "BOTH" ? "Not sure yet" : null,
     },
   });
   await notifyRoles(["OWNER", "MANAGER"], msg(k("New message from {name}"), { name: p.data.name }), "/admin/strategy", p.data.message.slice(0, 120));

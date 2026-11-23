@@ -22,6 +22,7 @@ export default async function PortalLayout({ children }: { children: React.React
     { href: "/portal/invoices", label: n.invoices, icon: "invoices" },
     { href: "/portal/brand", label: n.brand, icon: "brand" },
     { href: "/portal/support", label: n.support, icon: "support" },
+    { href: "/portal/refer", label: n.refer, icon: "clients" },
   ];
   return (
     <Shell
