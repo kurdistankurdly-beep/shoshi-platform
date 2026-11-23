@@ -676,6 +676,8 @@ export async function savePackage(form: FormData) {
     side: side(form), nameEn: s(form, "nameEn"), nameKu: opt(form, "nameKu"), nameAr: opt(form, "nameAr"),
     priceUsd: s(form, "priceUsd") ? n(form, "priceUsd") : null, priceUnit: s(form, "priceUnit") || "month", features, popular: form.get("popular") === "on", active: form.get("active") === "on",
     sortOrder: n(form, "sortOrder"),
+    reelsPerMonth: s(form, "reelsPerMonth") ? Math.max(0, Math.round(n(form, "reelsPerMonth"))) : null,
+    designsPerMonth: s(form, "designsPerMonth") ? Math.max(0, Math.round(n(form, "designsPerMonth"))) : null,
   };
   if (id) await db.package.update({ where: { id }, data });
   else await db.package.create({ data: { ...data, slug: `${data.nameEn.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now().toString(36)}` } });

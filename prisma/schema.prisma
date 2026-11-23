@@ -178,6 +178,9 @@ model Package {
   priceUsd    Int?     // null = "ask for quote"
   priceUnit   String   @default("month") // month | once | event | from
   features    Json     // { en: string[], ku?: string[], ar?: string[] }
+  // What one month includes, for the "used this month" bars (empty = not counted).
+  reelsPerMonth   Int?
+  designsPerMonth Int?
   popular     Boolean  @default(false)
   active      Boolean  @default(true)
   sortOrder   Int      @default(0)

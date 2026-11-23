@@ -133,6 +133,8 @@ await c.p.fill("#location", "E2E Lana Café terrace");
 await c.p.click('button:has-text("Ask for this shoot")'); await c.p.waitForTimeout(1500);
 check(await c.p.locator("text=Request sent").count(), "shoot request was not sent");
 check(await c.p.locator("text=E2E Lana Café terrace").count(), "shoot request is not in the client's list");
+await c.p.goto(BASE + "/portal");
+check(await c.p.locator('#allowance [data-allowance="reels"]', { hasText: /\d+ of 15/ }).count(), "client does not see the reels used this month");
 await c.p.goto(BASE + "/portal/content");
 const waiting = c.p.locator("article", { hasText: "Weekend opening hours" });
 await waiting.locator("textarea[name=note]").fill("Looks great");

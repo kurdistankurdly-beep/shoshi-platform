@@ -1,5 +1,7 @@
 import { periodOf } from "@/lib/money";
 import Link from "next/link";
+import { allowance } from "@/lib/allowance";
+import { AllowanceBars } from "@/components/app/AllowanceBars";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
@@ -31,7 +33,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
       invoices: { orderBy: { issuedAt: "desc" } },
       subscriptions: { include: { package: true }, orderBy: { startDate: "desc" } },
       ideas: { orderBy: { createdAt: "desc" }, take: 5 },
-      contentPosts: { where: { date: { gte: new Date(Date.now() - 31 * 864e5) } }, orderBy: { date: "asc" } },
+      contentPosts: { where: { date: { gte: new Date(new Date().getFullYear(), new Date().getMonth() - 1, new Date().getDate()) } }, orderBy: { date: "asc" } },
       _count: { select: { files: true } },
     },
   });
@@ -45,6 +47,9 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   const unpaid = c.invoices.filter((i) => i.status === "SENT" || i.status === "OVERDUE").reduce((a, i) => a + i.totalUsd, 0);
   const profit = profits.reduce((a, p) => a + p.profit, 0);
   const monthly = c.subscriptions.filter((s) => s.active).reduce((a, s) => a + s.priceUsd, 0);
+  const now = new Date();
+  const thisMonth = c.contentPosts.filter((p) => p.date.getFullYear() === now.getFullYear() && p.date.getMonth() === now.getMonth());
+  const usage = allowance(c.subscriptions.filter((s) => s.active).map((s) => s.package), thisMonth);
   const wa = c.phone ? `https://wa.me/${c.phone.replace(/\D/g, "")}` : null;
   const site = process.env.SITE_URL ?? "http://localhost:3000";
 
@@ -143,6 +148,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
                 {s.active && <form action={stopSubscription}><input type="hidden" name="id" value={s.id} /><button className="text-xs text-ink-2 hover:text-bad">{t("Stop")}</button></form>}
               </div>
             ))}
+            <AllowanceBars rows={usage} label={{ reels: t("Reels this month"), designs: t("Designs this month"), of: t("{a} of {b}"), full: t("All used"), over: t("Extra") }} />
             <form action={addSubscription} className="mt-2 grid gap-2 border-t border-line pt-2">
               <input type="hidden" name="clientId" value={c.id} />
               <select name="packageId" className="input" aria-label={t("Package")} required>{packages.map((p) => <option key={p.id} value={p.id}>{p.nameEn} ({t(SIDE_LABEL[p.side])})</option>)}</select>

@@ -5,11 +5,15 @@ import { PageHead, Empty } from "@/components/app/Shell";
 import { Stages } from "@/components/app/Stages";
 import { usd } from "@/lib/format";
 import { dateIn, getPortalDict } from "@/lib/portal-i18n";
+import { allowance } from "@/lib/allowance";
+import { AllowanceBars } from "@/components/app/AllowanceBars";
 
 export default async function PortalHome() {
   const user = await requireClient();
   const { p: t, locale } = await getPortalDict();
   const h = t.home;
+  const now = new Date();
+  const monthPosts = await db.contentPost.findMany({ where: { clientId: user.client.id, date: { gte: new Date(now.getFullYear(), now.getMonth(), 1), lt: new Date(now.getFullYear(), now.getMonth() + 1, 1) } }, select: { format: true } });
   const [projects, invoices, subs, shoot, firsts] = await Promise.all([
     db.project.findMany({ where: { clientId: user.client.id, status: { not: "CANCELLED" } }, orderBy: [{ status: "asc" }, { dueDate: "asc" }] }),
     db.invoice.findMany({ where: { clientId: user.client.id, status: { in: ["SENT", "OVERDUE"] } }, orderBy: { dueAt: "asc" } }),
@@ -88,6 +92,7 @@ export default async function PortalHome() {
             <div className="card-title">{h.packages}</div>
             {subs.length === 0 ? <p className="text-sm text-ink-2">{h.noPackage} <Link href="/packages" className="font-bold text-orange">{h.seePackages}</Link></p> :
               subs.map((s) => <div key={s.id} className="flex justify-between py-1 text-sm"><b>{(locale === "ku" ? s.package.nameKu : locale === "ar" ? s.package.nameAr : null) || s.package.nameEn}</b><span className="num">{usd(s.priceUsd)} {h.perMonth}</span></div>)}
+            {subs.length > 0 && <AllowanceBars rows={allowance(subs.map((s) => s.package), monthPosts)} label={{ reels: h.reels, designs: h.designs, of: h.usedOf, full: h.full, over: h.over }} />}
           </div>
           <div className="card">
             <div className="card-title">{h.toPay}</div>

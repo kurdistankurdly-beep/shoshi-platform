@@ -39,6 +39,8 @@ async function PackageForm({ p }: { p?: Awaited<ReturnType<typeof db.package.fin
         <label className="flex items-center gap-1"><input type="checkbox" name="popular" defaultChecked={p?.popular} /> {t("Most popular")}</label>
         <label className="flex items-center gap-1"><input type="checkbox" name="active" defaultChecked={p ? p.active : true} /> {t("Show on website")}</label>
         <label className="flex items-center gap-1">{t("Order")} <input name="sortOrder" type="number" defaultValue={p?.sortOrder ?? 0} className="input w-16 py-1" /></label>
+        <label className="flex items-center gap-1">{t("Reels a month")} <input name="reelsPerMonth" type="number" min="0" defaultValue={p?.reelsPerMonth ?? ""} className="input w-16 py-1" /></label>
+        <label className="flex items-center gap-1">{t("Designs a month")} <input name="designsPerMonth" type="number" min="0" defaultValue={p?.designsPerMonth ?? ""} className="input w-16 py-1" /></label>
         <Submit className="btn-d btn-sm ms-auto">{t("Save")}</Submit>
       </div>
     </form>

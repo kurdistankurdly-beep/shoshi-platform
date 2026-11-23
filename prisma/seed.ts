@@ -60,11 +60,14 @@ async function main() {
     });
   }
 
-  // Packages
+  // Packages (monthly ones say how many reels and designs a month)
+  const ALLOW: Record<string, { reelsPerMonth: number; designsPerMonth: number }> = {
+    "starter-social": { reelsPerMonth: 8, designsPerMonth: 12 }, "brand-boost": { reelsPerMonth: 15, designsPerMonth: 20 }, "full-growth": { reelsPerMonth: 10, designsPerMonth: 15 },
+  };
   const pk = async (
     slug: string, side: Side, nameEn: string, priceUsd: number | null, priceUnit: string, features: string[], popular = false, sortOrder = 0,
     nameKu?: string, nameAr?: string,
-  ) => db.package.create({ data: { slug, side, nameEn, nameKu, nameAr, priceUsd, priceUnit, features: featuresI18n(features), popular, sortOrder } });
+  ) => db.package.create({ data: { slug, side, nameEn, nameKu, nameAr, priceUsd, priceUnit, features: featuresI18n(features), popular, sortOrder, ...ALLOW[slug] } });
 
   const pStarter = await pk("starter-social", "PRODUCTION", "Starter Social", 450, "month", ["8 short reels", "12 social designs", "1 revision round each", "Monthly content plan"], false, 1, "سۆشیاڵی سەرەتا", "سوشيال البداية");
   const pBoost = await pk("brand-boost", "PRODUCTION", "Brand Boost", 1200, "month", ["1 shoot day", "15 reels + 20 designs", "1 brand video", "Ads management basics"], true, 2, "بەهێزکردنی براند", "تعزيز العلامة");

@@ -10,7 +10,7 @@ const en = {
   home: {
     hi: "Hi", inProgress: (n: number) => `${n} project${n === 1 ? "" : "s"} in progress`, waiting: (n: number) => `${n} waiting for your approval`,
     newIdea: "Send a new idea", noProjects: "No projects yet. Send us an idea and we will start.", needsReview: "Needs your review", delivered: "Delivered", due: "Due",
-    packages: "My packages", noPackage: "No monthly package.", seePackages: "See packages", perMonth: "/ month",
+    packages: "My packages", noPackage: "No monthly package.", seePackages: "See packages", perMonth: "/ month", reels: "Reels this month", designs: "Designs this month", usedOf: "{a} of {b}", full: "All used", over: "Extra",
     nextShoot: "Next shoot", noShoot: "No shoot booked.", bookShoot: "Book a shoot", toPay: "To pay", nothingToPay: "Nothing to pay. Thank you.", late: "Late", payNow: "Pay now",
     points: "Loyalty points", pointsNote: "You earn 1 point for every $10. 500 points = a free reel.",
   },
@@ -78,7 +78,7 @@ const ku: PortalDict = {
   home: {
     hi: "سڵاو", inProgress: (n) => `${n} پرۆژە لە کاردایە`, waiting: (n) => `${n} چاوەڕێی ڕەزامەندی تۆیە`,
     newIdea: "بیرۆکەیەکی نوێ بنێرە", noProjects: "هێشتا پرۆژە نییە. بیرۆکەیەکمان بۆ بنێرە و دەست پێدەکەین.", needsReview: "پێویستی بە پێداچوونەوەی تۆیە", delivered: "ڕادەستکرا", due: "کۆتا وادە",
-    packages: "پاکێجەکانم", noPackage: "پاکێجی مانگانەت نییە.", seePackages: "پاکێجەکان ببینە", perMonth: "/ مانگ",
+    packages: "پاکێجەکانم", noPackage: "پاکێجی مانگانەت نییە.", seePackages: "پاکێجەکان ببینە", perMonth: "/ مانگ", reels: "ڕیلەکانی ئەم مانگە", designs: "دیزاینەکانی ئەم مانگە", usedOf: "{a} لە {b}", full: "هەمووی بەکارهات", over: "زیادە",
     nextShoot: "وێنەگرتنی داهاتوو", noShoot: "هیچ وێنەگرتنێک حجز نەکراوە.", bookShoot: "حجزکردنی وێنەگرتن", toPay: "بۆ پارەدان", nothingToPay: "هیچ پارەیەک نەماوە. سوپاس.", late: "دواکەوتوو", payNow: "ئێستا پارە بدە",
     points: "خاڵی دڵسۆزی", pointsNote: "بۆ هەر ١٠ دۆلار ١ خاڵ وەردەگریت. ٥٠٠ خاڵ = ڕیڵێکی بەخۆڕایی.",
   },
@@ -144,7 +144,7 @@ const ar: PortalDict = {
   home: {
     hi: "مرحباً", inProgress: (n) => `${n} مشروع قيد التنفيذ`, waiting: (n) => `${n} بانتظار موافقتك`,
     newIdea: "أرسل فكرة جديدة", noProjects: "لا توجد مشاريع بعد. أرسل لنا فكرة وسنبدأ.", needsReview: "يحتاج مراجعتك", delivered: "تم التسليم", due: "الموعد",
-    packages: "باقاتي", noPackage: "لا توجد باقة شهرية.", seePackages: "شاهد الباقات", perMonth: "/ شهر",
+    packages: "باقاتي", noPackage: "لا توجد باقة شهرية.", seePackages: "شاهد الباقات", perMonth: "/ شهر", reels: "ريلز هذا الشهر", designs: "تصاميم هذا الشهر", usedOf: "{a} من {b}", full: "استُخدمت كلها", over: "إضافي",
     nextShoot: "التصوير القادم", noShoot: "لا يوجد تصوير محجوز.", bookShoot: "احجز تصويراً", toPay: "للدفع", nothingToPay: "لا يوجد ما تدفعه. شكراً لك.", late: "متأخر", payNow: "ادفع الآن",
     points: "نقاط الولاء", pointsNote: "تحصل على نقطة لكل 10 دولار. 500 نقطة = ريلز مجاني.",
   },
