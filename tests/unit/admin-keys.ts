@@ -5,7 +5,7 @@ import * as C from "../../src/lib/constants";
 
 const ROOT = join(__dirname, "../..");
 const FILES = [
-  "src/app/admin", "src/lib/admin-i18n.ts", "src/components/app/TaskCard.tsx", "src/app/actions/admin.ts", "src/app/actions/account.ts",
+  "src/app/admin", "src/app/invoice", "src/lib/admin-i18n.ts", "src/components/app/TaskCard.tsx", "src/app/actions/admin.ts", "src/app/actions/account.ts",
 ];
 const walk = (p: string): string[] => (statSync(p).isDirectory() ? readdirSync(p).flatMap((f) => walk(join(p, f))) : /\.tsx?$/.test(p) ? [p] : []);
 

@@ -1,0 +1,56 @@
+# Runs on every push and pull request: type check, unit tests, production build,
+# database migrations with demo data, then the full click-through test in a real browser.
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: shoshi
+          POSTGRES_PASSWORD: shoshi
+          POSTGRES_DB: shoshi
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U shoshi" --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgresql://shoshi:shoshi@localhost:5432/shoshi
+      AUTH_SECRET: ci-only-secret-not-used-anywhere-else-123456
+      SHOW_DEMO_LOGINS: "1"
+      UPLOAD_DIR: ${{ github.workspace }}/uploads
+      TZ: Asia/Baghdad
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npx prisma generate
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Unit tests (money rules, quotes, translations)
+        run: npm test
+      - name: Production build
+        run: npm run build
+      - name: Database tables and demo data
+        run: npx prisma migrate deploy && npx tsx prisma/seed.ts
+      - name: Start the app
+        run: |
+          nohup npx next start -p 3000 > app.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3000/ && exit 0; sleep 1; done
+          cat app.log; exit 1
+      - name: Click-through test (every page, every role)
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          BASE=http://localhost:3000 node tests/e2e/smoke.mjs
+      - name: App log
+        if: failure()
+        run: cat app.log

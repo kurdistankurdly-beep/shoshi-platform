@@ -1,7 +1,8 @@
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
-import { dayFull, iqd, usd } from "@/lib/format";
+import { iqd, usd } from "@/lib/format";
+import { getAdminT } from "@/lib/admin-i18n";
 import { INVOICE_STATUS_LABEL } from "@/lib/constants";
 import { PrintButton } from "./PrintButton";
 
@@ -12,16 +13,17 @@ export default async function InvoicePrint({ params }: { params: Promise<{ id: s
   const user = await currentUser();
   if (!user) redirect("/login");
   const { id } = await params;
+  const { t, dayFull, dir } = await getAdminT();
   const inv = await db.invoice.findUnique({ where: { id }, include: { client: true, project: true } });
   if (!inv) notFound();
   if (user.role === "CLIENT" && user.client?.id !== inv.clientId) notFound();
   const items = inv.items as { text: string; qty: number; priceUsd: number }[];
   const back = user.role === "CLIENT" ? "/portal/invoices" : "/admin/finance";
   return (
-    <div className="min-h-screen bg-panel py-8 print:bg-white print:py-0">
+    <div dir={dir} className="min-h-screen bg-panel py-8 print:bg-white print:py-0">
       <div className="mx-auto mb-4 flex max-w-[210mm] justify-between px-4 print:hidden">
-        <a href={back} className="btn-ghost btn-sm">← Back</a>
-        <PrintButton />
+        <a href={back} className="btn-ghost btn-sm">{dir === "rtl" ? "→" : "←"} {t("Back")}</a>
+        <PrintButton label={t("Print or save PDF")} />
       </div>
       <article className="relative mx-auto min-h-[297mm] max-w-[210mm] overflow-hidden bg-white p-[16mm] shadow-xl print:shadow-none">
         <i className="absolute inset-y-0 start-0 w-2 bg-teal" /><i className="absolute inset-y-0 end-0 w-2 bg-orange" />
@@ -29,37 +31,37 @@ export default async function InvoicePrint({ params }: { params: Promise<{ id: s
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-color.png" alt="Shoshi" className="h-16" />
           <div className="text-end">
-            <h1 className="text-4xl font-black tracking-tight">INVOICE</h1>
+            <h1 className="text-4xl font-black tracking-tight">{t("INVOICE")}</h1>
             <div className="num text-lg font-bold text-orange">{inv.number}</div>
-            <span className={`mt-1 inline-block rounded-full px-3 py-0.5 text-xs font-bold ${inv.status === "PAID" ? "bg-good-l text-good" : "bg-yellow-l text-[#8a6a0a]"}`}>{INVOICE_STATUS_LABEL[inv.status]}</span>
+            <span className={`mt-1 inline-block rounded-full px-3 py-0.5 text-xs font-bold ${inv.status === "PAID" ? "bg-good-l text-good" : "bg-yellow-l text-[#8a6a0a]"}`}>{t(INVOICE_STATUS_LABEL[inv.status])}</span>
           </div>
         </header>
 
         <section className="mt-10 grid grid-cols-3 gap-6 text-sm">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wide text-ink-2">From</div>
-            <b>Shoshi Production and Dev</b>
-            <p>Erbil, Kurdistan Region, Iraq</p>
-            <p>+964 750 000 0000 · hello@shoshi.iq</p>
+            <div className="text-xs font-bold uppercase tracking-wide text-ink-2">{t("From")}</div>
+            <b>{t("Shoshi Production and Dev")}</b>
+            <p>{t("Erbil, Kurdistan Region, Iraq")}</p>
+            <p dir="ltr" className="text-start">+964 750 000 0000 · hello@shoshi.iq</p>
           </div>
           <div>
-            <div className="text-xs font-bold uppercase tracking-wide text-ink-2">Bill to</div>
+            <div className="text-xs font-bold uppercase tracking-wide text-ink-2">{t("Bill to")}</div>
             <b>{inv.client.company}</b>
             <p>{inv.client.contact}</p>
             {inv.client.phone && <p dir="ltr">{inv.client.phone}</p>}
             {inv.client.city && <p>{inv.client.city}</p>}
           </div>
           <div className="text-end">
-            <div><span className="text-ink-2">Issued </span><b>{dayFull(inv.issuedAt)}</b></div>
-            <div><span className="text-ink-2">Due </span><b>{dayFull(inv.dueAt)}</b></div>
-            {inv.project && <div><span className="text-ink-2">Project </span><b>{inv.project.code}</b></div>}
+            <div><span className="text-ink-2">{t("Issued")} </span><b>{dayFull(inv.issuedAt)}</b></div>
+            <div><span className="text-ink-2">{t("Due")} </span><b>{dayFull(inv.dueAt)}</b></div>
+            {inv.project && <div><span className="text-ink-2">{t("Project")} </span><b>{inv.project.code}</b></div>}
           </div>
         </section>
 
         <table className="mt-10 w-full text-sm">
           <thead>
             <tr className="border-b-2 border-ink text-start text-xs uppercase tracking-wide text-ink-2">
-              <th className="py-2 text-start">Description</th><th className="w-16 py-2 text-end">Qty</th><th className="w-28 py-2 text-end">Price</th><th className="w-28 py-2 text-end">Total</th>
+              <th className="py-2 text-start">{t("Description")}</th><th className="w-16 py-2 text-end">{t("Qty")}</th><th className="w-28 py-2 text-end">{t("Price")}</th><th className="w-28 py-2 text-end">{t("Total")}</th>
             </tr>
           </thead>
           <tbody>
@@ -76,7 +78,7 @@ export default async function InvoicePrint({ params }: { params: Promise<{ id: s
 
         <div className="mt-6 flex justify-end">
           <div className="w-64 rounded-2xl bg-ink p-5 text-white">
-            <div className="flex justify-between text-sm text-[#cfd6da]"><span>Total</span><span>USD</span></div>
+            <div className="flex justify-between text-sm text-[#cfd6da]"><span>{t("Total")}</span><span>USD</span></div>
             <div className="num text-3xl font-black text-yellow">{usd(inv.totalUsd)}</div>
             <div className="num text-sm text-[#cfd6da]">≈ {iqd(inv.totalUsd)}</div>
           </div>
@@ -84,20 +86,20 @@ export default async function InvoicePrint({ params }: { params: Promise<{ id: s
 
         <section className="mt-10 grid grid-cols-2 gap-6 text-sm">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wide text-ink-2">How to pay</div>
-            <p>FIB, Qi Card, ZainCash, bank transfer or cash at our office.</p>
-            <p>Please write <b>{inv.number}</b> in the payment note.</p>
+            <div className="text-xs font-bold uppercase tracking-wide text-ink-2">{t("How to pay")}</div>
+            <p>{t("FIB, Qi Card, ZainCash, bank transfer or cash at our office.")}</p>
+            <p>{t("Please write {no} in the payment note.", { no: inv.number })}</p>
           </div>
           {inv.status === "PAID" && (
             <div className="text-end">
-              <div className="inline-block -rotate-6 rounded-xl border-4 border-good px-4 py-2 text-2xl font-black text-good">PAID</div>
-              <p className="mt-2 text-ink-2">{dayFull(inv.paidAt)}{inv.method ? ` · ${inv.method}` : ""}</p>
+              <div className="inline-block -rotate-6 rounded-xl border-4 border-good px-4 py-2 text-2xl font-black text-good">{t("PAID")}</div>
+              <p className="mt-2 text-ink-2">{dayFull(inv.paidAt)}{inv.method ? ` · ${t(inv.method)}` : ""}</p>
             </div>
           )}
         </section>
 
         <footer className="absolute inset-x-[16mm] bottom-[12mm] border-t border-line pt-3 text-center text-xs text-ink-2">
-          Thank you for working with Shoshi. Get People Talking About your Brand.
+          {t("Thank you for working with Shoshi. Get People Talking About your Brand.")}
         </footer>
       </article>
     </div>

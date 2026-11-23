@@ -4,10 +4,10 @@ One system for **Shoshi Production** (video shooting, montage, graphic design) a
 
 | Part | Who | What it does |
 | --- | --- | --- |
-| Public website (`/`) | Everyone | Home, Production, Dev, packages, offers, portfolio with case-study pages, about and team, contact form, instant quote. Kurdish (Sorani), Arabic and English with right-to-left layout. Google preview card, sitemap. WhatsApp button. |
-| Client portal (`/portal`) | Clients | In Kurdish, Arabic or English. Project tracker, review videos and designs with comments pinned to a second or a spot, approve or ask for changes, monthly content calendar with post approval, ideas with AI brief and price, files, invoices (print or PDF), brand kit, loyalty points, profile and password. |
+| Public website (`/`) | Everyone | Home, Production, Dev, packages, offers, portfolio with case-study pages, client reviews, about and team, contact form, instant quote. Kurdish (Sorani), Arabic and English with right-to-left layout. Google preview card, sitemap. WhatsApp button. |
+| Client portal (`/portal`) | Clients | In Kurdish, Arabic or English. Project tracker, review videos and designs with comments pinned to a second or a spot, approve or ask for changes, monthly content calendar with post approval, ideas with AI brief and price, rate finished work, files, invoices (print or PDF, in their language), brand kit, loyalty points, profile and password. |
 | Shoshi Studio (`/portal/studio`, `/admin/studio`) | Clients and team | In-browser photo and video editor: adjust, filters, crop for social sizes, rotate and flip, draggable text, stickers, logo, undo and redo, trim and speed for video, export or save to Files. |
-| Back office (`/admin`) | Owner and team | In Kurdish, Arabic or English (language switch in the menu). Role-based home (next 3 days of shoots and deadlines, what needs attention), team calendar, task boards per role with checklists, time logging with budget alerts at 80% and 100%, projects with stages and files, content plan for monthly clients, money and profit (per month, per side, per project, USD or IQD), printable invoices, CSV export, WhatsApp reminders, clients, client ideas to projects, strategy goals, sales pipeline (website quotes and contact messages land here), marketing plan, equipment check-out and booking with clash check, team and salaries, packages, offers and case studies editor, search, profile. |
+| Back office (`/admin`) | Owner and team | In Kurdish, Arabic or English (language switch in the menu). One-click monthly package bills and salary run. Client reviews to approve for the website. Role-based home (next 3 days of shoots and deadlines, what needs attention), team calendar, task boards per role with checklists, time logging with budget alerts at 80% and 100%, projects with stages and files, content plan for monthly clients, money and profit (per month, per side, per project, USD or IQD), printable invoices, CSV export, WhatsApp reminders, clients, client ideas to projects, strategy goals, sales pipeline (website quotes and contact messages land here), marketing plan, equipment check-out and booking with clash check, team and salaries, packages, offers and case studies editor, search, profile. |
 | Phone app | Everyone | Installable app (PWA) with bottom tab bar, install button and offline page. On iPhone: Safari, Share, "Add to Home Screen". |
 
 ## Roles
@@ -47,6 +47,8 @@ npm test                      # business rules: prices, AI brief, profit, budget
 npm run test:e2e              # clicks through every screen; needs a running server with demo data
                               # and Playwright (npm i -D playwright && npx playwright install chromium)
 ```
+
+On GitHub the same checks run on every push (`.github/workflows/checks.yml`): type check, unit tests, build, migrations with demo data and the full click-through test.
 
 Changing the database: edit `prisma/schema.prisma`, then `npx prisma migrate dev --name what-changed`.
 
