@@ -39,7 +39,7 @@ export async function runDaily(now = new Date()) {
   const shoots = await db.task.findMany({ where: { status: { not: "DONE" }, dueAt: { gte: tomorrow, lt: dayAfter }, OR: [{ role: "VIDEOGRAPHER" }, { location: { not: null } }] } });
   for (const s of shoots) await send([s.assigneeId], msg(k("Tomorrow {d}: {title}"), { d: s.dueAt!, title: s.title }), "/admin/calendar", s.location ?? undefined);
   const clientShoots = await db.shootRequest.findMany({ where: { status: "CONFIRMED", start: { gte: tomorrow, lt: dayAfter } }, include: { client: true } });
-  for (const r of clientShoots) await send([r.client.userId], msg(k("Your shoot is tomorrow, {d}"), { d: r.start }), "/portal/shoots", r.location);
+  for (const r of clientShoots) await send([r.client.userId], msg(k("Your shoot is tomorrow, {d}"), { d: r.start }), "/portal/shoots#prep", msg(k("{place} · open the list to get ready"), { place: r.location }));
 
   // 3. Each team member: tasks due today.
   const due = await db.task.groupBy({ by: ["assigneeId"], where: { status: { not: "DONE" }, dueAt: { gte: today, lt: tomorrow }, assigneeId: { not: null } }, _count: true });

@@ -345,6 +345,13 @@ const lanaShoots = await session("lana@client.local", ["/portal/shoots"]);
 check(await lanaShoots.p.locator(`input[name=day][value="${offKey}"]`).isDisabled(), "clients can still book a shoot when the only videographer is off");
 
 // Invite a business: Lana shares her link, a friend asks for a quote, the owner wins the lead, Lana gets points
+// Shoot prep: the confirmed shoot has a get-ready list; ticks stay after a reload
+const prep = lanaShoots.p.locator("#prep");
+check(await prep.locator("text=Get ready for your shoot").count(), "confirmed shoot has no get-ready list");
+await prep.locator("input[type=checkbox]").first().check();
+check(await prep.locator("text=1 of 6 ready").count(), "get-ready tick does not count");
+await lanaShoots.p.reload();
+check(await lanaShoots.p.locator("#prep >> text=1 of 6 ready").count(), "get-ready ticks are lost after reload");
 await lanaShoots.p.goto(BASE + "/portal/refer");
 const refUrl = await lanaShoots.p.locator("input[readonly]").inputValue();
 check(/\/r\/[A-Z0-9]{6}$/.test(refUrl), "invite link missing: " + refUrl);

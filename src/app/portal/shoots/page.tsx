@@ -6,6 +6,7 @@ import { bookableDays, dayKey, dayStatus, SHOOT_HOURS } from "@/lib/shoots";
 import { shootLoad } from "@/lib/shoot-load";
 import { cancelShoot } from "@/app/actions/portal";
 import { ShootForm, type ShootDay } from "./ShootForm";
+import { ShootPrep } from "./ShootPrep";
 
 const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 const PILL: Record<string, string> = { REQUESTED: "pill-y", CONFIRMED: "pill-g", DECLINED: "pill-k" };
@@ -29,6 +30,7 @@ export default async function Shoots() {
   }));
   const hours = SHOOT_HOURS.map((h) => ({ value: String(h), label: `${String(h).padStart(2, "0")}:00` }));
   const now = new Date();
+  const nextConfirmed = mine.filter((r) => r.status === "CONFIRMED" && r.start >= now).sort((a, b) => a.start.getTime() - b.start.getTime())[0];
   // Saturday-first week, as in Iraq and Kurdistan (1 Jan 2000 was a Saturday).
   const week = Array.from({ length: 7 }, (_, i) => dateIn(locale, new Date(2000, 0, 1 + i), { weekday: "short" }));
   return (
@@ -48,6 +50,7 @@ export default async function Shoots() {
               <p className="text-sm">{r.location} · <span className="num">{r.hours}</span> {x.hoursUnit}{r.project ? ` · ${r.project.title}` : ""}</p>
               {r.task?.assignee && <p className="mt-1 text-sm text-ink-2">📷 {r.task.assignee.name}</p>}
               {r.note && <p className="mt-1 whitespace-pre-line text-sm text-ink-2">{r.note}</p>}
+              {r.status === "CONFIRMED" && r.start >= now && <div id={r.id === nextConfirmed?.id ? "prep" : undefined}><ShootPrep id={r.id} t={x.prep} /></div>}
               {r.status === "REQUESTED" && (
                 <form action={cancelShoot} className="mt-2"><input type="hidden" name="id" value={r.id} /><button className="btn-ghost btn-sm">{x.cancel}</button></form>
               )}

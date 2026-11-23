@@ -973,6 +973,8 @@ const T: Record<string, [string, string]> = {
   "Client health": ["دۆخی کڕیار", "حالة العميل"],
   "A short call or a visit usually helps more than a message.": ["پەیوەندییەکی کورت یان سەردانێک زۆرجار لە نامە باشترە.", "مكالمة قصيرة أو زيارة تفيد عادة أكثر من رسالة."],
 
+  "{place} · open the list to get ready": ["{place} · لیستەکە بکەرەوە بۆ ئامادەبوون", "{place} · افتح القائمة لتستعد"],
+
   // Catalog
   "Client reviews": ["هەڵسەنگاندنی کڕیاران", "تقييمات العملاء"],
   "Clients rate a project when it is delivered. Approved reviews show on the home page (best 3).": ["کڕیاران دوای ڕادەستکردنی پرۆژە هەڵیدەسەنگێنن. هەڵسەنگاندنە پەسەندکراوەکان لە پەڕەی سەرەکی پیشان دەدرێن (باشترین ٣).", "يقيّم العملاء المشروع عند تسليمه. تظهر التقييمات المعتمدة في الصفحة الرئيسية (أفضل 3)."],
