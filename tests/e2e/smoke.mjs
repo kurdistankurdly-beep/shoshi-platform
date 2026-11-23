@@ -208,6 +208,30 @@ await v.p.goto(BASE + "/admin/finance"); check(/\/admin$/.test(v.p.url()), "vide
 await v.p.goto(BASE + "/admin/content"); check(/\/admin$/.test(v.p.url()), "videographer reached content plan: " + v.p.url());
 check((await v.p.request.get(BASE + "/admin/finance/export")).status() === 403, "videographer got CSV export");
 
+// Time off: Aram asks for a day, the owner approves, the calendar shows it and clients cannot book a shoot that day
+const offDay = new Date(); offDay.setDate(offDay.getDate() + 20); if (offDay.getDay() === 5) offDay.setDate(offDay.getDate() + 1);
+const offKey = `${offDay.getFullYear()}-${String(offDay.getMonth() + 1).padStart(2, "0")}-${String(offDay.getDate()).padStart(2, "0")}`;
+await v.p.goto(BASE + "/admin/time-off");
+await v.p.fill("#start", offKey); await v.p.fill("#note", "E2E dentist");
+await v.p.click('form:has(#start) button:has-text("Send")'); await v.p.waitForTimeout(1500);
+check(await v.p.locator("text=Waiting for an answer").count(), "time-off request is not waiting");
+await v.p.fill("#start", offKey); await v.p.click('form:has(#start) button:has-text("Send")'); await v.p.waitForTimeout(1200);
+check(await v.p.locator("text=You already asked for some of these days").count(), "the same day could be asked twice");
+await o.p.goto(BASE + "/admin");
+check(await o.p.locator("text=1 time-off requests waiting").count() || await o.p.locator("text=time-off requests waiting").count(), "owner overview does not show time-off requests");
+await o.p.goto(BASE + "/admin/time-off");
+const offRow = o.p.locator("#waiting li", { hasText: "E2E dentist" });
+check(await o.p.locator("#waiting li", { hasText: "Shilan" }).count(), "demo time-off request from Shilan is missing");
+await offRow.locator('button:has-text("Approve")').click(); await o.p.waitForTimeout(1500);
+check(!(await o.p.locator("#waiting li", { hasText: "E2E dentist" }).count()), "approved time off is still waiting");
+await o.p.goto(BASE + `/admin/calendar?m=${offKey.slice(0, 7)}&who=all`);
+check(await o.p.locator('a[title="Day off: Aram (E2E dentist)"]').count(), "calendar does not show Aram's day off");
+await v.p.goto(BASE + "/admin/notifications");
+check(await v.p.locator("text=/Your time off .* is approved/").count(), "Aram was not told the time off is approved");
+const lanaShoots = await session("lana@client.local", ["/portal/shoots"]);
+check(await lanaShoots.p.locator(`input[name=day][value="${offKey}"]`).isDisabled(), "clients can still book a shoot when the only videographer is off");
+await lanaShoots.ctx.close();
+
 // Designer sees the content plan
 await session("rebaz@shoshi.local", ["/admin/content"]);
 

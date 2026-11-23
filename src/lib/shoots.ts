@@ -8,10 +8,15 @@ export const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1
 /** Friday is the weekend in Iraq and Kurdistan. */
 export const isClosed = (d: Date) => d.getDay() === 5;
 
-/** How a day looks to a client: `load` shoots already that day, `capacity` videographers on the team. */
-export function dayStatus(d: Date, load: number, capacity: number): DayStatus {
+/**
+ * How a day looks to a client: `load` shoots already that day, `capacity` videographers on the team,
+ * `away` of them on approved time off that day.
+ */
+export function dayStatus(d: Date, load: number, capacity: number, away = 0): DayStatus {
   if (isClosed(d)) return "closed";
-  if (load >= Math.max(1, capacity)) return "full";
+  const free = capacity - away;
+  if (capacity > 0 && free <= 0) return "full";
+  if (load >= Math.max(1, free)) return "full";
   return load > 0 ? "busy" : "free";
 }
 

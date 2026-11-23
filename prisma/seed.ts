@@ -231,6 +231,11 @@ async function main() {
   ask.setHours(11, 0, 0, 0);
   await db.shootRequest.create({ data: { clientId: c["Zagros Motors"].id, start: ask, hours: 3, location: "Zagros Motors showroom, Gulan Street, Erbil", note: "New SUV arrival: walk-around video and 10 photos for Instagram." } });
 
+  // Time off: Rebaz has two approved days next week; Shilan is waiting for an answer
+  const midnight = (n: number) => { const d = daysFromNow(n); d.setHours(0, 0, 0, 0); return d; };
+  await db.timeOff.create({ data: { userId: u.Rebaz.id, start: midnight(8), end: midnight(9), kind: "HOLIDAY", note: "Family wedding in Duhok", status: "OK" } });
+  await db.timeOff.create({ data: { userId: u.Shilan.id, start: midnight(15), end: midnight(15), kind: "PERSONAL", note: "University exam" } });
+
   // A support ticket from a Dev client, not answered yet
   await db.ticket.create({ data: { number: "T-1001", clientId: c["Hawler School"].id, projectId: site.id, title: "Admissions form does not send on iPhone", body: "Parents say the form shows a spinning wheel on iPhone and never sends. On Android it works.", priority: "HIGH", createdAt: daysFromNow(-0.2) } });
 

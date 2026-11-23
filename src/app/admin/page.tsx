@@ -32,14 +32,14 @@ export default async function AdminHome() {
     const now = new Date();
     const startToday = new Date(now); startToday.setHours(0, 0, 0, 0);
     const in2 = new Date(startToday.getTime() + 3 * 864e5);
-    const [rows, profits, overdue, newIdeas, newLeads, lateTasks, team, soon, deadlines, postsWaiting, postsAtRisk, lateGear, shootAsks, tickets] = await Promise.all([
+    const [rows, profits, overdue, newIdeas, newLeads, lateTasks, team, soon, deadlines, postsWaiting, postsAtRisk, lateGear, shootAsks, tickets, offAsks] = await Promise.all([
       monthly(2),
       projectProfits(),
       db.invoice.findMany({ where: { status: { in: ["OVERDUE", "SENT"] }, dueAt: { lt: new Date() } }, include: { client: true } }),
       db.idea.count({ where: { status: "NEW" } }),
       db.lead.count({ where: { stage: "NEW" } }),
       db.task.findMany({ where: { status: { not: "DONE" }, dueAt: { lt: new Date() } }, include: { assignee: true, project: true }, orderBy: { dueAt: "asc" } }),
-      db.user.findMany({ where: { role: { notIn: ["CLIENT", "OWNER"] }, active: true }, include: { tasks: { where: { status: { not: "DONE" } } } } }),
+      db.user.findMany({ where: { role: { notIn: ["CLIENT", "OWNER"] }, active: true }, include: { tasks: { where: { status: { not: "DONE" } } }, timeOff: { where: { status: "OK", start: { lte: startToday }, end: { gte: startToday } }, select: { id: true } } } }),
       db.task.findMany({ where: { status: { not: "DONE" }, dueAt: { gte: startToday, lt: in2 }, OR: [{ role: "VIDEOGRAPHER" }, { location: { not: null } }] }, include: { assignee: true, bookings: { include: { equipment: true } } }, orderBy: { dueAt: "asc" } }),
       db.project.findMany({ where: { status: { in: ["BRIEF", "IN_PROGRESS", "REVIEW"] }, dueDate: { gte: startToday, lt: in2 } }, include: { client: true }, orderBy: { dueDate: "asc" } }),
       db.contentPost.count({ where: { status: "CLIENT_REVIEW" } }),
@@ -47,6 +47,7 @@ export default async function AdminHome() {
       db.equipment.findMany({ where: { status: "CHECKED_OUT", returnBy: { lt: now } }, include: { holder: true } }),
       db.shootRequest.count({ where: { status: "REQUESTED" } }),
       db.ticket.findMany({ where: { status: { not: "DONE" }, OR: [{ priority: { in: ["URGENT", "HIGH"] } }, { firstReplyAt: null }] }, include: { client: true }, orderBy: { createdAt: "asc" }, take: 5 }),
+      db.timeOff.count({ where: { status: "ASKED", ...(user.role === "OWNER" ? {} : { userId: { not: user.id }, user: { role: { not: "MANAGER" } } }) } }),
     ]);
     const when = (d: Date) => `${d.toDateString() === now.toDateString() ? t("Today") : L.weekday(d)} ${L.time(d)}`;
     const [prev, cur] = rows;
@@ -90,13 +91,14 @@ export default async function AdminHome() {
             <div className="card-title">{t("Needs attention")}</div>
             <ul className="space-y-2 text-sm">
               {tickets.map((x) => <li key={x.id}><span className={x.priority === "URGENT" ? "pill-r me-2" : "pill-o me-2"}>{t("Support")}</span><Link className="font-semibold hover:text-orange" href={`/admin/support/${x.id}`}>{x.client.company}: {x.title}</Link></li>)}
+              {offAsks > 0 && <li><span className="pill-y me-2">{t("Time off")}</span><Link className="font-semibold hover:text-orange" href="/admin/time-off#waiting">{t("{n} time-off requests waiting", { n: offAsks })}</Link></li>}
               {shootAsks > 0 && <li><span className="pill-o me-2">{t("Shoot asked")}</span><Link className="font-semibold hover:text-orange" href="/admin/calendar#shoot-requests">{t("{n} shoot requests waiting", { n: shootAsks })}</Link></li>}
               {over.map((p) => <li key={p.id}><span className="pill-r me-2">{t("Over budget")}</span><Link className="font-semibold hover:text-orange" href={`/admin/projects/${p.id}`}>{p.title}</Link> <span className="text-ink-2">{t("{a} of {b} h", { a: p.hoursUsed.toFixed(1), b: p.budgetHours })}</span></li>)}
               {overdue.map((i) => <li key={i.id}><span className="pill-r me-2">{t("Late payment")}</span>{i.client.company} · {usd(i.totalUsd)} · {t("due {d}", { d: L.day(i.dueAt) })}</li>)}
               {lateGear.map((e) => <li key={e.id}><span className="pill-r me-2">{t("Gear not back")}</span>{e.name} · {e.holder?.name}</li>)}
               {postsAtRisk.map((p) => <li key={p.id}><span className="pill-y me-2">{t("Post not ready")}</span><Link className="hover:text-orange" href={`/admin/content?client=${p.clientId}`}>{p.client.company}: {p.title}</Link> · {when(p.date)}</li>)}
               {lateTasks.slice(0, 5).map((x) => <li key={x.id}><span className="pill-o me-2">{t("Late task")}</span>{x.title} · {x.assignee?.name}</li>)}
-              {!shootAsks && !tickets.length && !over.length && !overdue.length && !lateTasks.length && !lateGear.length && !postsAtRisk.length && <li className="text-ink-2">{t("Nothing urgent. Good day.")}</li>}
+              {!offAsks && !shootAsks && !tickets.length && !over.length && !overdue.length && !lateTasks.length && !lateGear.length && !postsAtRisk.length && <li className="text-ink-2">{t("Nothing urgent. Good day.")}</li>}
             </ul>
           </div>
           <div className="card lg:col-span-2">
@@ -106,7 +108,7 @@ export default async function AdminHome() {
                 const late = m.tasks.filter((x) => x.dueAt && x.dueAt < new Date()).length;
                 return (
                   <Link key={m.id} href={`/admin/tasks?who=${m.id}`} className="rounded-xl bg-panel p-3 hover:bg-grid">
-                    <div className="flex justify-between text-sm"><b>{m.name}</b><span className="text-ink-2">{t(ROLE_LABEL[m.role])}</span></div>
+                    <div className="flex justify-between gap-2 text-sm"><b>{m.name}{m.timeOff.length > 0 && <span className="pill-r ms-2">{t("Day off")}</span>}</b><span className="text-ink-2">{t(ROLE_LABEL[m.role])}</span></div>
                     <div className="bar mt-2"><i style={{ width: `${Math.min(100, m.tasks.length * 20)}%` }} /></div>
                     <div className="mt-1 text-xs text-ink-2">{t("{n} open tasks", { n: m.tasks.length })}{late ? <span className="font-bold text-bad"> · {t("{n} late", { n: late })}</span> : null}</div>
                   </Link>

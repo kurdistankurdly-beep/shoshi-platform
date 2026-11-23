@@ -15,7 +15,7 @@ export default async function Shoots() {
   const { p, locale } = await getPortalDict();
   const x = p.shoot;
   const days = bookableDays(new Date());
-  const { load, capacity } = await shootLoad(days[0], new Date(days[days.length - 1].getTime() + 864e5));
+  const { load, capacity, away } = await shootLoad(days[0], new Date(days[days.length - 1].getTime() + 864e5));
   const [mine, projects] = await Promise.all([
     db.shootRequest.findMany({ where: { clientId: user.client.id }, orderBy: { start: "desc" }, take: 30, include: { project: true, task: { include: { assignee: true } } } }),
     db.project.findMany({ where: { clientId: user.client.id, status: { in: ["BRIEF", "IN_PROGRESS"] }, side: { not: "DEV" } }, select: { id: true, title: true }, orderBy: { createdAt: "desc" } }),
@@ -25,7 +25,7 @@ export default async function Shoots() {
     wd: dateIn(locale, d, { weekday: "short" }),
     d: String(d.getDate()),
     m: i === 0 || d.getDate() === 1 ? dateIn(locale, d, { month: "short" }) : undefined,
-    status: dayStatus(d, load.get(dayKey(d)) ?? 0, capacity),
+    status: dayStatus(d, load.get(dayKey(d)) ?? 0, capacity, away.get(dayKey(d)) ?? 0),
   }));
   const hours = SHOOT_HOURS.map((h) => ({ value: String(h), label: `${String(h).padStart(2, "0")}:00` }));
   const now = new Date();

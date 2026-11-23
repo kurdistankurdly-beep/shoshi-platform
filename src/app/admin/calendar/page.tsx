@@ -5,10 +5,12 @@ import { PageHead } from "@/components/app/Shell";
 import { getAdminT } from "@/lib/admin-i18n";
 import { k } from "@/lib/admin-dict";
 import { answerShoot } from "@/app/actions/admin";
+import { awayOn, spanDays } from "@/lib/timeoff";
+import { isClosed } from "@/lib/shoots";
 
 export const metadata = { title: "Calendar" };
 
-type Kind = "shoot" | "request" | "task" | "deadline" | "post" | "gear" | "plan";
+type Kind = "shoot" | "request" | "task" | "deadline" | "post" | "gear" | "plan" | "away";
 type Ev = { at: Date; kind: Kind; title: string; sub?: string; href: string; done?: boolean };
 
 const KIND: Record<Kind, { label: string; cls: string; dot: string }> = {
@@ -19,6 +21,7 @@ const KIND: Record<Kind, { label: string; cls: string; dot: string }> = {
   post: { label: k("Post"), cls: "bg-yellow-l text-[#8a6a0a]", dot: "bg-yellow" },
   gear: { label: k("Gear booked"), cls: "bg-[#e6e9eb] text-ink-2", dot: "bg-[#9aa6ad]" },
   plan: { label: k("Campaign"), cls: "bg-good-l text-good", dot: "bg-good" },
+  away: { label: k("Day off"), cls: "bg-bad-l text-[#8f2a17]", dot: "bg-bad" },
 };
 // Week starts on Saturday, as in Iraq and Kurdistan.
 const key = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
@@ -40,7 +43,7 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
   const last = new Date(y, m, 0, 23, 59, 59);
   const range = { gte: first, lte: last };
 
-  const [tasks, projects, posts, bookings, plans, requests, shooters] = await Promise.all([
+  const [tasks, projects, posts, bookings, plans, requests, shooters, off] = await Promise.all([
     db.task.findMany({ where: { dueAt: range, ...(mine ? { assigneeId: me.id } : {}) }, include: { assignee: true, project: true } }),
     db.project.findMany({ where: { dueDate: range, status: { not: "CANCELLED" }, ...(mine ? { OR: [{ managerId: me.id }, { tasks: { some: { assigneeId: me.id } } }] } : {}) }, include: { client: true } }),
     db.contentPost.findMany({ where: { date: range, ...(mine ? { assigneeId: me.id } : {}) }, include: { client: true } }),
@@ -48,7 +51,10 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
     admin && !mine ? db.planItem.findMany({ where: { date: range } }) : [],
     admin ? db.shootRequest.findMany({ where: { status: "REQUESTED" }, include: { client: true, project: true }, orderBy: { start: "asc" } }) : [],
     admin ? db.user.findMany({ where: { active: true, role: { in: ["VIDEOGRAPHER", "MANAGER", "OWNER"] } }, orderBy: [{ role: "desc" }, { name: "asc" }] }) : [],
+    // Approved days off this month, plus any that touch a waiting shoot request (to warn when confirming).
+    db.timeOff.findMany({ where: { status: "OK", start: { lte: new Date(Math.max(last.getTime(), now.getTime() + 40 * 864e5)) }, end: { gte: new Date(Math.min(first.getTime(), now.getTime()) - 864e5) } }, include: { user: true } }),
   ]);
+  const offFor = (userId: string) => off.filter((x) => x.userId === userId);
 
   const events: Ev[] = [
     ...tasks.map((t) => ({
@@ -60,6 +66,7 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
     ...bookings.map((b) => ({ at: b.start < first ? first : b.start, kind: "gear" as Kind, title: b.equipment.name, sub: `${b.user.name}${b.note ? ` · ${b.note}` : ""}`, href: "/admin/equipment" })),
     ...plans.map((p) => ({ at: p.date!, kind: "plan" as Kind, title: p.title, sub: p.kind, href: "/admin/strategy", done: p.done })),
     ...requests.filter((r) => r.start >= first && r.start <= last).map((r) => ({ at: r.start, kind: "request" as Kind, title: r.client.company, sub: r.location, href: "#shoot-requests" })),
+    ...off.filter((x) => !mine || x.userId === me.id).flatMap((x) => spanDays(x.start, x.end).filter((d) => d >= first && d <= last && !isClosed(d)).map((d) => ({ at: d, kind: "away" as Kind, title: x.user.name, sub: x.note ?? undefined, href: "/admin/time-off" }))),
   ].sort((a, b) => a.at.getTime() - b.at.getTime());
 
   const byDay = new Map<string, Ev[]>();
@@ -103,7 +110,7 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
                   <input type="hidden" name="id" value={r.id} />
                   <input type="hidden" name="act" value="confirm" />
                   <select name="assigneeId" className="input w-44 py-1.5" aria-label={t("Who shoots?")}>
-                    {shooters.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+                    {shooters.map((u) => <option key={u.id} value={u.id}>{u.name}{awayOn(offFor(u.id), r.start) ? ` · ${t("Day off")}` : ""}</option>)}
                   </select>
                   <button className="btn-o btn-sm">{t("Confirm")}</button>
                 </form>

@@ -192,8 +192,8 @@ export async function requestShoot(_: FormState, form: FormData): Promise<FormSt
   const projectId = String(form.get("projectId") ?? "") || null;
   if (projectId && !(await db.project.findFirst({ where: { id: projectId, clientId: user.client.id } }))) return { error: x.pickDay };
   const dayStart = new Date(start.getFullYear(), start.getMonth(), start.getDate());
-  const { load, capacity } = await shootLoad(dayStart, new Date(dayStart.getTime() + 864e5));
-  const st = dayStatus(start, load.get(dayKey(start)) ?? 0, capacity);
+  const { load, capacity, away } = await shootLoad(dayStart, new Date(dayStart.getTime() + 864e5));
+  const st = dayStatus(start, load.get(dayKey(start)) ?? 0, capacity, away.get(dayKey(start)) ?? 0);
   if (st === "full" || st === "closed") return { error: x.badDay };
   const note = String(form.get("note") ?? "").trim().slice(0, 1000) || null;
   await db.shootRequest.create({ data: { clientId: user.client.id, projectId, start, hours, location, note } });

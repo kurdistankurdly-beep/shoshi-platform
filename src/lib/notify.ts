@@ -19,7 +19,7 @@ export function renderMsg(m: Msg, lang: string) {
   const vars: Vars = {};
   for (const [k, v] of Object.entries(m.vars ?? {})) {
     vars[k] = v instanceof Date
-      ? v.toLocaleString(tag, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23", numberingSystem: "latn" })
+      ? v.toLocaleString(tag, { day: "numeric", month: "short", numberingSystem: "latn", ...(v.getHours() || v.getMinutes() ? { hour: "2-digit", minute: "2-digit", hourCycle: "h23" } : {}) })
       : m.tr?.includes(k) ? translate(dict, String(v)) : v;
   }
   return translate(dict, m.key, vars);
