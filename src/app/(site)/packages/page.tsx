@@ -28,6 +28,7 @@ export default async function Packages({ searchParams }: { searchParams: Promise
           ))}
         </div>
       </div>
+      <h2 className="sr-only">{sideName(t, side)}</h2>
       <div className="grid gap-5 md:grid-cols-3">{packages.map((p) => <PackageCard key={p.id} p={p} locale={locale} />)}</div>
       <Offers />
     </>

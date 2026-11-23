@@ -13,7 +13,7 @@ export async function Offers() {
         {offers.map((o, i) => {
           const left = o.endsAt ? Math.ceil((o.endsAt.getTime() - Date.now()) / 864e5) : null;
           return (
-            <div key={o.id} className={`rounded-3xl p-7 ${i % 2 ? "bg-yellow text-ink" : "bg-teal text-white"}`}>
+            <div key={o.id} className={`rounded-3xl p-7 ${i % 2 ? "bg-yellow text-ink" : "bg-teal text-ink"}`}>
               <div className="flex gap-2">
                 {o.badge && <span className="pill-o">{o.badge}</span>}
                 {left != null && <span className="pill-y">{t.endsIn} {left} {t.days}</span>}

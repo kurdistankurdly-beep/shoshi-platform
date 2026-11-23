@@ -89,6 +89,8 @@ await o.p.click('button:has-text("package invoices")'); await o.p.waitForTimeout
 check(await o.p.locator("text=Every package is billed for this month.").count(), "monthly package billing failed");
 await o.p.click('button:has-text("Record salaries")'); await o.p.waitForTimeout(1500);
 check(await o.p.locator("text=All salaries are recorded for this month.").count(), "salary run failed");
+await o.p.goto(BASE + "/admin/activity");
+check(await o.p.locator("text=/Recorded \\d+ salaries for/").count() && await o.p.locator("text=/Marked invoice .* paid/").count(), "activity log is missing the salary run or the paid invoice");
 const csv = await o.p.request.get(BASE + "/admin/finance/export?type=transactions");
 check(csv.ok() && (await csv.text()).includes("Amount USD"), "CSV export failed");
 await o.p.goto(BASE + "/admin/strategy");

@@ -7,10 +7,11 @@ import { requireStaff, requireAdmin, requireUser, hashPassword, ADMIN_ROLES } fr
 import { msg, notify } from "@/lib/notify";
 import { k } from "@/lib/admin-dict";
 import { saveUpload } from "@/lib/storage";
-import { STAGES } from "@/lib/constants";
+import { INVOICE_STATUS_LABEL, ROLE_LABEL, STAGES } from "@/lib/constants";
 import type { FormState } from "./auth";
 import { budgetLevelCrossed, nextInvoiceNumber, periodOf, salarySide } from "@/lib/money";
 import { getAdminT } from "@/lib/admin-i18n";
+import { logActivity } from "@/lib/activity";
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const n = (f: FormData, k: string) => Number(f.get(k) || 0);
@@ -166,24 +167,26 @@ async function budgetAlert(projectId: string, added: number) {
 /* ---------------- Finance ---------------- */
 
 export async function addTransaction(form: FormData) {
-  await requireAdmin();
-  await db.transaction.create({
+  const me = await requireAdmin();
+  const tx = await db.transaction.create({
     data: {
       type: s(form, "type") === "INCOME" ? "INCOME" : "EXPENSE", side: side(form), category: s(form, "category") || "other", amountUsd: Math.round(n(form, "amountUsd")),
       note: opt(form, "note"), date: date(form, "date") ?? new Date(), projectId: opt(form, "projectId"),
     },
   });
+  await logActivity(me.id, tx.type === "INCOME" ? k("Added income ${amount}: {category}") : k("Added expense ${amount}: {category}"), { amount: tx.amountUsd, category: tx.category }, "/admin/finance", ["category"]);
   revalidatePath("/admin/finance");
 }
 
 export async function deleteTransaction(form: FormData) {
-  await requireUser(["OWNER"]);
-  await db.transaction.delete({ where: { id: s(form, "id") } });
+  const me = await requireUser(["OWNER"]);
+  const tx = await db.transaction.delete({ where: { id: s(form, "id") } });
+  await logActivity(me.id, tx.type === "INCOME" ? k("Deleted income ${amount}: {category}") : k("Deleted expense ${amount}: {category}"), { amount: tx.amountUsd, category: tx.category }, "/admin/finance", ["category"]);
   revalidatePath("/admin/finance");
 }
 
 export async function createInvoice(form: FormData) {
-  await requireAdmin();
+  const me = await requireAdmin();
   const lines = s(form, "items").split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
     const m = l.match(/^(.*?)[\s,;:]+\$?(\d+)$/);
     return m ? { text: m[1], qty: 1, priceUsd: Number(m[2]) } : { text: l, qty: 1, priceUsd: 0 };
@@ -194,6 +197,7 @@ export async function createInvoice(form: FormData) {
     include: { client: true },
   });
   await notify([inv.client.userId], msg(k("New invoice {no}: ${amount}"), { no: inv.number, amount: total }), "/portal/invoices");
+  await logActivity(me.id, k("Made invoice {no} for {company}: ${amount}"), { no: inv.number, company: inv.client.company, amount: total }, `/invoice/${inv.id}`);
   revalidatePath("/admin/finance");
 }
 
@@ -203,7 +207,7 @@ async function newInvoiceNumber() {
 
 /** Bills every active monthly package once for the chosen month (default: this month). Safe to click twice. */
 export async function billPackages(form: FormData) {
-  await requireAdmin();
+  const me = await requireAdmin();
   const period = /^\d{4}-\d{2}$/.test(s(form, "period")) ? s(form, "period") : periodOf(new Date());
   const [y, m] = period.split("-").map(Number);
   const label = new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
@@ -221,6 +225,7 @@ export async function billPackages(form: FormData) {
     });
     await notify([sub.client.userId], msg(k("New invoice {no}: ${amount}"), { no: inv.number, amount: sub.priceUsd }), "/portal/invoices", `${sub.package.nameEn}, ${label}`);
   }
+  if (subs.length) await logActivity(me.id, k("Billed {count} packages for {period}: ${amount}"), { count: subs.length, period, amount: subs.reduce((a, x) => a + x.priceUsd, 0) }, "/admin/finance");
   revalidatePath("/admin/finance");
 }
 
@@ -235,6 +240,7 @@ export async function recordSalaries(form: FormData) {
       data: staff.map((u) => ({ type: "EXPENSE" as const, category: "salaries", side: salarySide(u.role), amountUsd: u.monthlySalary, userId: u.id, period, note: `Salary ${period} · ${u.name}` })),
       skipDuplicates: true,
     });
+    await logActivity(me.id, k("Recorded {count} salaries for {period}: ${amount}"), { count: staff.length, period, amount: staff.reduce((a, u) => a + u.monthlySalary, 0) }, "/admin/finance");
   }
   revalidatePath("/admin/finance");
   revalidatePath("/admin/team");
@@ -250,7 +256,7 @@ export async function setReview(form: FormData) {
 }
 
 export async function setInvoiceStatus(form: FormData) {
-  await requireAdmin();
+  const me = await requireAdmin();
   const id = s(form, "id");
   const status = s(form, "status") as InvoiceStatus;
   const inv = await db.invoice.findUniqueOrThrow({ where: { id }, include: { project: true, subscription: { include: { package: true } } } });
@@ -259,8 +265,10 @@ export async function setInvoiceStatus(form: FormData) {
       db.invoice.update({ where: { id }, data: { status, paidAt: new Date(), method: opt(form, "method") ?? inv.method ?? "Cash" } }),
       db.transaction.create({ data: { type: "INCOME", side: inv.project?.side ?? inv.subscription?.package.side ?? "PRODUCTION", category: inv.projectId ? "project" : "package", amountUsd: inv.totalUsd, projectId: inv.projectId, invoiceId: id, note: inv.number } }),
     ]);
-  } else {
+    await logActivity(me.id, k("Marked invoice {no} paid: ${amount} by {method}"), { no: inv.number, amount: inv.totalUsd, method: opt(form, "method") ?? inv.method ?? "Cash" }, `/invoice/${id}`, ["method"]);
+  } else if (status !== inv.status) {
     await db.invoice.update({ where: { id }, data: { status } });
+    await logActivity(me.id, k("Changed invoice {no} to \"{status}\""), { no: inv.number, status: INVOICE_STATUS_LABEL[status] }, `/invoice/${id}`, ["status"]);
   }
   revalidatePath("/admin/finance");
 }
@@ -376,19 +384,25 @@ export async function equipmentAction(form: FormData) {
 /* ---------------- Team ---------------- */
 
 export async function createStaff(form: FormData) {
-  await requireUser(["OWNER"]);
+  const me = await requireUser(["OWNER"]);
   const role = s(form, "role") as Role;
   if (role === "CLIENT" || role === "OWNER") return;
   await db.user.create({
     data: { email: s(form, "email").toLowerCase(), name: s(form, "name"), phone: opt(form, "phone"), role, passwordHash: await hashPassword(s(form, "password")), hourlyCost: n(form, "hourlyCost"), monthlySalary: n(form, "monthlySalary") },
   });
+  await logActivity(me.id, k("Added {name} to the team as {role}, salary ${amount}"), { name: s(form, "name"), role: ROLE_LABEL[role], amount: n(form, "monthlySalary") }, "/admin/team", ["role"]);
   revalidatePath("/admin/team");
 }
 
 export async function updateStaff(form: FormData) {
-  await requireUser(["OWNER"]);
+  const me = await requireUser(["OWNER"]);
   const id = s(form, "id");
-  await db.user.update({ where: { id }, data: { hourlyCost: n(form, "hourlyCost"), monthlySalary: n(form, "monthlySalary"), active: form.get("active") === "on", showOnSite: form.get("showOnSite") === "on" } });
+  const before = await db.user.findUniqueOrThrow({ where: { id } });
+  const after = await db.user.update({ where: { id }, data: { hourlyCost: n(form, "hourlyCost"), monthlySalary: n(form, "monthlySalary"), active: form.get("active") === "on", showOnSite: form.get("showOnSite") === "on" } });
+  if (before.monthlySalary !== after.monthlySalary || before.hourlyCost !== after.hourlyCost)
+    await logActivity(me.id, k("Changed pay for {name}: salary ${a} to ${b}, hour cost ${c} to ${d}"), { name: after.name, a: before.monthlySalary, b: after.monthlySalary, c: before.hourlyCost, d: after.hourlyCost }, "/admin/team");
+  if (before.active !== after.active)
+    await logActivity(me.id, after.active ? k("Turned on the login of {name}") : k("Turned off the login of {name}"), { name: after.name }, "/admin/team");
   revalidatePath("/admin/team");
   revalidatePath("/about");
 }
@@ -573,12 +587,13 @@ function tempPassword() {
 
 /** Creates the client's portal login, or resets its password. Returns the new password once, to send by WhatsApp. */
 export async function clientLogin(_: FormState, form: FormData): Promise<FormState> {
-  await requireAdmin();
+  const me = await requireAdmin();
   const c = await db.client.findUniqueOrThrow({ where: { id: s(form, "id") }, include: { user: true } });
   const password = tempPassword();
   const passwordHash = await hashPassword(password);
   if (c.user) {
     await db.user.update({ where: { id: c.user.id }, data: { passwordHash, active: true } });
+    await logActivity(me.id, k("Made a new portal password for {company}"), { company: c.company }, `/admin/clients/${c.id}`);
     return { ok: `${c.user.email}|${password}` };
   }
   const email = (s(form, "email") || c.email || "").toLowerCase();
@@ -586,20 +601,23 @@ export async function clientLogin(_: FormState, form: FormData): Promise<FormSta
   if (await db.user.findUnique({ where: { email } })) return { error: (await getAdminT()).t("This email already has an account.") };
   const u = await db.user.create({ data: { email, name: c.contact, role: "CLIENT", phone: c.phone, passwordHash } });
   await db.client.update({ where: { id: c.id }, data: { userId: u.id, email } });
+  await logActivity(me.id, k("Made a portal login for {company}"), { company: c.company }, `/admin/clients/${c.id}`);
   revalidatePath(`/admin/clients/${c.id}`);
   return { ok: `${email}|${password}` };
 }
 
 export async function addSubscription(form: FormData) {
-  await requireAdmin();
+  const me = await requireAdmin();
   const clientId = s(form, "clientId");
   const pkg = await db.package.findUniqueOrThrow({ where: { id: s(form, "packageId") } });
-  await db.subscription.create({ data: { clientId, packageId: pkg.id, priceUsd: s(form, "priceUsd") ? n(form, "priceUsd") : pkg.priceUsd ?? 0, startDate: date(form, "startDate") ?? new Date() } });
+  const sub = await db.subscription.create({ data: { clientId, packageId: pkg.id, priceUsd: s(form, "priceUsd") ? n(form, "priceUsd") : pkg.priceUsd ?? 0, startDate: date(form, "startDate") ?? new Date() }, include: { client: true } });
+  await logActivity(me.id, k("Started {package} for {company}: ${amount} a month"), { package: pkg.nameEn, company: sub.client.company, amount: sub.priceUsd }, `/admin/clients/${clientId}`);
   revalidatePath(`/admin/clients/${clientId}`);
 }
 
 export async function stopSubscription(form: FormData) {
-  await requireAdmin();
-  const sub = await db.subscription.update({ where: { id: s(form, "id") }, data: { active: false, endDate: new Date() } });
+  const me = await requireAdmin();
+  const sub = await db.subscription.update({ where: { id: s(form, "id") }, data: { active: false, endDate: new Date() }, include: { client: true, package: true } });
+  await logActivity(me.id, k("Stopped {package} for {company}"), { package: sub.package.nameEn, company: sub.client.company }, `/admin/clients/${sub.clientId}`);
   revalidatePath(`/admin/clients/${sub.clientId}`);
 }

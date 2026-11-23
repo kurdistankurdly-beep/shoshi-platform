@@ -20,6 +20,7 @@ export function adminKeys() {
   Object.values(C.DAILY_CHECKLIST).flat().forEach((v) => keys.add(v!));
   C.SERVICES.forEach((s) => keys.add(s.label));
   Object.values(C.STAGES).flat().forEach((v) => keys.add(v));
+  [...C.EXPENSE_CATEGORIES, ...C.INCOME_CATEGORIES, ...C.PAYMENT_METHODS].forEach((v) => keys.add(v));
   [...C.EXPENSE_CATEGORIES, ...C.INCOME_CATEGORIES, ...C.PAYMENT_METHODS, ...C.POST_FORMATS].forEach((v) => keys.add(v));
   return [...keys].sort();
 }

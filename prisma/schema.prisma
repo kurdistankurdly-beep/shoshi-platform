@@ -119,6 +119,7 @@ model User {
   goalsOwned    Goal[]
   equipmentHeld Equipment[]
   notifications Notification[]
+  activity      Activity[]
   managedProjects Project[]    @relation("ProjectManager")
   salaryPayments  Transaction[]
 }
@@ -494,6 +495,20 @@ model ContentPost {
   fileId     String?
   clientNote String?
   createdAt  DateTime   @default(now())
+}
+
+/// Owner's log of changes to money, prices, pay and logins. Text is translated when shown.
+model Activity {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  key       String
+  vars      Json     @default("{}")
+  tr        String[] @default([])
+  href      String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }
 
 model Notification {

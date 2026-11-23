@@ -15,5 +15,5 @@ export function WorkTile({ item, i = 0 }: { item: PortfolioItem; i?: number }) {
       </figcaption>
     </figure>
   );
-  return item.slug ? <Link href={`/work/${item.slug}`} className="group block" aria-label={item.title}>{tile}</Link> : tile;
+  return item.slug ? <Link href={`/work/${item.slug}`} className="group block">{tile}</Link> : tile;
 }

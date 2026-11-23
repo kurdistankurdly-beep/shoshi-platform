@@ -31,7 +31,7 @@ export default async function Home() {
       </section>
 
       <section className="grid gap-6 py-8 md:grid-cols-2">
-        {([["prod", "border-teal", "bg-teal", "text-teal", "-rotate-[.6deg]", "/production"], ["dev", "border-orange", "bg-orange", "text-orange", "rotate-[.6deg]", "/dev"]] as const).map(
+        {([["prod", "border-teal", "bg-teal-d", "text-teal-d", "-rotate-[.6deg]", "/production"], ["dev", "border-orange", "bg-orange-d", "text-orange-d", "rotate-[.6deg]", "/dev"]] as const).map(
           ([k, border, bg, text, tilt, href]) => (
             <Link href={href} key={k} className={`relative block rounded-[28px_34px_26px_38px] border-[3px] ${border} bg-white p-7 transition hover:-translate-y-1 ${tilt}`}>
               <span className={`absolute -top-4 start-6 rounded-full ${bg} px-3.5 py-1.5 text-[13px] font-extrabold tracking-wider text-white`}>{t[k].tag}</span>
