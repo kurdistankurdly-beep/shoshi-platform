@@ -46,7 +46,7 @@ export function Kpi({ label, value, delta, good, accent = "border-t-teal" }: { l
   return (
     <div className={`rounded-2xl border border-t-[5px] border-line bg-white p-4 ${accent}`}>
       <div className="text-xs font-bold uppercase tracking-wider text-ink-2">{label}</div>
-      <div className="num mt-1 text-[26px] font-black">{value}</div>
+      <div className="num mt-1 text-[26px] font-black"><span dir="ltr">{value}</span></div>
       {delta && <div className={`text-xs font-bold ${good ? "text-good" : "text-bad"}`}>{delta}</div>}
     </div>
   );

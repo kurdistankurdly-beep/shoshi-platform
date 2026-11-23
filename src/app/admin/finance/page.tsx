@@ -5,7 +5,8 @@ import { PageHead } from "@/components/app/Shell";
 import { Kpi, MoneyChart } from "@/components/app/Charts";
 import { Submit } from "@/components/app/Submit";
 import { addTransaction, billPackages, createInvoice, deleteTransaction, recordSalaries, setInvoiceStatus } from "@/app/actions/admin";
-import { periodOf } from "@/lib/money";
+import { periodOf, salarySide, sideShare } from "@/lib/money";
+import { forecast } from "@/lib/forecast";
 import { costBreakdown, monthly, projectProfits, type SideFilter } from "@/lib/finance";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, INVOICE_STATUS_LABEL, PAYMENT_METHODS, SIDE_LABEL } from "@/lib/constants";
 import { iqd, usd } from "@/lib/format";
@@ -37,6 +38,23 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
     db.subscription.findMany({ where: { active: true, startDate: { lt: monthEnd } }, include: { invoices: { where: { period } }, package: true, client: true } }),
     db.user.findMany({ where: { active: true, role: { notIn: ["CLIENT", "OWNER"] }, monthlySalary: { gt: 0 } }, include: { salaryPayments: { where: { period } } } }),
   ]);
+  // Next 3 months: running packages, unpaid invoices, salaries and the usual other costs of the last 3 full months.
+  const now = new Date();
+  const threeAgo = new Date(now.getFullYear(), now.getMonth() - 3, 1), monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const [running, unpaid, otherTx] = await Promise.all([
+    db.subscription.findMany({ where: { active: true }, include: { package: { select: { side: true } } } }),
+    db.invoice.findMany({ where: { status: { in: ["SENT", "OVERDUE"] } }, include: { project: { select: { side: true } }, subscription: { include: { package: { select: { side: true } } } } } }),
+    db.transaction.findMany({ where: { type: "EXPENSE", category: { not: "salaries" }, date: { gte: threeAgo, lt: monthStart } } }),
+  ]);
+  const pastOther = [0, 1, 2].map((i) => otherTx.filter((x) => x.date.getMonth() === new Date(now.getFullYear(), now.getMonth() - 3 + i, 1).getMonth()).reduce((a, x) => a + sideShare(x.amountUsd, x.side, side), 0));
+  const ahead = forecast({
+    now, side,
+    packages: running.map((x) => ({ priceUsd: x.priceUsd, side: x.package.side, endDate: x.endDate })),
+    // A package bill that is not late yet is the same money as the package itself, so it is not counted twice.
+    invoices: unpaid.filter((i) => !i.subscriptionId || i.dueAt < now).map((i) => ({ totalUsd: i.totalUsd, dueAt: i.dueAt, side: i.project?.side ?? i.subscription?.package.side ?? "BOTH" })),
+    salaries: payroll.map((u) => ({ amountUsd: u.monthlySalary, side: salarySide(u.role) })),
+    pastOtherCosts: pastOther,
+  });
   const toBill = subs.filter((x) => !x.invoices.length);
   const unpaidStaff = payroll.filter((u) => !u.salaryPayments.length);
   const rows = raw.map((r) => { const [y, mo] = r.key.split("-").map(Number); return { ...r, label: A.month(new Date(y, mo, 1), "short", false) }; });
@@ -99,6 +117,26 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
         </div>
       </div>
 
+      <div className="card mt-5 overflow-x-auto" id="forecast">
+        <div className="card-title">{t("Next 3 months (estimate)")} {ahead.some((r) => r.profit < 0) ? <span className="pill-r">{t("A short month is coming")}</span> : <span className="pill-g">{t("Looks fine")}</span>}</div>
+        <table className="tbl">
+          <thead><tr><th>{t("Month")}</th><th className="text-end">{t("Monthly packages")}</th><th className="text-end">{t("Invoices to collect")}</th><th className="text-end">{t("Salaries")}</th><th className="text-end">{t("Usual other costs")}</th><th className="text-end">{t("Profit")}</th></tr></thead>
+          <tbody>
+            {ahead.map((r) => (
+              <tr key={r.key}>
+                <td className="font-semibold">{A.month(r.start)}</td>
+                <td className="num text-end">{m(r.packages)}</td>
+                <td className="num text-end">{m(r.invoices)}</td>
+                <td className="num text-end">{m(r.salaries)}</td>
+                <td className="num text-end">{m(r.other)}</td>
+                <td className={`num text-end font-extrabold ${r.profit < 0 ? "text-bad" : "text-good"}`}><span dir="ltr">{m(r.profit)}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="mt-2 text-xs text-ink-2">{t("Counts running packages, unpaid invoices (late ones in the first month), salaries, and your average other costs of the last 3 months. New projects are not in it yet.")}</p>
+      </div>
+
       <div className="card mt-5 overflow-x-auto">
         <div className="card-title">{t("Profit per project")} {profits.some((p) => p.overBudget) && <span className="pill-r">{t("{n} over budget", { n: profits.filter((p) => p.overBudget).length })}</span>}</div>
         <table className="tbl">
@@ -112,7 +150,7 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
                 <td className={p.budgetHours && p.hoursUsed > p.budgetHours ? "font-bold text-bad" : ""}>{p.budgetHours ? t("{a} of {b} h", { a: p.hoursUsed.toFixed(1), b: p.budgetHours }) : hours(p.hoursUsed * 60)}</td>
                 <td className="num text-end">{m(p.price)}</td>
                 <td className="num text-end">{m(p.cost)}</td>
-                <td className={`num text-end font-extrabold ${p.price === 0 ? "text-ink-2" : p.profit < 0 ? "text-bad" : "text-good"}`}>{p.price === 0 ? <span className="text-xs font-semibold">{t("In monthly package")}</span> : <>{m(p.profit)}{p.margin != null && <span className="ms-1.5 text-xs font-semibold text-ink-2">({p.margin}%)</span>}</>}</td>
+                <td className={`num text-end font-extrabold ${p.price === 0 ? "text-ink-2" : p.profit < 0 ? "text-bad" : "text-good"}`}>{p.price === 0 ? <span className="text-xs font-semibold">{t("In monthly package")}</span> : <><span dir="ltr">{m(p.profit)}</span>{p.margin != null && <span className="ms-1.5 text-xs font-semibold text-ink-2">({p.margin}%)</span>}</>}</td>
               </tr>
             ))}
           </tbody>

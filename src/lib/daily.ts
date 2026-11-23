@@ -30,7 +30,7 @@ export async function runDaily(now = new Date()) {
   if (nowLate.length) await db.invoice.updateMany({ where: { id: { in: nowLate.map((i) => i.id) } }, data: { status: "OVERDUE" } });
   const late = await db.invoice.findMany({ where: { status: "OVERDUE" }, include: { client: true } });
   for (const i of late) {
-    if (!lateReminderDue(i.dueAt, today)) continue;
+    if (i.method || !lateReminderDue(i.dueAt, today)) continue; // method set = the client said they paid
     await send([i.client.userId], msg(k("Reminder: invoice {number} for {amount} is waiting"), { number: i.number, amount: usd(i.totalUsd) }), "/portal/invoices", msg(k("It was due on {d}. If you already paid, please tell us so we can update it.")
       , { d: new Date(i.dueAt.getFullYear(), i.dueAt.getMonth(), i.dueAt.getDate()) }));
   }

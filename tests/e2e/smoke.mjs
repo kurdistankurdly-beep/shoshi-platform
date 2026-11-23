@@ -134,6 +134,8 @@ await ask.locator("select[name=assigneeId]").selectOption({ label: "Aram" });
 await ask.locator('button:has-text("Confirm")').click(); await o.p.waitForTimeout(1500);
 check(!(await o.p.locator("#shoot-requests li", { hasText: "E2E Lana Café terrace" }).count()), "confirmed shoot request is still waiting");
 check(await o.p.locator("#shoot-requests li", { hasText: "Zagros Motors" }).count(), "demo shoot request from Zagros Motors is missing");
+await o.p.goto(BASE + "/admin/finance");
+check((await o.p.locator("#forecast tbody tr").count()) === 3, "money forecast does not show 3 months");
 // An expense typed in dinars, with a receipt photo; only the owner and managers can open the receipt
 await o.p.goto(BASE + "/admin/finance");
 await o.p.fill("form:has(select[name=currency]) input[name=amountUsd]", "262000");

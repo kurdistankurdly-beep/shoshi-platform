@@ -27,7 +27,8 @@ export async function askTimeOff(_: FormState, form: FormData): Promise<FormStat
   if (!owner) {
     // Managers' own requests go to the owner; everyone else's to the owner and the managers.
     const who = me.role === "MANAGER" ? (["OWNER"] as const) : (["OWNER", "MANAGER"] as const);
-    await notifyRoles([...who], msg(k("{name} asked for time off: {from} to {to} ({n} work days)"), { name: me.name, from: start!, to: end!, n: workDays(start!, end!) }), "/admin/time-off");
+    const one = start!.getTime() === end!.getTime();
+    await notifyRoles([...who], one ? msg(k("{name} asked for a day off: {from}"), { name: me.name, from: start! }) : msg(k("{name} asked for time off: {from} to {to} ({n} work days)"), { name: me.name, from: start!, to: end!, n: workDays(start!, end!) }), "/admin/time-off");
   }
   refresh();
   return { ok: owner ? t("Saved. Your days off are on the calendar.") : t("Sent. You will get a notification when it is answered.") };

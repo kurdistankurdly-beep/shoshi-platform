@@ -741,6 +741,7 @@ const T: Record<string, [string, string]> = {
   "The first day is in the past.": ["یەکەم ڕۆژ ڕابردووە.", "اليوم الأول مضى."],
   "That is more than 60 days. Please talk to the owner.": ["ئەمە زیاترە لە 60 ڕۆژ. تکایە لەگەڵ خاوەنەکە قسە بکە.", "هذه أكثر من 60 يوماً. تحدث مع المالك من فضلك."],
   "You already asked for some of these days.": ["پێشتر داوای هەندێک لەم ڕۆژانەت کردووە.", "طلبت بعض هذه الأيام من قبل."],
+  "{name} asked for a day off: {from}": ["{name} داوای یەک ڕۆژ مۆڵەتی کرد: {from}", "{name} طلب يوم إجازة: {from}"],
   "{name} asked for time off: {from} to {to} ({n} work days)": ["{name} داوای مۆڵەتی کرد: {from} تا {to} ({n} ڕۆژی کار)", "{name} طلب إجازة: من {from} إلى {to} ({n} أيام عمل)"],
   "Saved. Your days off are on the calendar.": ["پاشەکەوت کرا. مۆڵەتەکەت لە ساڵنامەدایە.", "تم الحفظ. إجازتك في التقويم."],
   "Sent. You will get a notification when it is answered.": ["نێردرا. کاتێک وەڵام درایەوە ئاگادارت دەکەینەوە.", "تم الإرسال. سيصلك إشعار عند الرد."],
@@ -778,6 +779,15 @@ const T: Record<string, [string, string]> = {
   "Waiting for you · new ideas: {ideas} · shoot requests: {asks} · time off: {off} · support: {tickets}": ["چاوەڕێی تۆن · بیرۆکەی نوێ: {ideas} · داوای وێنەگرتن: {asks} · مۆڵەت: {off} · پشتگیری: {tickets}", "بانتظارك · أفكار جديدة: {ideas} · طلبات تصوير: {asks} · إجازات: {off} · الدعم: {tickets}"],
   "Morning run: {late} invoices marked late, {sent} reminders sent": ["کاری بەیانی: {late} پسوولە وەک دواکەوتوو نیشانکران، {sent} بیرخستنەوە نێردرا", "تشغيل الصباح: {late} فواتير صُنّفت متأخرة، و{sent} تذكيرات أُرسلت"],
   "Automatic": ["خۆکار", "تلقائي"],
+
+  // Forecast
+  "Next 3 months (estimate)": ["3 مانگی داهاتوو (خەمڵاندن)", "الأشهر الثلاثة القادمة (تقدير)"],
+  "A short month is coming": ["مانگێکی کەم داهات دێت", "شهر بدخل قليل قادم"],
+  "Looks fine": ["باش دیارە", "يبدو جيداً"],
+  "Month": ["مانگ", "الشهر"],
+  "Invoices to collect": ["پسوولەی وەرگرتن", "فواتير للتحصيل"],
+  "Usual other costs": ["تێچووی ئاسایی تر", "التكاليف المعتادة الأخرى"],
+  "Counts running packages, unpaid invoices (late ones in the first month), salaries, and your average other costs of the last 3 months. New projects are not in it yet.": ["پاکێجە کارەکان، پسوولە نەدراوەکان (دواکەوتووەکان لە مانگی یەکەمدا)، مووچەکان و تێکڕای تێچووەکانی تری 3 مانگی ڕابردوو دەژمێرێت. پڕۆژە نوێیەکان هێشتا تێیدا نین.", "يحسب الباقات الجارية، والفواتير غير المدفوعة (المتأخرة في الشهر الأول)، والرواتب، ومتوسط تكاليفك الأخرى في آخر 3 أشهر. المشاريع الجديدة غير محسوبة بعد."],
 
   // Catalog
   "Client reviews": ["هەڵسەنگاندنی کڕیاران", "تقييمات العملاء"],
