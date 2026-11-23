@@ -74,6 +74,11 @@ await c.p.goto(BASE + "/portal/ideas");
 await c.p.fill("#title", "E2E reel idea"); await c.p.fill("#body", "Instagram reel for our new cake with Kurdish subtitles");
 await c.p.click('button:has-text("Send idea")'); await c.p.waitForTimeout(2000);
 check(await c.p.locator("text=E2E reel idea").count(), "idea did not appear");
+await c.p.goto(BASE + "/portal/support");
+await c.p.fill("#title", "E2E site is slow"); await c.p.fill("#body", "The menu page takes 10 seconds to open.");
+await c.p.selectOption("#priority", "URGENT");
+await Promise.all([c.p.waitForURL(/\/portal\/support\/.+/), c.p.click('form button:has-text("Send")')]);
+check(await c.p.locator("text=The menu page takes 10 seconds").count(), "support ticket page does not show the request");
 await c.p.goto(BASE + "/portal/studio");
 await c.p.click('button:has-text("Sale story")'); await c.p.waitForTimeout(400);
 const [cw, ch] = await c.p.locator("canvas").first().evaluate((el) => [el.width, el.height]);
@@ -121,6 +126,16 @@ await o.p.goto(BASE + "/admin/finance"); await o.p.click('a:has-text("Monthly re
 check(await o.p.locator("text=Top clients").count() && await o.p.locator("text=Lana Café").count(), "monthly report is missing its sections");
 await o.p.goto(BASE + "/admin/activity");
 check(await o.p.locator("text=/Recorded \\d+ salaries for/").count() && await o.p.locator("text=/Marked invoice .* paid/").count(), "activity log is missing the salary run or the paid invoice");
+
+// Support: the urgent ticket is listed first; the owner answers and marks it fixed
+await o.p.goto(BASE + "/admin/support");
+check(await o.p.locator("tr", { hasText: "Admissions form does not send" }).count(), "demo ticket missing from support list");
+check((await o.p.locator("tbody tr").first().innerText()).includes("E2E site is slow"), "urgent ticket is not first");
+await o.p.click('a:has-text("E2E site is slow")'); await o.p.waitForURL(/\/admin\/support\/.+/);
+await o.p.fill("textarea[name=body]", "We added caching. It opens in 1 second now.");
+await o.p.selectOption("select[name=status]", "DONE");
+await o.p.click('form:has(textarea[name=body]) button:has-text("Send")'); await o.p.waitForTimeout(1500);
+check(await o.p.locator("text=We added caching").count() && await o.p.locator(".pill-g", { hasText: "Fixed" }).count(), "owner reply or fixed status missing");
 
 // The owner makes a new password for a team member who forgot theirs; it works at once
 await o.p.goto(BASE + "/admin/team");
@@ -196,6 +211,8 @@ await kp.goto(BASE + "/login"); await kp.fill("#email", "lana@client.local"); aw
 await Promise.all([kp.waitForURL(/\/portal/), kp.click("form button.btn-o")]);
 check(await kp.locator("text=پرۆژەکانم").first().isVisible(), "Kurdish portal menu missing");
 check((await kp.locator("div[dir=rtl]").count()) > 0, "Kurdish portal is not right-to-left");
+await kp.goto(BASE + "/portal/support");
+check(await kp.locator(".card", { hasText: "E2E site is slow" }).locator("text=چاک کرا").count(), "client does not see the ticket as fixed (Kurdish)");
 
 // The owner picks Kurdish once; from then on their notifications arrive in Kurdish
 await o.p.goto(BASE + "/admin");

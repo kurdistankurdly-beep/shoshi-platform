@@ -4,7 +4,7 @@ import { getLocale, type Locale } from "./i18n";
 // Client portal texts in English, Kurdish (Sorani) and Arabic.
 // Have a native speaker check the Kurdish and Arabic before launch.
 const en = {
-  nav: { projects: "My projects", projectsShort: "Projects", content: "Content calendar", contentShort: "Content", ideas: "Ideas", studio: "Shoshi Studio", studioShort: "Studio", files: "Files", invoices: "Invoices", brand: "Brand kit", profile: "My profile", website: "Website", install: "Install the app", logout: "Log out", notifications: "Notifications", more: "More", points: "points", client: "Client", shoot: "Book a shoot", shootShort: "Shoot" },
+  nav: { support: "Support", projects: "My projects", projectsShort: "Projects", content: "Content calendar", contentShort: "Content", ideas: "Ideas", studio: "Shoshi Studio", studioShort: "Studio", files: "Files", invoices: "Invoices", brand: "Brand kit", profile: "My profile", website: "Website", install: "Install the app", logout: "Log out", notifications: "Notifications", more: "More", points: "points", client: "Client", shoot: "Book a shoot", shootShort: "Shoot" },
   side: { PRODUCTION: "Production", DEV: "Dev", BOTH: "Production + Dev" },
   stages: { PRODUCTION: ["Brief", "Shooting", "Editing", "Your review", "Delivered"], DEV: ["Plan", "Design", "Build", "Test", "Live"], BOTH: ["Brief", "Production", "Development", "Your review", "Delivered"] },
   home: {
@@ -45,6 +45,7 @@ const en = {
   },
   brand: { title: "Brand kit", sub: "Your colours and fonts. Our designers and Shoshi Studio use them automatically.", colors: "Colours (hex codes, comma separated)", fonts: "Fonts", save: "Save brand kit" },
   studio: { sub: "Edit your photos and videos. Your brand colours are ready in the colour picker." },
+  support: { title: "Support", sub: "Something wrong with your website, app or system? Tell us here and follow the fix.", new: "Ask for help", what: "Short title", whatPh: "Contact form does not send on iPhone", body: "What happened?", bodyPh: "What did you do, what did you expect, and what happened? Add the page link if you can.", project: "Which project", none: "Not sure / other", priority: "How urgent", send: "Send", sending: "Sending…", errEmpty: "Write a short title and what happened.", mine: "Your tickets", empty: "No tickets. Everything is working.", reply: "Write a reply", replyBtn: "Send reply", close: "It is fixed, close it", you: "You", opened: "Opened", back: "All tickets", status: { OPEN: "Open", IN_PROGRESS: "We are on it", WAITING: "Waiting for you", DONE: "Fixed" }, prio: { LOW: "Low, when you can", NORMAL: "Normal", HIGH: "High, it hurts my work", URGENT: "Urgent, it is down" } },
   push: { title: "Notifications on this phone", sub: "Get a message on this phone or computer when something needs you.", on: "Turn on", off: "Turn off", isOn: "On. You will get a message here when something needs you.", blocked: "Notifications are blocked for this site. Allow them in your browser settings.", unsupported: "This browser cannot show notifications.", iphone: "On iPhone: Share, then \"Add to Home Screen\", then open Shoshi from there to turn this on." },
   notes: { title: "Notifications", readAll: "Mark all as read", empty: "No notifications." },
   content: {
@@ -68,7 +69,7 @@ const en = {
 export type PortalDict = typeof en;
 
 const ku: PortalDict = {
-  nav: { projects: "پرۆژەکانم", projectsShort: "پرۆژەکان", content: "خشتەی ناوەڕۆک", contentShort: "ناوەڕۆک", ideas: "بیرۆکەکان", studio: "ستۆدیۆی شۆشی", studioShort: "ستۆدیۆ", files: "فایلەکان", invoices: "پسوولەکان", brand: "کیتی براند", profile: "پرۆفایلەکەم", website: "ماڵپەڕ", install: "دابەزاندنی ئەپ", logout: "چوونەدەرەوە", notifications: "ئاگادارکردنەوەکان", more: "زیاتر", points: "خاڵ", client: "کڕیار", shoot: "حجزکردنی وێنەگرتن", shootShort: "وێنەگرتن" },
+  nav: { support: "پشتگیری", projects: "پرۆژەکانم", projectsShort: "پرۆژەکان", content: "خشتەی ناوەڕۆک", contentShort: "ناوەڕۆک", ideas: "بیرۆکەکان", studio: "ستۆدیۆی شۆشی", studioShort: "ستۆدیۆ", files: "فایلەکان", invoices: "پسوولەکان", brand: "کیتی براند", profile: "پرۆفایلەکەم", website: "ماڵپەڕ", install: "دابەزاندنی ئەپ", logout: "چوونەدەرەوە", notifications: "ئاگادارکردنەوەکان", more: "زیاتر", points: "خاڵ", client: "کڕیار", shoot: "حجزکردنی وێنەگرتن", shootShort: "وێنەگرتن" },
   side: { PRODUCTION: "بەرهەمهێنان", DEV: "پەرەپێدان", BOTH: "بەرهەمهێنان + پەرەپێدان" },
   stages: { PRODUCTION: ["پوختە", "وێنەگرتن", "مۆنتاژ", "پێداچوونەوەی تۆ", "ڕادەستکرا"], DEV: ["پلان", "دیزاین", "دروستکردن", "تاقیکردنەوە", "کارا"], BOTH: ["پوختە", "بەرهەمهێنان", "پەرەپێدان", "پێداچوونەوەی تۆ", "ڕادەستکرا"] },
   home: {
@@ -109,6 +110,7 @@ const ku: PortalDict = {
   },
   brand: { title: "کیتی براند", sub: "ڕەنگ و فۆنتەکانت. دیزاینەرەکانمان و ستۆدیۆی شۆشی خۆکارانە بەکاریان دەهێنن.", colors: "ڕەنگەکان (کۆدی hex، بە فاریزە جیا بکەرەوە)", fonts: "فۆنتەکان", save: "پاشەکەوتکردنی کیتی براند" },
   studio: { sub: "وێنە و ڤیدیۆکانت دەستکاری بکە. ڕەنگەکانی براندەکەت لە هەڵبژاردنی ڕەنگدا ئامادەن." },
+  support: { title: "پشتگیری", sub: "کێشەیەک لە ماڵپەڕ، ئەپ یان سیستەمەکەتدا هەیە؟ لێرە پێمان بڵێ و چاککردنەکە بەدوادا بچۆ.", new: "داوای یارمەتی", what: "ناونیشانی کورت", whatPh: "فۆڕمی پەیوەندی لە ئایفۆن نانێردرێت", body: "چی ڕوویدا؟", bodyPh: "چیت کرد، چاوەڕێی چی بوویت، و چی ڕوویدا؟ ئەگەر دەتوانیت بەستەری پەڕەکە دابنێ.", project: "کام پرۆژە", none: "دڵنیا نیم / تر", priority: "چەند پەلەیە", send: "ناردن", sending: "دەنێردرێت…", errEmpty: "ناونیشانێکی کورت و ئەوەی ڕوویدا بنووسە.", mine: "داواکارییەکانت", empty: "هیچ داواکارییەک نییە. هەموو شتێک کار دەکات.", reply: "وەڵامێک بنووسە", replyBtn: "ناردنی وەڵام", close: "چاک بوو، دایبخە", you: "تۆ", opened: "کرایەوە", back: "هەموو داواکارییەکان", status: { OPEN: "کراوە", IN_PROGRESS: "خەریکین", WAITING: "چاوەڕێی تۆیە", DONE: "چاک کرا" }, prio: { LOW: "کەم، هەر کاتێک توانیت", NORMAL: "ئاسایی", HIGH: "بەرز، زیان بە کارەکەم دەگەیەنێت", URGENT: "زۆر پەلە، کار ناکات" } },
   push: { title: "ئاگادارکردنەوە لەسەر ئەم مۆبایلە", sub: "کاتێک شتێک پێویستی بە تۆیە، نامەیەک لەسەر ئەم مۆبایل یان کۆمپیوتەرە وەربگرە.", on: "چالاککردن", off: "ناچالاککردن", isOn: "چالاکە. کاتێک شتێک پێویستی بە تۆیە لێرە نامە وەردەگریت.", blocked: "ئاگادارکردنەوە بۆ ئەم ماڵپەڕە داخراوە. لە ڕێکخستنی وێبگەڕەکەت ڕێگەی پێبدە.", unsupported: "ئەم وێبگەڕە ناتوانێت ئاگادارکردنەوە پیشان بدات.", iphone: "لە ئایفۆن: Share، پاشان «Add to Home Screen»، پاشان شۆشی لەوێوە بکەرەوە بۆ چالاککردنی ئەمە." },
   notes: { title: "ئاگادارکردنەوەکان", readAll: "هەمووی وەک خوێندراوە دابنێ", empty: "ئاگادارکردنەوە نییە." },
   content: {
@@ -130,7 +132,7 @@ const ku: PortalDict = {
 };
 
 const ar: PortalDict = {
-  nav: { projects: "مشاريعي", projectsShort: "المشاريع", content: "تقويم المحتوى", contentShort: "المحتوى", ideas: "الأفكار", studio: "استوديو شوشي", studioShort: "الاستوديو", files: "الملفات", invoices: "الفواتير", brand: "هوية العلامة", profile: "ملفي الشخصي", website: "الموقع", install: "تثبيت التطبيق", logout: "تسجيل الخروج", notifications: "الإشعارات", more: "المزيد", points: "نقطة", client: "عميل", shoot: "احجز تصويراً", shootShort: "تصوير" },
+  nav: { support: "الدعم", projects: "مشاريعي", projectsShort: "المشاريع", content: "تقويم المحتوى", contentShort: "المحتوى", ideas: "الأفكار", studio: "استوديو شوشي", studioShort: "الاستوديو", files: "الملفات", invoices: "الفواتير", brand: "هوية العلامة", profile: "ملفي الشخصي", website: "الموقع", install: "تثبيت التطبيق", logout: "تسجيل الخروج", notifications: "الإشعارات", more: "المزيد", points: "نقطة", client: "عميل", shoot: "احجز تصويراً", shootShort: "تصوير" },
   side: { PRODUCTION: "الإنتاج", DEV: "التطوير", BOTH: "الإنتاج + التطوير" },
   stages: { PRODUCTION: ["الملخص", "التصوير", "المونتاج", "مراجعتك", "تم التسليم"], DEV: ["الخطة", "التصميم", "البناء", "الاختبار", "يعمل"], BOTH: ["الملخص", "الإنتاج", "التطوير", "مراجعتك", "تم التسليم"] },
   home: {
@@ -171,6 +173,7 @@ const ar: PortalDict = {
   },
   brand: { title: "هوية العلامة", sub: "ألوانك وخطوطك. يستخدمها مصممونا واستوديو شوشي تلقائياً.", colors: "الألوان (رموز hex مفصولة بفواصل)", fonts: "الخطوط", save: "حفظ هوية العلامة" },
   studio: { sub: "عدّل صورك وفيديوهاتك. ألوان علامتك جاهزة في منتقي الألوان." },
+  support: { title: "الدعم", sub: "هل هناك مشكلة في موقعك أو تطبيقك أو نظامك؟ أخبرنا هنا وتابع الإصلاح.", new: "اطلب المساعدة", what: "عنوان قصير", whatPh: "نموذج التواصل لا يُرسل على الآيفون", body: "ماذا حدث؟", bodyPh: "ماذا فعلت، وماذا توقعت، وماذا حدث؟ أضف رابط الصفحة إن أمكن.", project: "أي مشروع", none: "لست متأكداً / غير ذلك", priority: "مدى الاستعجال", send: "إرسال", sending: "جارٍ الإرسال…", errEmpty: "اكتب عنواناً قصيراً وما حدث.", mine: "طلباتك", empty: "لا توجد طلبات. كل شيء يعمل.", reply: "اكتب رداً", replyBtn: "إرسال الرد", close: "تم الإصلاح، أغلقه", you: "أنت", opened: "فُتح", back: "كل الطلبات", status: { OPEN: "مفتوح", IN_PROGRESS: "نعمل عليه", WAITING: "بانتظارك", DONE: "تم الإصلاح" }, prio: { LOW: "منخفض، عندما تستطيع", NORMAL: "عادي", HIGH: "مرتفع، يضر بعملي", URGENT: "عاجل، متوقف" } },
   push: { title: "الإشعارات على هذا الهاتف", sub: "استلم رسالة على هذا الهاتف أو الكمبيوتر عندما يحتاجك شيء.", on: "تفعيل", off: "إيقاف", isOn: "مفعّل. ستصلك رسالة هنا عندما يحتاجك شيء.", blocked: "الإشعارات محظورة لهذا الموقع. اسمح بها من إعدادات المتصفح.", unsupported: "هذا المتصفح لا يستطيع عرض الإشعارات.", iphone: "على الآيفون: مشاركة، ثم «إضافة إلى الشاشة الرئيسية»، ثم افتح شوشي من هناك لتفعيل هذا." },
   notes: { title: "الإشعارات", readAll: "تعليم الكل كمقروء", empty: "لا توجد إشعارات." },
   content: {

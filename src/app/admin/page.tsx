@@ -32,7 +32,7 @@ export default async function AdminHome() {
     const now = new Date();
     const startToday = new Date(now); startToday.setHours(0, 0, 0, 0);
     const in2 = new Date(startToday.getTime() + 3 * 864e5);
-    const [rows, profits, overdue, newIdeas, newLeads, lateTasks, team, soon, deadlines, postsWaiting, postsAtRisk, lateGear, shootAsks] = await Promise.all([
+    const [rows, profits, overdue, newIdeas, newLeads, lateTasks, team, soon, deadlines, postsWaiting, postsAtRisk, lateGear, shootAsks, tickets] = await Promise.all([
       monthly(2),
       projectProfits(),
       db.invoice.findMany({ where: { status: { in: ["OVERDUE", "SENT"] }, dueAt: { lt: new Date() } }, include: { client: true } }),
@@ -46,6 +46,7 @@ export default async function AdminHome() {
       db.contentPost.findMany({ where: { status: { in: ["PLANNED", "IN_DESIGN"] }, date: { gte: now, lt: in2 } }, include: { client: true }, orderBy: { date: "asc" } }),
       db.equipment.findMany({ where: { status: "CHECKED_OUT", returnBy: { lt: now } }, include: { holder: true } }),
       db.shootRequest.count({ where: { status: "REQUESTED" } }),
+      db.ticket.findMany({ where: { status: { not: "DONE" }, OR: [{ priority: { in: ["URGENT", "HIGH"] } }, { firstReplyAt: null }] }, include: { client: true }, orderBy: { createdAt: "asc" }, take: 5 }),
     ]);
     const when = (d: Date) => `${d.toDateString() === now.toDateString() ? t("Today") : L.weekday(d)} ${L.time(d)}`;
     const [prev, cur] = rows;
@@ -88,13 +89,14 @@ export default async function AdminHome() {
           <div className="card">
             <div className="card-title">{t("Needs attention")}</div>
             <ul className="space-y-2 text-sm">
+              {tickets.map((x) => <li key={x.id}><span className={x.priority === "URGENT" ? "pill-r me-2" : "pill-o me-2"}>{t("Support")}</span><Link className="font-semibold hover:text-orange" href={`/admin/support/${x.id}`}>{x.client.company}: {x.title}</Link></li>)}
               {shootAsks > 0 && <li><span className="pill-o me-2">{t("Shoot asked")}</span><Link className="font-semibold hover:text-orange" href="/admin/calendar#shoot-requests">{t("{n} shoot requests waiting", { n: shootAsks })}</Link></li>}
               {over.map((p) => <li key={p.id}><span className="pill-r me-2">{t("Over budget")}</span><Link className="font-semibold hover:text-orange" href={`/admin/projects/${p.id}`}>{p.title}</Link> <span className="text-ink-2">{t("{a} of {b} h", { a: p.hoursUsed.toFixed(1), b: p.budgetHours })}</span></li>)}
               {overdue.map((i) => <li key={i.id}><span className="pill-r me-2">{t("Late payment")}</span>{i.client.company} · {usd(i.totalUsd)} · {t("due {d}", { d: L.day(i.dueAt) })}</li>)}
               {lateGear.map((e) => <li key={e.id}><span className="pill-r me-2">{t("Gear not back")}</span>{e.name} · {e.holder?.name}</li>)}
               {postsAtRisk.map((p) => <li key={p.id}><span className="pill-y me-2">{t("Post not ready")}</span><Link className="hover:text-orange" href={`/admin/content?client=${p.clientId}`}>{p.client.company}: {p.title}</Link> · {when(p.date)}</li>)}
               {lateTasks.slice(0, 5).map((x) => <li key={x.id}><span className="pill-o me-2">{t("Late task")}</span>{x.title} · {x.assignee?.name}</li>)}
-              {!shootAsks && !over.length && !overdue.length && !lateTasks.length && !lateGear.length && !postsAtRisk.length && <li className="text-ink-2">{t("Nothing urgent. Good day.")}</li>}
+              {!shootAsks && !tickets.length && !over.length && !overdue.length && !lateTasks.length && !lateGear.length && !postsAtRisk.length && <li className="text-ink-2">{t("Nothing urgent. Good day.")}</li>}
             </ul>
           </div>
           <div className="card lg:col-span-2">

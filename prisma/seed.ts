@@ -231,6 +231,9 @@ async function main() {
   ask.setHours(11, 0, 0, 0);
   await db.shootRequest.create({ data: { clientId: c["Zagros Motors"].id, start: ask, hours: 3, location: "Zagros Motors showroom, Gulan Street, Erbil", note: "New SUV arrival: walk-around video and 10 photos for Instagram." } });
 
+  // A support ticket from a Dev client, not answered yet
+  await db.ticket.create({ data: { number: "T-1001", clientId: c["Hawler School"].id, projectId: site.id, title: "Admissions form does not send on iPhone", body: "Parents say the form shows a spinning wheel on iPhone and never sends. On Android it works.", priority: "HIGH", createdAt: daysFromNow(-0.2) } });
+
   // Strategy
   const q = `${now.getFullYear() + (now.getMonth() >= 9 ? 1 : 0)}-Q${now.getMonth() >= 9 ? 1 : Math.floor(now.getMonth() / 3) + 2}`;
   await db.goal.createMany({

@@ -3,6 +3,7 @@ import { requireStaff, ADMIN_ROLES } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { ROLE_LABEL } from "@/lib/constants";
 import { getAdminT } from "@/lib/admin-i18n";
+import { canSupport } from "@/lib/tickets";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await requireStaff();
@@ -21,6 +22,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     ...(content ? [{ href: "/admin/content", label: t("Content plan"), section: W, icon: "content" }] : []),
     { href: "/admin/equipment", label: t("Equipment"), section: W, icon: "gear" },
     { href: "/admin/studio", label: t("Shoshi Studio"), short: t("Studio"), section: W, icon: "studio" },
+    ...(canSupport(user.role) ? [{ href: "/admin/support", label: t("Support"), section: W, icon: "support" }] : []),
     ...(admin
       ? [
           money,

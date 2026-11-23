@@ -121,6 +121,9 @@ model User {
   notifications Notification[]
   activity      Activity[]
   pushSubs      PushSub[]
+  ticketsOpened   Ticket[]      @relation("TicketAuthor")
+  ticketsAssigned Ticket[]      @relation("TicketAssignee")
+  ticketReplies   TicketReply[]
   managedProjects Project[]    @relation("ProjectManager")
   salaryPayments  Transaction[]
 }
@@ -148,6 +151,7 @@ model Client {
   contentPosts  ContentPost[]
   reviews       Review[]
   shootRequests ShootRequest[]
+  tickets       Ticket[]
 }
 
 model Package {
@@ -250,6 +254,7 @@ model Project {
   review   Review?
   idea     Idea?
   shootRequests ShootRequest[]
+  tickets       Ticket[]
 }
 
 model Task {
@@ -532,6 +537,41 @@ model Activity {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+/// A support request from a client about a finished website, app or system.
+model Ticket {
+  id           String        @id @default(cuid())
+  number       String        @unique
+  clientId     String
+  client       Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  projectId    String?
+  project      Project?      @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  authorId     String?
+  author       User?         @relation("TicketAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  assigneeId   String?
+  assignee     User?         @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  title        String
+  body         String
+  priority     Priority      @default(NORMAL)
+  status       String        @default("OPEN") // OPEN, IN_PROGRESS, WAITING (for the client), DONE
+  firstReplyAt DateTime?
+  closedAt     DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  replies      TicketReply[]
+
+  @@index([status])
+}
+
+model TicketReply {
+  id        String   @id @default(cuid())
+  ticketId  String
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId  String?
+  author    User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  body      String
+  createdAt DateTime @default(now())
 }
 
 /// A phone or browser that gets push notifications for a person.
