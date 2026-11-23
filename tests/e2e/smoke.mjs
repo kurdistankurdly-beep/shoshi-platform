@@ -152,6 +152,8 @@ await o.p.waitForURL(/\/admin\/projects\/.+/);
 check(await o.p.locator("text=Go live").count() && await o.p.locator("a", { hasText: "Hawler School" }).count(), "won lead did not become a project for Hawler School");
 await o.p.goto(BASE + "/admin/strategy");
 check(await o.p.locator("#pipeline div.bg-white", { hasText: "Hawler School" }).locator("text=Open the project").count(), "won lead does not link to its project");
+await o.p.goto(BASE + "/admin/search?q=Sara%20Jalal");
+check(await o.p.locator("section", { hasText: "Applications" }).locator("text=Sara Jalal").count(), "search does not find job applications");
 // Client health: Kurd Tours (late invoice, never replied) is flagged on the list, the overview and its page
 await o.p.goto(BASE + "/admin/clients");
 check(await o.p.locator('tr', { hasText: "Kurd Tours" }).locator('[data-health="risk"]').count(), "Kurd Tours is not flagged at risk");

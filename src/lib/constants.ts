@@ -57,7 +57,7 @@ export const GOAL_STATUS_LABEL: Record<GoalStatus, string> = {
   DONE: "Done",
 };
 
-export const EXPENSE_CATEGORIES = ["salaries", "equipment", "rent", "software", "marketing", "transport", "other"] as const;
+export const EXPENSE_CATEGORIES = ["salaries", "freelancers", "equipment", "rent", "software", "marketing", "transport", "other"] as const;
 export const INCOME_CATEGORIES = ["package", "project", "other"] as const;
 export const PAYMENT_METHODS = ["Cash", "FIB", "Qi Card", "ZainCash", "Bank transfer"] as const;
 

@@ -21,13 +21,16 @@ export default async function Search({ searchParams }: { searchParams: Promise<{
   const groups: [string, Hit[]][] = [];
   if (q.length >= 2) {
     const has = { contains: q, mode: "insensitive" as const };
-    const [projects, tasks, files, clients, invoices, leads] = await Promise.all([
+    const [projects, tasks, files, clients, invoices, leads, offers, applicants, gear] = await Promise.all([
       db.project.findMany({ where: { OR: [{ title: has }, { code: has }, { client: { company: has } }] }, include: { client: true }, take: 8 }),
       db.task.findMany({ where: { title: has, ...(admin ? {} : { assigneeId: me.id }) }, include: { project: true }, take: 8 }),
       db.fileAsset.findMany({ where: { name: has, projectId: { not: null } }, include: { project: true }, take: 8 }),
       admin ? db.client.findMany({ where: { OR: [{ company: has }, { contact: has }, { phone: has }, { email: has }] }, take: 8 }) : [],
       admin ? db.invoice.findMany({ where: { OR: [{ number: has }, { client: { company: has } }] }, include: { client: true }, take: 8 }) : [],
       admin ? db.lead.findMany({ where: { OR: [{ name: has }, { phone: has }, { company: has }] }, take: 8 }) : [],
+      admin ? db.proposal.findMany({ where: { OR: [{ number: has }, { clientName: has }] }, take: 8 }) : [],
+      admin ? db.jobApplication.findMany({ where: { OR: [{ name: has }, { phone: has }] }, include: { opening: true }, take: 8 }) : [],
+      db.equipment.findMany({ where: { OR: [{ name: has }, { serial: has }] }, take: 8 }),
     ]);
     groups.push(
       [t("Projects"), projects.map((p) => ({ href: `/admin/projects/${p.id}`, title: `${p.code} · ${p.title}`, sub: `${p.client.company} · ${t(PROJECT_STATUS_LABEL[p.status])}`, icon: "projects" }))],
@@ -35,7 +38,10 @@ export default async function Search({ searchParams }: { searchParams: Promise<{
       [t("Files"), files.map((f) => ({ href: `/admin/projects/${f.projectId}`, title: f.name, sub: f.project?.title ?? "", icon: "files" }))],
       [t("Clients"), clients.map((c) => ({ href: `/admin/clients/${c.id}`, title: c.company, sub: [c.contact, c.phone].filter(Boolean).join(" · "), icon: "clients" }))],
       [t("Invoices"), invoices.map((i) => ({ href: `/invoice/${i.id}`, title: `${i.number} · ${usd(i.totalUsd)}`, sub: `${i.client.company} · ${t(INVOICE_STATUS_LABEL[i.status])}`, icon: "invoices" }))],
-      [t("Sales leads"), leads.map((l) => ({ href: "/admin/strategy", title: l.name, sub: [l.phone, l.service].filter(Boolean).join(" · "), icon: "strategy" }))],
+      [t("Sales leads"), leads.map((l) => ({ href: "/admin/strategy#pipeline", title: l.name, sub: [l.phone, l.service].filter(Boolean).join(" · "), icon: "strategy" }))],
+      [t("Price offers"), offers.map((x) => ({ href: `/p/${x.token}`, title: `${x.number} · ${usd(x.totalUsd)}`, sub: x.clientName, icon: "invoices" }))],
+      [t("Applications"), applicants.map((x) => ({ href: "/admin/team/hiring#applications", title: x.name, sub: [x.phone, x.opening?.titleEn ?? t("Open application")].join(" · "), icon: "team" }))],
+      [t("Equipment"), gear.map((x) => ({ href: `/admin/equipment/${x.id}`, title: x.name, sub: x.serial ?? "", icon: "gear" }))],
     );
   }
   const found = groups.filter(([, h]) => h.length);
