@@ -1061,6 +1061,14 @@ const T: Record<string, [string, string]> = {
   "Walk-in": ["سەردانی ڕاستەوخۆ", "زيارة مباشرة"],
   "Other": ["هیتر", "أخرى"],
 
+  // Lead to project
+  "Won {name}: added as a client": ["{name} بردرایەوە: وەک کڕیار زیادکرا", "ربحنا {name}: أُضيف كعميل"],
+  "Won {name}: started {code}": ["{name} بردرایەوە: {code} دەستی پێکرد", "ربحنا {name}: بدأ {code}"],
+  "Open the project": ["پرۆژەکە بکەرەوە", "افتح المشروع"],
+  "Open the client": ["کڕیارەکە بکەرەوە", "افتح العميل"],
+  "Add as a client": ["وەک کڕیار زیادی بکە", "أضفه كعميل"],
+  "Start the project": ["پرۆژەکە دەست پێبکە", "ابدأ المشروع"],
+
   // Catalog
   "Client reviews": ["هەڵسەنگاندنی کڕیاران", "تقييمات العملاء"],
   "Clients rate a project when it is delivered. Approved reviews show on the home page (best 3).": ["کڕیاران دوای ڕادەستکردنی پرۆژە هەڵیدەسەنگێنن. هەڵسەنگاندنە پەسەندکراوەکان لە پەڕەی سەرەکی پیشان دەدرێن (باشترین ٣).", "يقيّم العملاء المشروع عند تسليمه. تظهر التقييمات المعتمدة في الصفحة الرئيسية (أفضل 3)."],

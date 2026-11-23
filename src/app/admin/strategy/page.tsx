@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { requireStaff, ADMIN_ROLES } from "@/lib/auth";
 import { PageHead } from "@/components/app/Shell";
 import { Submit } from "@/components/app/Submit";
-import { createGoal, createLead, createPlanItem, moveLead, setLeadFollowUp, togglePlanItem, updateGoal } from "@/app/actions/admin";
+import { createGoal, createLead, createPlanItem, leadToProject, moveLead, setLeadFollowUp, togglePlanItem, updateGoal } from "@/app/actions/admin";
 import { followUpState } from "@/lib/leads";
 import { AUTO_METRICS, isAuto, quarterOf } from "@/lib/goals";
 import { refreshAutoGoals } from "@/lib/goals-auto";
@@ -138,7 +138,11 @@ export default async function Strategy() {
                     {l.phone && <a href={`https://wa.me/${l.phone.replace(/\D/g, "")}`} target="_blank" className="block text-xs font-bold text-good">{l.phone}</a>}
                     {l.source && <span className="block text-[11px] text-ink-2">{l.source}</span>}
                     {l.rewardedAt && <span className="block text-[11px] font-semibold text-good">{t("Referrer thanked with points")}</span>}
-                    {admin && <Link href={`/admin/strategy/offer/${l.id}`} className="mt-1 block text-xs font-bold text-orange-d hover:underline">{t("Price offer")} →</Link>}
+                    {admin && l.stage !== "WON" && l.stage !== "LOST" && <Link href={`/admin/strategy/offer/${l.id}`} className="mt-1 block text-xs font-bold text-orange-d hover:underline">{t("Price offer")} →</Link>}
+                    {admin && l.stage === "WON" && (l.projectId
+                      ? <Link href={`/admin/projects/${l.projectId}`} className="mt-1 block text-xs font-bold text-teal-d hover:underline">{t("Open the project")} →</Link>
+                      : l.clientId ? <Link href={`/admin/clients/${l.clientId}`} className="mt-1 block text-xs font-bold text-teal-d hover:underline">{t("Open the client")} →</Link>
+                      : <form action={leadToProject} className="mt-1"><input type="hidden" name="id" value={l.id} /><Submit className="btn-o btn-sm w-full justify-center">{l.monthly ? t("Add as a client") : t("Start the project")}</Submit></form>)}
                     {(() => {
                       const f = followUpState(l.nextAt, new Date());
                       if (!f) return null;

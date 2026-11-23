@@ -14,7 +14,7 @@ import { limitCrossed } from "@/lib/budget";
 import { getAdminT } from "@/lib/admin-i18n";
 import { logActivity } from "@/lib/activity";
 import { iqdRate } from "@/lib/format";
-import { nextFollowUp } from "@/lib/leads";
+import { guessService, nextFollowUp, samePhone } from "@/lib/leads";
 import { timerMinutes } from "@/lib/timer";
 import { AUTO_METRICS, isAuto } from "@/lib/goals";
 import { rewardReferral } from "@/lib/referral";
@@ -488,6 +488,40 @@ export async function moveLead(form: FormData) {
   if (stage === "WON") await rewardReferral(lead.id);
   revalidatePath("/admin/strategy");
   revalidatePath("/admin");
+}
+
+/**
+ * A won deal becomes real work: the client (found by phone or name, or added) and, for a one-off job,
+ * a project with the usual tasks. Monthly deals open the client page, where the package is added.
+ */
+export async function leadToProject(form: FormData) {
+  const me = await requireAdmin();
+  const lead = await db.lead.findUniqueOrThrow({ where: { id: s(form, "id") } });
+  if (lead.projectId) redirect(`/admin/projects/${lead.projectId}`);
+  const company = (lead.company ?? lead.name).trim();
+  const known = lead.clientId ? await db.client.findUnique({ where: { id: lead.clientId } }) : null;
+  const candidates = known ? [] : await db.client.findMany({ where: { OR: [{ company: { equals: company, mode: "insensitive" } }, ...(lead.phone ? [{ phone: { not: null } }] : [])] } });
+  const client = known ?? candidates.find((c) => c.company.toLowerCase() === company.toLowerCase() || samePhone(c.phone, lead.phone))
+    ?? await db.client.create({ data: { company, contact: lead.name, phone: lead.phone, email: lead.email } });
+  if (lead.stage !== "WON") await rewardReferral(lead.id);
+  if (lead.monthly) {
+    await db.lead.update({ where: { id: lead.id }, data: { stage: "WON", nextAt: null, clientId: client.id } });
+    await logActivity(me.id, k("Won {name}: added as a client"), { name: company }, `/admin/clients/${client.id}`);
+    redirect(`/admin/clients/${client.id}`);
+  }
+  const count = await db.project.count();
+  const side = lead.side;
+  const p = await db.project.create({
+    data: {
+      code: `${side === "DEV" ? "DV" : "PR"}-${1001 + count}`, title: lead.service || company, side, service: guessService(lead.service, side), clientId: client.id,
+      managerId: me.id, priceUsd: lead.valueUsd, dueDate: new Date(Date.now() + 14 * 864e5), brief: lead.note,
+    },
+  });
+  await addPlannedTasks(p, me.id);
+  await db.lead.update({ where: { id: lead.id }, data: { stage: "WON", nextAt: null, clientId: client.id, projectId: p.id } });
+  await logActivity(me.id, k("Won {name}: started {code}"), { name: company, code: p.code }, `/admin/projects/${p.id}`);
+  if (client.userId) await notify([client.userId], msg(k("New project started: {title}"), { title: p.title }), `/portal/projects/${p.id}`);
+  redirect(`/admin/projects/${p.id}`);
 }
 
 /** Pick the next follow-up day for a lead (empty clears it). */

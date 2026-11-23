@@ -159,7 +159,8 @@ model Client {
   reviews       Review[]
   shootRequests ShootRequest[]
   tickets       Ticket[]
-  referrals     Lead[]
+  referrals     Lead[]   @relation("LeadReferrer")
+  deals         Lead[]   @relation("LeadClient")
 }
 
 model Package {
@@ -377,9 +378,13 @@ model Lead {
   nextAt    DateTime? // when to call or message them again
   // Sent by a client's invite link; rewardedAt is set when they became a client and the referrer got points.
   referrerId String?
-  referrer   Client?   @relation(fields: [referrerId], references: [id], onDelete: SetNull)
+  referrer   Client?   @relation("LeadReferrer", fields: [referrerId], references: [id], onDelete: SetNull)
   rewardedAt DateTime?
   proposals  Proposal[]
+  // Set when the deal became a client (and a project): the button on the won lead is then a link.
+  clientId   String?
+  client     Client?   @relation("LeadClient", fields: [clientId], references: [id], onDelete: SetNull)
+  projectId  String?
   ownerId   String?
   owner     User?     @relation(fields: [ownerId], references: [id], onDelete: SetNull)
   createdAt DateTime  @default(now())

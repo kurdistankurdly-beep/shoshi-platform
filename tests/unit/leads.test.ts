@@ -17,3 +17,14 @@ test("leads: a sent quote is followed up in 3 days, closed leads never", () => {
   assert.equal(nextFollowUp("WON", now), null);
   assert.equal(nextFollowUp("LOST", now), null);
 });
+
+test("a lead's words pick the project's service", async () => {
+  const { guessService, samePhone } = await import("../../src/lib/leads");
+  assert.equal(guessService("Reels package", "PRODUCTION"), "video");
+  assert.equal(guessService("Brand identity", "PRODUCTION"), "design");
+  assert.equal(guessService("Online store", "DEV"), "web");
+  assert.equal(guessService("Booking app phase 2", "DEV"), "app");
+  assert.equal(guessService(null, "DEV"), "web");
+  assert.ok(samePhone("0750 123 4567", "+964 750 123 4567"));
+  assert.ok(!samePhone("123", "123"));
+});

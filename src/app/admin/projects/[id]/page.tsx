@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { FileInput } from "@/components/app/FileInput";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -43,7 +44,7 @@ export default async function AdminProject({ params }: { params: Promise<{ id: s
 
   return (
     <>
-      <PageHead title={p.title} sub={<>{p.code} · {p.client.company} · {t(SIDE_LABEL[p.side])}{p.package && ` · ${p.package.nameEn}`}</>}>
+      <PageHead title={p.title} sub={<>{p.code} · {admin ? <Link href={`/admin/clients/${p.clientId}`} className="font-semibold hover:text-orange">{p.client.company}</Link> : p.client.company} · {t(SIDE_LABEL[p.side])}{p.package && ` · ${p.package.nameEn}`}</>}>
         {p.client.phone && <a className="btn-k btn-sm" target="_blank" href={`https://wa.me/${p.client.phone.replace(/\D/g, "")}`}>{t("WhatsApp client")}</a>}
       </PageHead>
       <div className="card mb-5">

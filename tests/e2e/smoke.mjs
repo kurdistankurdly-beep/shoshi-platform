@@ -146,6 +146,12 @@ const o = await session("owner@shoshi.local", ["/admin", "/admin/clients", "/adm
 await o.p.goto(BASE + "/admin/strategy");
 check((await o.p.locator("#service-mix tbody tr").count()) >= 3 && (await o.p.locator("#service-mix >> text=Sell more of this").count()) === 1, "service mix table is missing or has no pick");
 check(await o.p.locator('#lead-sources tr[data-source="Referral"]').count() && await o.p.locator('#lead-sources tr[data-source="Instagram"]').count(), "lead sources table is missing");
+// A won deal becomes a project for the existing client, with the usual tasks
+await o.p.locator("#pipeline div.bg-white", { hasText: "Hawler School" }).locator('button:has-text("Start the project")').click();
+await o.p.waitForURL(/\/admin\/projects\/.+/);
+check(await o.p.locator("text=Go live").count() && await o.p.locator("a", { hasText: "Hawler School" }).count(), "won lead did not become a project for Hawler School");
+await o.p.goto(BASE + "/admin/strategy");
+check(await o.p.locator("#pipeline div.bg-white", { hasText: "Hawler School" }).locator("text=Open the project").count(), "won lead does not link to its project");
 // Client health: Kurd Tours (late invoice, never replied) is flagged on the list, the overview and its page
 await o.p.goto(BASE + "/admin/clients");
 check(await o.p.locator('tr', { hasText: "Kurd Tours" }).locator('[data-health="risk"]').count(), "Kurd Tours is not flagged at risk");
