@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { currentUser } from "@/lib/auth";
+import { currentUser, ADMIN_ROLES } from "@/lib/auth";
 import { readUpload, uploadSize } from "@/lib/storage";
 
 // Types that are safe to show inside the browser. Everything else is downloaded.
@@ -15,6 +15,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const { id } = await params;
   const file = await db.fileAsset.findUnique({ where: { id }, include: { project: { select: { clientId: true } } } });
   if (!file) return new NextResponse("Not found", { status: 404 });
+  // Receipts are money papers: only the owner and managers.
+  if (file.kind === "receipt" && !ADMIN_ROLES.includes(user.role)) return new NextResponse("Not allowed", { status: 403 });
   if (user.role === "CLIENT") {
     const cid = user.client?.id;
     if (!cid || file.kind === "internal" || (file.clientId !== cid && file.project?.clientId !== cid)) return new NextResponse("Not allowed", { status: 403 });

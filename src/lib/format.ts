@@ -1,6 +1,8 @@
 export const usd = (n: number) => (n < 0 ? "−" : "") + "$" + Math.abs(Math.round(n)).toLocaleString("en-US");
+/** Dinars for one US dollar (USD_TO_IQD in .env). */
+export const iqdRate = () => Number(process.env.USD_TO_IQD ?? process.env.NEXT_PUBLIC_USD_TO_IQD ?? 1310) || 1310;
 export const iqd = (n: number) => {
-  const rate = Number(process.env.USD_TO_IQD ?? process.env.NEXT_PUBLIC_USD_TO_IQD ?? 1310);
+  const rate = iqdRate();
   return Math.round((n * rate) / 1000).toLocaleString("en-US") + "k IQD";
 };
 export const pct = (n: number) => `${Math.round(n)}%`;

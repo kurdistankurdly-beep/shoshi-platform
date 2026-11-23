@@ -27,7 +27,7 @@ const en = {
   shoot: { title: "Book a shoot", sub: "Pick a free day and time. We confirm within one working day.", day: "Day", free: "Free", busy: "Few places", full: "Full", closed: "Closed", time: "Start time", hours: "How long", hoursUnit: "hours", location: "Where", locationPh: "Address or Google Maps link", project: "For which project", none: "New shoot (no project yet)", note: "What should we film?", notePh: "Products, people, style, anything we should know", send: "Ask for this shoot", sending: "Sending…", sent: "Request sent. We will confirm soon.", mine: "Your shoots", empty: "No shoots booked yet.", status: { REQUESTED: "Waiting for us", CONFIRMED: "Confirmed", DECLINED: "Not possible" }, cancel: "Cancel request", pickDay: "Pick a free day and a start time.", badLocation: "Write where we should shoot.", badDay: "This day is full now. Please pick another one." },
   ideas: {
     title: "Ideas", sub: "Tell us what you want. Our AI helper writes a brief and a first price at once.", empty: "Your ideas will show here.",
-    status: { NEW: "Waiting for quote", QUOTED: "Quote ready", ACCEPTED: "Started", DECLINED: "Closed" }, aiBrief: "AI brief", quote: "Quote", openProject: "Open project",
+    status: { NEW: "Waiting for quote", QUOTED: "Quote ready", ACCEPTED: "Started", DECLINED: "Closed" }, yes: "Yes, let's start", no: "No thanks", saidYes: "You said yes. We will start and send you the first invoice.", aiBrief: "AI brief", quote: "Quote", openProject: "Open project",
     form: {
       title: "Send a new idea", name: "Title", namePh: "Hot chocolate launch video", body: "Tell us your idea",
       bodyPh: "What do you want, where will you use it, any examples you like? Write in Kurdish, Arabic or English.",
@@ -92,7 +92,7 @@ const ku: PortalDict = {
   shoot: { title: "حجزکردنی وێنەگرتن", sub: "ڕۆژ و کاتێکی بەتاڵ هەڵبژێرە. لە ماوەی یەک ڕۆژی کاردا پشتڕاستی دەکەینەوە.", day: "ڕۆژ", free: "بەتاڵ", busy: "جێی کەم", full: "پڕ", closed: "داخراو", time: "کاتی دەستپێک", hours: "چەند کاتژمێر", hoursUnit: "کاتژمێر", location: "لە کوێ", locationPh: "ناونیشان یان بەستەری Google Maps", project: "بۆ کام پرۆژە", none: "وێنەگرتنی نوێ (هێشتا پرۆژە نییە)", note: "چی وێنە بگرین؟", notePh: "بەرهەم، کەسەکان، ستایل، هەر شتێک پێویستە بیزانین", send: "داواکردنی ئەم وێنەگرتنە", sending: "دەنێردرێت…", sent: "داواکاری نێردرا. بەم زووانە پشتڕاستی دەکەینەوە.", mine: "وێنەگرتنەکانت", empty: "هێشتا هیچ وێنەگرتنێک حجز نەکراوە.", status: { REQUESTED: "چاوەڕێی ئێمەیە", CONFIRMED: "پشتڕاست کرایەوە", DECLINED: "ناکرێت" }, cancel: "هەڵوەشاندنەوەی داواکاری", pickDay: "ڕۆژێکی بەتاڵ و کاتی دەستپێک هەڵبژێرە.", badLocation: "بنووسە لە کوێ وێنە بگرین.", badDay: "ئەم ڕۆژە ئێستا پڕە. تکایە ڕۆژێکی تر هەڵبژێرە." },
   ideas: {
     title: "بیرۆکەکان", sub: "پێمان بڵێ چیت دەوێت. یاریدەدەری زیرەکمان یەکسەر پوختە و نرخێکی سەرەتایی دەنووسێت.", empty: "بیرۆکەکانت لێرە دەردەکەون.",
-    status: { NEW: "چاوەڕێی نرخ", QUOTED: "نرخ ئامادەیە", ACCEPTED: "دەستی پێکرد", DECLINED: "داخرا" }, aiBrief: "پوختەی زیرەک", quote: "نرخ", openProject: "کردنەوەی پرۆژە",
+    status: { NEW: "چاوەڕێی نرخ", QUOTED: "نرخ ئامادەیە", ACCEPTED: "دەستی پێکرد", DECLINED: "داخرا" }, yes: "بەڵێ، با دەست پێبکەین", no: "نەخێر سوپاس", saidYes: "بەڵێت وت. دەست پێدەکەین و یەکەم پسوولەت بۆ دەنێرین.", aiBrief: "پوختەی زیرەک", quote: "نرخ", openProject: "کردنەوەی پرۆژە",
     form: {
       title: "بیرۆکەیەکی نوێ بنێرە", name: "ناونیشان", namePh: "ڤیدیۆی ناساندنی چۆکلێتی گەرم", body: "بیرۆکەکەت بۆمان باس بکە",
       bodyPh: "چیت دەوێت، لە کوێ بەکاری دەهێنیت، نموونەیەکت هەیە کە بەدڵت بێت؟ بە کوردی، عەرەبی یان ئینگلیزی بنووسە.",
@@ -155,7 +155,7 @@ const ar: PortalDict = {
   shoot: { title: "احجز تصويراً", sub: "اختر يوماً ووقتاً متاحين. نؤكد خلال يوم عمل واحد.", day: "اليوم", free: "متاح", busy: "أماكن قليلة", full: "ممتلئ", closed: "مغلق", time: "وقت البدء", hours: "المدة", hoursUnit: "ساعات", location: "المكان", locationPh: "العنوان أو رابط Google Maps", project: "لأي مشروع", none: "تصوير جديد (بدون مشروع بعد)", note: "ماذا نصوّر؟", notePh: "المنتجات، الأشخاص، الأسلوب، أي شيء يجب أن نعرفه", send: "اطلب هذا التصوير", sending: "جارٍ الإرسال…", sent: "تم إرسال الطلب. سنؤكد قريباً.", mine: "مواعيد التصوير", empty: "لا يوجد تصوير محجوز بعد.", status: { REQUESTED: "بانتظارنا", CONFIRMED: "مؤكد", DECLINED: "غير ممكن" }, cancel: "إلغاء الطلب", pickDay: "اختر يوماً متاحاً ووقت بدء.", badLocation: "اكتب أين نصوّر.", badDay: "هذا اليوم ممتلئ الآن. يرجى اختيار يوم آخر." },
   ideas: {
     title: "الأفكار", sub: "أخبرنا بما تريد. مساعدنا الذكي يكتب ملخصاً وسعراً أولياً فوراً.", empty: "ستظهر أفكارك هنا.",
-    status: { NEW: "بانتظار السعر", QUOTED: "السعر جاهز", ACCEPTED: "بدأ العمل", DECLINED: "مغلق" }, aiBrief: "الملخص الذكي", quote: "السعر", openProject: "فتح المشروع",
+    status: { NEW: "بانتظار السعر", QUOTED: "السعر جاهز", ACCEPTED: "بدأ العمل", DECLINED: "مغلق" }, yes: "نعم، لنبدأ", no: "لا شكراً", saidYes: "وافقت. سنبدأ ونرسل لك الفاتورة الأولى.", aiBrief: "الملخص الذكي", quote: "السعر", openProject: "فتح المشروع",
     form: {
       title: "أرسل فكرة جديدة", name: "العنوان", namePh: "فيديو إطلاق الشوكولاتة الساخنة", body: "أخبرنا بفكرتك",
       bodyPh: "ماذا تريد، وأين ستستخدمه، وهل لديك أمثلة تعجبك؟ اكتب بالكردية أو العربية أو الإنجليزية.",

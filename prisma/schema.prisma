@@ -326,6 +326,7 @@ model FileAsset {
   uploader   User?    @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
   createdAt  DateTime @default(now())
   comments   Comment[]
+  receiptFor Transaction?
 }
 
 model Idea {
@@ -345,6 +346,7 @@ model Idea {
   quoteHighUsd Int?
   status      IdeaStatus @default(NEW)
   reply       String?
+  clientOkAt  DateTime?  // the client said yes to the quote
   projectId   String?    @unique
   project     Project?   @relation(fields: [projectId], references: [id], onDelete: SetNull)
   createdAt   DateTime   @default(now())
@@ -406,6 +408,9 @@ model Transaction {
   userId    String?
   user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   period    String?
+  // Photo or PDF of the receipt (expenses)
+  receiptId String?    @unique
+  receipt   FileAsset? @relation(fields: [receiptId], references: [id], onDelete: SetNull)
 
   @@unique([userId, period])
 }

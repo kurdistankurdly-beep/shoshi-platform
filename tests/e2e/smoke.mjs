@@ -71,6 +71,8 @@ await c.p.fill("textarea[name=body]", "E2E: please brighten the end shot");
 await c.p.click('button:has-text("Send comment")'); await c.p.waitForTimeout(1500);
 check(await c.p.locator("text=E2E: please brighten").count(), "client comment did not appear");
 await c.p.goto(BASE + "/portal/ideas");
+await c.p.locator(".card", { hasText: "Menu board photos" }).locator('button:has-text("Yes, let\'s start")').click(); await c.p.waitForTimeout(1200);
+check(await c.p.locator("text=You said yes").count(), "client could not accept the quote");
 await c.p.fill("#title", "E2E reel idea"); await c.p.fill("#body", "Instagram reel for our new cake with Kurdish subtitles");
 await c.p.click('button:has-text("Send idea")'); await c.p.waitForTimeout(2000);
 check(await c.p.locator("text=E2E reel idea").count(), "idea did not appear");
@@ -122,6 +124,17 @@ await ask.locator("select[name=assigneeId]").selectOption({ label: "Aram" });
 await ask.locator('button:has-text("Confirm")').click(); await o.p.waitForTimeout(1500);
 check(!(await o.p.locator("#shoot-requests li", { hasText: "E2E Lana Café terrace" }).count()), "confirmed shoot request is still waiting");
 check(await o.p.locator("#shoot-requests li", { hasText: "Zagros Motors" }).count(), "demo shoot request from Zagros Motors is missing");
+// An expense typed in dinars, with a receipt photo; only the owner and managers can open the receipt
+await o.p.goto(BASE + "/admin/finance");
+await o.p.fill("form:has(select[name=currency]) input[name=amountUsd]", "262000");
+await o.p.selectOption("select[name=currency]", "IQD");
+await o.p.fill("form:has(select[name=currency]) input[name=note]", "E2E taxi to shoot");
+await o.p.setInputFiles("#receipt", { name: "receipt.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64") });
+await o.p.click('form:has(select[name=currency]) button:has-text("Add")'); await o.p.waitForTimeout(1500);
+const taxi = o.p.locator("tr", { hasText: "E2E taxi to shoot" });
+check((await taxi.innerText()).includes("$200") && (await taxi.innerText()).includes("262,000 IQD"), "dinar expense was not converted to $200");
+const receiptHref = await taxi.locator("a:has-text('Receipt')").getAttribute("href").catch(() => null);
+check(!!receiptHref && (await o.p.request.get(BASE + receiptHref)).status() === 200, "receipt is not readable by the owner");
 await o.p.goto(BASE + "/admin/finance"); await o.p.click('a:has-text("Monthly report")'); await o.p.waitForURL(/\/report\/\d{4}-\d{2}/);
 check(await o.p.locator("text=Top clients").count() && await o.p.locator("text=Lana Café").count(), "monthly report is missing its sections");
 await o.p.goto(BASE + "/admin/activity");
@@ -188,6 +201,7 @@ check((await (await o.p.request.get(BASE + "/")).text()).includes("E2E review: g
 
 // Videographer
 const v = await session("aram@shoshi.local", ["/admin", "/admin/calendar", "/admin/tasks", "/admin/equipment", "/admin/strategy", "/admin/profile"]);
+if (receiptHref) check((await v.p.request.get(BASE + receiptHref)).status() === 403, "a videographer can open a money receipt");
 await v.p.goto(BASE + "/admin/tasks");
 await v.p.locator('button:has-text("Start →")').first().click(); await v.p.waitForTimeout(1200);
 await v.p.goto(BASE + "/admin/finance"); check(/\/admin$/.test(v.p.url()), "videographer reached finance: " + v.p.url());

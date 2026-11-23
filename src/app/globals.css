@@ -28,6 +28,8 @@ body { @apply bg-white text-ink antialiased; }
 h1, h2, h3 { text-wrap: balance; }
 :focus-visible { outline: 3px solid var(--color-teal); outline-offset: 2px; }
 .num { font-variant-numeric: tabular-nums; }
+/* Text people write (comments, ideas, notes) reads in its own direction: English stays left-to-right inside Kurdish pages and the other way round. */
+.whitespace-pre-line { unicode-bidi: plaintext; text-align: start; }
 [dir="rtl"] body, [dir="rtl"] { font-family: var(--font-arabic), var(--font-montserrat), system-ui, sans-serif; }
 
 @utility gridbg {

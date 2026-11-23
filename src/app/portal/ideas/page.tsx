@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { requireClient } from "@/lib/auth";
 import { PageHead, Empty } from "@/components/app/Shell";
 import { IdeaForm } from "./IdeaForm";
+import { answerQuote } from "@/app/actions/portal";
+import { Submit } from "@/components/app/Submit";
 import { usd } from "@/lib/format";
 import { dateIn, getPortalDict } from "@/lib/portal-i18n";
 
@@ -31,6 +33,12 @@ export default async function Ideas() {
                 </div>
               )}
               {i.reply && <div className="mt-3 rounded-xl bg-yellow-l p-3 text-sm"><b>Shoshi:</b> {i.reply}{i.quoteLowUsd ? <b className="num"> {x.quote} {usd(i.quoteLowUsd)}–{usd(i.quoteHighUsd ?? i.quoteLowUsd)}</b> : null}</div>}
+              {i.status === "QUOTED" && (i.clientOkAt ? <p className="mt-2 rounded-lg bg-good-l p-2 text-sm font-semibold text-good">{x.saidYes}</p> : (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <form action={answerQuote}><input type="hidden" name="id" value={i.id} /><input type="hidden" name="answer" value="yes" /><Submit className="btn-o btn-sm">{x.yes}</Submit></form>
+                  <form action={answerQuote}><input type="hidden" name="id" value={i.id} /><input type="hidden" name="answer" value="no" /><Submit className="btn-ghost btn-sm">{x.no}</Submit></form>
+                </div>
+              ))}
               <div className="mt-2 flex items-center gap-2 text-xs text-ink-2"><span className={i.side === "DEV" ? "pill-o" : "pill-t"}>{t.side[i.side]}</span>{dateIn(locale, i.createdAt, { day: "numeric", month: "short", year: "numeric" })}{i.projectId && <Link className="font-bold text-orange" href={`/portal/projects/${i.projectId}`}>{x.openProject}</Link>}</div>
             </div>
           ))}

@@ -44,7 +44,8 @@ export default async function Ideas() {
                   <input name="high" type="number" defaultValue={i.quoteHighUsd ?? ""} className="input" placeholder={t("To $")} aria-label={t("To $")} />
                   <Submit className="btn-t btn-sm">{t("Send quote")}</Submit>
                 </form>
-                <div className="mt-2 flex gap-2">
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  {i.clientOkAt && <span className="pill-g">{t("Client said yes")}</span>}
                   <form action={ideaToProject}><input type="hidden" name="id" value={i.id} /><Submit className="btn-o btn-sm">{t("Start project")}</Submit></form>
                   <form action={declineIdea}><input type="hidden" name="id" value={i.id} /><Submit className="btn-ghost btn-sm">{t("Decline")}</Submit></form>
                 </div>

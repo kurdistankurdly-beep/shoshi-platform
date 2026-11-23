@@ -27,7 +27,7 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
     costBreakdown(side),
     projectProfits(side === "ALL" ? {} : { side }),
     db.invoice.findMany({ where: { status: { not: "CANCELLED" } }, include: { client: true }, orderBy: [{ status: "asc" }, { dueAt: "asc" }], take: 30 }),
-    db.transaction.findMany({ orderBy: { date: "desc" }, take: 15, include: { project: true } }),
+    db.transaction.findMany({ orderBy: { date: "desc" }, take: 15, include: { project: true, receipt: { select: { id: true } } } }),
     db.client.findMany({ orderBy: { company: "asc" } }),
     db.project.findMany({ where: { status: { not: "CANCELLED" } }, orderBy: { createdAt: "desc" } }),
   ]);
@@ -195,10 +195,15 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
                 <optgroup label={t("Expense")}>{EXPENSE_CATEGORIES.map((c) => <option key={c} value={c}>{t(c)}</option>)}</optgroup>
                 <optgroup label={t("Income")}>{INCOME_CATEGORIES.map((c) => <option key={"i" + c} value={c}>{t(c)}</option>)}</optgroup>
               </select>
-              <input name="amountUsd" type="number" min="1" className="input" placeholder="USD" aria-label={t("Amount in USD")} required />
+              <div className="flex gap-1">
+                <input name="amountUsd" type="number" min="1" className="input min-w-0" placeholder={t("Amount")} aria-label={t("Amount")} required />
+                <select name="currency" className="input w-20 px-2" aria-label={t("Currency")}><option value="USD">USD</option><option value="IQD">IQD</option></select>
+              </div>
             </div>
             <input name="note" className="input mt-2" placeholder={t("Note (optional)")} aria-label={t("Note")} />
             <input name="date" type="date" className="input mt-2" aria-label={t("Date")} />
+            <label className="label" htmlFor="receipt">{t("Receipt photo (optional)")}</label>
+            <input id="receipt" name="receipt" type="file" accept="image/*,application/pdf" capture="environment" className="input py-1.5 text-xs" />
             <div className="mt-3"><Submit>{t("Add")}</Submit></div>
           </form>
         </div>
@@ -213,7 +218,7 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
                 <td>{day(x.date)}</td>
                 <td><span className={x.type === "INCOME" ? "pill-g" : "pill-r"}>{x.type === "INCOME" ? t("In") : t("Out")}</span></td>
                 <td className="capitalize">{t(x.category)}</td>
-                <td className="text-ink-2">{x.note ?? x.project?.title ?? ""}</td>
+                <td className="text-ink-2">{x.note ?? x.project?.title ?? ""}{x.receipt && <a className="ms-2 text-xs font-bold text-teal-d" href={`/files/${x.receipt.id}`} target="_blank">🧾 {t("Receipt")}</a>}</td>
                 <td>{t(SIDE_LABEL[x.side])}</td>
                 <td className={`num text-end font-bold ${x.type === "INCOME" ? "text-good" : "text-bad"}`}>{x.type === "INCOME" ? "+" : "−"}{m(x.amountUsd)}</td>
                 <td>{me.role === "OWNER" && !x.invoiceId && <form action={deleteTransaction}><input type="hidden" name="id" value={x.id} /><button className="text-xs text-ink-2 hover:text-bad">{t("Delete")}</button></form>}</td>

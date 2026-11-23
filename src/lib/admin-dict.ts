@@ -717,6 +717,16 @@ const T: Record<string, [string, string]> = {
   "Shoshi replied on ticket {no}": ["شۆشی وەڵامی داواکاری {no}ی دایەوە", "ردّت شوشي على الطلب {no}"],
   "Ticket {no} is yours: {title}": ["داواکاری {no} بۆ تۆیە: {title}", "الطلب {no} لك: {title}"],
 
+  // Receipts and dinars
+  "Currency": ["دراو", "العملة"],
+  "Receipt photo (optional)": ["وێنەی پسوولەی کڕین (ئارەزوومەندانە)", "صورة الإيصال (اختياري)"],
+  "Receipt": ["پسوولە", "الإيصال"],
+
+  // Quote answers
+  "{company} said yes to the quote for {title}": ["{company} بەڵێی وت بە نرخی {title}", "{company} وافق على عرض السعر لـ {title}"],
+  "{company} said no thanks to the quote for {title}": ["{company} نەخێری وت بە نرخی {title}", "{company} رفض عرض السعر لـ {title}"],
+  "Client said yes": ["کڕیار بەڵێی وت", "وافق العميل"],
+
   // Catalog
   "Client reviews": ["هەڵسەنگاندنی کڕیاران", "تقييمات العملاء"],
   "Clients rate a project when it is delivered. Approved reviews show on the home page (best 3).": ["کڕیاران دوای ڕادەستکردنی پرۆژە هەڵیدەسەنگێنن. هەڵسەنگاندنە پەسەندکراوەکان لە پەڕەی سەرەکی پیشان دەدرێن (باشترین ٣).", "يقيّم العملاء المشروع عند تسليمه. تظهر التقييمات المعتمدة في الصفحة الرئيسية (أفضل 3)."],

@@ -12,6 +12,7 @@ import type { FormState } from "./auth";
 import { budgetLevelCrossed, nextInvoiceNumber, periodOf, salarySide } from "@/lib/money";
 import { getAdminT } from "@/lib/admin-i18n";
 import { logActivity } from "@/lib/activity";
+import { iqdRate } from "@/lib/format";
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const n = (f: FormData, k: string) => Number(f.get(k) || 0);
@@ -168,10 +169,21 @@ async function budgetAlert(projectId: string, added: number) {
 
 export async function addTransaction(form: FormData) {
   const me = await requireAdmin();
+  // Amounts can be typed in dinars; they are kept in dollars at today's rate, with the dinar amount in the note.
+  const inIqd = s(form, "currency") === "IQD";
+  const raw = Math.max(0, n(form, "amountUsd"));
+  const amountUsd = Math.round(inIqd ? raw / iqdRate() : raw);
+  const note = [opt(form, "note"), inIqd ? `${raw.toLocaleString("en-US")} IQD` : null].filter(Boolean).join(" · ") || null;
+  let receiptId: string | null = null;
+  const file = form.get("receipt");
+  if (file instanceof File && file.size > 0) {
+    const r = await db.fileAsset.create({ data: { name: file.name, mime: file.type || "application/octet-stream", size: file.size, path: await saveUpload(file), kind: "receipt", uploaderId: me.id } });
+    receiptId = r.id;
+  }
   const tx = await db.transaction.create({
     data: {
-      type: s(form, "type") === "INCOME" ? "INCOME" : "EXPENSE", side: side(form), category: s(form, "category") || "other", amountUsd: Math.round(n(form, "amountUsd")),
-      note: opt(form, "note"), date: date(form, "date") ?? new Date(), projectId: opt(form, "projectId"),
+      type: s(form, "type") === "INCOME" ? "INCOME" : "EXPENSE", side: side(form), category: s(form, "category") || "other", amountUsd,
+      note, date: date(form, "date") ?? new Date(), projectId: opt(form, "projectId"), receiptId,
     },
   });
   await logActivity(me.id, tx.type === "INCOME" ? k("Added income ${amount}: {category}") : k("Added expense ${amount}: {category}"), { amount: tx.amountUsd, category: tx.category }, "/admin/finance", ["category"]);

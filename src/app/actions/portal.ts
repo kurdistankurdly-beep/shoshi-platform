@@ -207,3 +207,20 @@ export async function cancelShoot(form: FormData) {
   await db.shootRequest.deleteMany({ where: { id: String(form.get("id")), clientId: user.client.id, status: "REQUESTED" } });
   revalidatePath("/portal/shoots");
 }
+
+/* ---------------- Quote answer ---------------- */
+
+/** The client says yes (or no thanks) to a quote. Yes tells the managers to start the project. */
+export async function answerQuote(form: FormData) {
+  const user = await requireClient();
+  const idea = await db.idea.findFirst({ where: { id: String(form.get("id")), clientId: user.client.id, status: "QUOTED" } });
+  if (!idea) return;
+  if (form.get("answer") === "yes") {
+    await db.idea.update({ where: { id: idea.id }, data: { clientOkAt: new Date() } });
+    await notifyRoles(["OWNER", "MANAGER"], msg(k("{company} said yes to the quote for {title}"), { company: user.client.company, title: idea.title }), "/admin/ideas");
+  } else {
+    await db.idea.update({ where: { id: idea.id }, data: { status: "DECLINED" } });
+    await notifyRoles(["OWNER", "MANAGER"], msg(k("{company} said no thanks to the quote for {title}"), { company: user.client.company, title: idea.title }), "/admin/ideas");
+  }
+  revalidatePath("/portal/ideas");
+}
