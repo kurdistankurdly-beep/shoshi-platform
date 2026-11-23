@@ -6,6 +6,8 @@ import { Submit } from "@/components/app/Submit";
 import { createClient } from "@/app/actions/admin";
 import { usd } from "@/lib/format";
 import { getAdminT } from "@/lib/admin-i18n";
+import { clientsHealth } from "@/lib/health-data";
+import { HEALTH_PILL } from "@/lib/health";
 
 export const metadata = { title: "Clients" };
 
@@ -16,13 +18,16 @@ export default async function Clients() {
     include: { projects: true, invoices: true, subscriptions: { where: { active: true }, include: { package: true } }, user: true },
     orderBy: { company: "asc" },
   });
+  const health = await clientsHealth();
+  const atRisk = clients.filter((c) => health.get(c.id)?.level === "risk").length;
+  const watch = clients.filter((c) => health.get(c.id)?.level === "watch").length;
   return (
     <>
-      <PageHead title={t("Clients")} sub={t("{n} clients", { n: clients.length })} />
+      <PageHead title={t("Clients")} sub={<>{t("{n} clients", { n: clients.length })}{atRisk > 0 && <> · <span className="font-bold text-bad">{t("{n} at risk", { n: atRisk })}</span></>}{watch > 0 && <> · <span className="font-semibold text-[#8a6a0a]">{t("{n} to watch", { n: watch })}</span></>}</>} />
       <div className="grid gap-5 lg:grid-cols-[2fr_1fr]">
         <div className="card overflow-x-auto">
           <table className="tbl">
-            <thead><tr><th>{t("Client")}</th><th>{t("Contact")}</th><th>{t("Package")}</th><th>{t("Projects")}</th><th className="text-end">{t("Paid total")}</th><th className="text-end">{t("Unpaid")}</th><th>{t("Portal")}</th></tr></thead>
+            <thead><tr><th>{t("Client")}</th><th>{t("Contact")}</th><th>{t("Package")}</th><th>{t("Projects")}</th><th className="text-end">{t("Paid total")}</th><th className="text-end">{t("Unpaid")}</th><th>{t("Health")}</th><th>{t("Portal")}</th></tr></thead>
             <tbody>
               {clients.map((c) => {
                 const paid = c.invoices.filter((i) => i.status === "PAID").reduce((a, i) => a + i.totalUsd, 0);
@@ -35,6 +40,12 @@ export default async function Clients() {
                     <td>{c.projects.map((p) => <Link key={p.id} href={`/admin/projects/${p.id}`} className="block text-xs font-semibold hover:text-orange">{p.title}</Link>)}</td>
                     <td className="num text-end">{usd(paid)}</td>
                     <td className={`num text-end ${unpaid ? "font-bold text-bad" : ""}`}>{usd(unpaid)}</td>
+                    <td data-health={health.get(c.id)?.level}>{(() => {
+                      const h = health.get(c.id);
+                      if (!h) return null;
+                      const why = h.reasons.map((r) => t(r.key, r.vars)).join(" · ");
+                      return <><span className={`${HEALTH_PILL[h.level].pill} gap-1`} title={why}>{t(HEALTH_PILL[h.level].label)} <span className="num">{h.score}</span></span>{why && <span className="mt-1 block max-w-48 text-xs text-ink-2">{why}</span>}</>;
+                    })()}</td>
                     <td>{c.user ? <span className="pill-g">{t("Active")}</span> : <span className="pill-k">{t("No login")}</span>}</td>
                   </tr>
                 );

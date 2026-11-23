@@ -12,6 +12,8 @@ import { INVOICE_STATUS_LABEL, POST_STATUS_LABEL, PROJECT_STATUS_LABEL, SIDE_LAB
 import { usd } from "@/lib/format";
 import { getAdminT } from "@/lib/admin-i18n";
 import { LoginCard } from "./LoginCard";
+import { clientsHealth } from "@/lib/health-data";
+import { HEALTH_PILL } from "@/lib/health";
 
 export const metadata = { title: "Client" };
 const PILL: Record<string, string> = { PAID: "pill-g", OVERDUE: "pill-r", SENT: "pill-y", DRAFT: "pill-k", CANCELLED: "pill-k" };
@@ -34,6 +36,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
     },
   });
   if (!c) notFound();
+  const health = (await clientsHealth(c.id)).get(c.id);
   const [profits, packages] = await Promise.all([
     projectProfits().then((all) => all.filter((p) => c.projects.some((x) => x.id === p.id))),
     db.package.findMany({ where: { active: true }, orderBy: [{ side: "asc" }, { sortOrder: "asc" }] }),
@@ -60,6 +63,14 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
         <Kpi label={t("Profit from projects")} value={usd(profit)} accent="border-t-yellow" good={profit >= 0} delta={t("{n} projects", { n: profits.length })} />
         <Kpi label={t("Monthly package")} value={monthly ? usd(monthly) : t("None")} accent="border-t-ink" good delta={t("{n} loyalty points", { n: c.points })} />
       </div>
+
+      {health && health.level !== "good" && (
+        <div className={`card mt-5 border-s-4 ${health.level === "risk" ? "border-s-bad" : "border-s-yellow"}`} id="health">
+          <div className="card-title">{t("Client health")} <span className={`${HEALTH_PILL[health.level].pill} gap-1`}>{t(HEALTH_PILL[health.level].label)} {health.score}</span></div>
+          <ul className="list-disc ps-5 text-sm">{health.reasons.map((r) => <li key={r.key}>{t(r.key, r.vars)}</li>)}</ul>
+          <p className="mt-2 text-sm text-ink-2">{t("A short call or a visit usually helps more than a message.")}</p>
+        </div>
+      )}
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[2fr_1fr]">
         <div className="grid content-start gap-5">

@@ -12,6 +12,7 @@ import { monthly, projectProfits } from "@/lib/finance";
 import { DAILY_CHECKLIST, ROLE_LABEL } from "@/lib/constants";
 import { usd } from "@/lib/format";
 import { getAdminT } from "@/lib/admin-i18n";
+import { clientsHealth } from "@/lib/health-data";
 import { DayReportForm } from "@/components/app/DayReportForm";
 import { startOfDay, suggestDone } from "@/lib/dayreport";
 
@@ -38,7 +39,7 @@ export default async function AdminHome() {
     const now = new Date();
     const startToday = new Date(now); startToday.setHours(0, 0, 0, 0);
     const in2 = new Date(startToday.getTime() + 3 * 864e5);
-    const [rows, profits, overdue, newIdeas, newLeads, lateTasks, team, soon, deadlines, postsWaiting, postsAtRisk, lateGear, shootAsks, tickets, offAsks, followUps] = await Promise.all([
+    const [rows, profits, overdue, newIdeas, newLeads, lateTasks, team, soon, deadlines, postsWaiting, postsAtRisk, lateGear, shootAsks, tickets, offAsks, followUps, health] = await Promise.all([
       monthly(2),
       projectProfits(),
       db.invoice.findMany({ where: { status: { in: ["OVERDUE", "SENT"] }, dueAt: { lt: new Date() } }, include: { client: true } }),
@@ -55,7 +56,10 @@ export default async function AdminHome() {
       db.ticket.findMany({ where: { status: { not: "DONE" }, OR: [{ priority: { in: ["URGENT", "HIGH"] } }, { firstReplyAt: null }] }, include: { client: true }, orderBy: { createdAt: "asc" }, take: 5 }),
       db.timeOff.count({ where: { status: "ASKED", ...(user.role === "OWNER" ? {} : { userId: { not: user.id }, user: { role: { not: "MANAGER" } } }) } }),
       db.lead.count({ where: { stage: { notIn: ["WON", "LOST"] }, nextAt: { lt: new Date(startToday.getTime() + 864e5) } } }),
+      clientsHealth(),
     ]);
+    const riskIds = [...health.entries()].filter(([, h]) => h.level === "risk").map(([id]) => id);
+    const riskClients = riskIds.length ? await db.client.findMany({ where: { id: { in: riskIds } }, select: { id: true, company: true } }) : [];
     const when = (d: Date) => `${d.toDateString() === now.toDateString() ? t("Today") : L.weekday(d)} ${L.time(d)}`;
     const [prev, cur] = rows;
     const over = profits.filter((p) => p.overBudget && p.status !== "DELIVERED");
@@ -98,6 +102,7 @@ export default async function AdminHome() {
             <div className="card-title">{t("Needs attention")}</div>
             <ul className="space-y-2 text-sm">
               {tickets.map((x) => <li key={x.id}><span className={x.priority === "URGENT" ? "pill-r me-2" : "pill-o me-2"}>{t("Support")}</span><Link className="font-semibold hover:text-orange" href={`/admin/support/${x.id}`}>{x.client.company}: {x.title}</Link></li>)}
+              {riskClients.map((c) => <li key={c.id}><span className="pill-r me-2">{t("At risk")}</span><Link className="font-semibold hover:text-orange" href={`/admin/clients/${c.id}#health`}>{c.company}</Link> <span className="text-ink-2">{health.get(c.id)?.reasons.map((r) => t(r.key, r.vars)).join(" · ")}</span></li>)}
               {followUps > 0 && <li><span className="pill-o me-2">{t("Sales")}</span><Link className="font-semibold hover:text-orange" href="/admin/strategy#pipeline">{t("{n} leads to follow up today", { n: followUps })}</Link></li>}
               {offAsks > 0 && <li><span className="pill-y me-2">{t("Time off")}</span><Link className="font-semibold hover:text-orange" href="/admin/time-off#waiting">{t("{n} time-off requests waiting", { n: offAsks })}</Link></li>}
               {shootAsks > 0 && <li><span className="pill-o me-2">{t("Shoot asked")}</span><Link className="font-semibold hover:text-orange" href="/admin/calendar#shoot-requests">{t("{n} shoot requests waiting", { n: shootAsks })}</Link></li>}

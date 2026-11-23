@@ -55,6 +55,7 @@ async function main() {
         industry: cd.industry,
         points: Math.floor(Math.random() * 400),
         brandKit: { colors: cd.colors, fonts: ["Montserrat"] },
+        createdAt: new Date(Date.now() - (120 + clientsData.indexOf(cd) * 30) * 864e5), // client for a few months already
       },
     });
   }
@@ -199,6 +200,7 @@ async function main() {
   await inv(c["Nova Clinic"].id, booking.id, "Booking app, phase 1 deposit", 1800, 16, -8, false, "DEV");
   await inv(c["Zagros Motors"].id, event.id, "Showroom event coverage", 700, 12, -2, true, "PRODUCTION", "Cash");
   await inv(c["Kurd Tours"].id, promo.id, "Promo film, deposit 50%", 700, 9, 5, true, "PRODUCTION", "ZainCash");
+  await inv(c["Kurd Tours"].id, null, "Extra drone day, spring trip video", 300, 50, -35, false, "PRODUCTION"); // late: shows as a client at risk
   await inv(c["Lana Café"].id, null, "Brand Boost, December", 1200, 0, 15, false, "PRODUCTION");
 
   // Six months of history for the owner dashboard
