@@ -14,9 +14,10 @@ export default async function Careers({ searchParams }: { searchParams: Promise<
   return (
     <div className="py-10">
       <section className="max-w-2xl">
-        <span className="pill pill-o">{j.kick}</span>
-        <h1 className="mt-3 text-5xl font-black leading-tight text-teal">{j.title}</h1>
-        <p className="mt-4 text-lg text-ink-2">{j.sub}</p>
+        <span className="h-anim h-down pill-o">{j.kick}</span>
+        <h1 className="h-anim mt-3 text-[clamp(38px,6vw,66px)] font-black leading-[1.03] tracking-tight text-teal" style={{ "--dl": ".08s" } as React.CSSProperties}>{j.title}</h1>
+        <span className="ph-bar mt-4 block h-1.5 w-24 rounded-full" aria-hidden />
+        <p className="h-anim mt-4 text-lg text-ink-2" style={{ "--dl": ".22s" } as React.CSSProperties}>{j.sub}</p>
         <ul className="mt-5 grid gap-2">
           {j.why.map((w) => <li key={w} className="flex items-start gap-2 font-semibold"><span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-orange" />{w}</li>)}
         </ul>
@@ -24,7 +25,7 @@ export default async function Careers({ searchParams }: { searchParams: Promise<
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.1fr]">
         <section aria-labelledby="open-roles">
-          <h2 id="open-roles" className="mb-4 text-2xl font-black">{j.open}</h2>
+          <h2 id="open-roles" className="sec-h reveal mb-5 text-2xl font-black">{j.open}</h2>
           {!openings.length ? <p className="card text-ink-2">{j.none}</p> : (
             <ul className="grid gap-3" id="openings">
               {openings.map((o) => {
@@ -45,7 +46,7 @@ export default async function Careers({ searchParams }: { searchParams: Promise<
           )}
         </section>
         <section id="apply" aria-labelledby="apply-title" className="scroll-mt-24">
-          <h2 id="apply-title" className="mb-4 text-2xl font-black">{j.formTitle}</h2>
+          <h2 id="apply-title" className="sec-h reveal mb-5 text-2xl font-black">{j.formTitle}</h2>
           <ApplyForm j={j} picked={picked} roles={openings.map((o) => ({ id: o.id, title: pick(o, "title", locale) }))} />
         </section>
       </div>

@@ -8,7 +8,7 @@ export async function Offers() {
   if (!offers.length) return null;
   return (
     <section className="py-10">
-      <h2 className="mb-5 text-[34px] font-black">{t.offers}</h2>
+      <h2 className="sec-h reveal mb-6 text-[34px] font-black">{t.offers}</h2>
       <div className="grid gap-5 md:grid-cols-[2fr_1fr]">
         {offers.map((o, i) => {
           const left = o.endsAt ? Math.ceil((o.endsAt.getTime() - Date.now()) / 864e5) : null;

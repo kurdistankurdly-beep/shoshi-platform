@@ -12,9 +12,8 @@ export function QuoteForm({ t, locale }: { t: T; locale: "en" | "ku" | "ar" }) {
   const [state, action, pending] = useActionState(requestQuote, undefined);
   const chip = (on: boolean) => `rounded-full border-2 px-3.5 py-1.5 text-[13px] font-semibold ${on ? "border-orange bg-orange-l text-orange-d" : "border-line bg-white"}`;
   return (
-    <form action={action} className="grid gap-7 rounded-3xl border-[3px] border-dashed border-teal bg-white p-7 md:grid-cols-[1.3fr_1fr]">
+    <form action={action} className="grid gap-7 rounded-[30px] border-2 border-ink bg-white p-7 shadow-[8px_8px_0_var(--color-teal)] md:grid-cols-[1.3fr_1fr]">
       <div>
-        <h1 className="text-3xl font-black">{t.quoteTitle}</h1>
         <span className="label">{t.quoteNeed}</span>
         <div className="flex flex-wrap gap-2">
           {QUOTE_SERVICES.map((s) => (

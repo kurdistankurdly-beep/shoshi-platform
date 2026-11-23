@@ -22,14 +22,15 @@ export default async function About() {
     <>
       <section className="grid items-center gap-8 py-10 md:grid-cols-[1.2fr_1fr]">
         <div>
-          <span className="pill pill-o">{m.aboutKick}</span>
-          <h1 className="mt-3 text-5xl font-black leading-tight text-teal">{m.aboutTitle}</h1>
-          <p className="mt-4 max-w-xl text-lg text-ink-2">{m.aboutP}</p>
+          <span className="h-anim h-down pill-o">{m.aboutKick}</span>
+          <h1 className="h-anim mt-3 text-[clamp(38px,6vw,66px)] font-black leading-[1.03] tracking-tight text-teal" style={{ "--dl": ".08s" } as React.CSSProperties}>{m.aboutTitle}</h1>
+          <span className="ph-bar mt-4 block h-1.5 w-24 rounded-full" aria-hidden />
+          <p className="h-anim mt-4 max-w-xl text-lg text-ink-2" style={{ "--dl": ".22s" } as React.CSSProperties}>{m.aboutP}</p>
         </div>
         <div className="grid grid-cols-3 gap-3">
           {stats.map(([n, l], i) => (
-            <div key={l} className={`rounded-3xl border-4 bg-white p-4 text-center ${["border-teal", "border-orange", "border-yellow"][i]}`}>
-              <div className="num text-4xl font-black">{n}+</div>
+            <div key={l} style={{ "--d": `${0.2 + i * 0.12}s`, "--lift": ["var(--color-teal)", "var(--color-orange)", "var(--color-yellow)"][i] } as React.CSSProperties} className={`reveal pop lift rounded-3xl border-4 bg-white p-4 text-center ${["border-teal", "border-orange", "border-yellow"][i]} ${["-rotate-2", "rotate-1", "-rotate-1"][i]}`}>
+              <div className="num text-4xl font-black"><span data-count={n} suppressHydrationWarning>{n}</span>+</div>
               <div className="text-xs font-semibold text-ink-2">{l}</div>
             </div>
           ))}
@@ -38,7 +39,7 @@ export default async function About() {
 
       <section className="grid gap-5 md:grid-cols-3">
         {m.values.map(([h, p], i) => (
-          <div key={h} className="card">
+          <div key={h} style={{ "--d": `${i * 0.1}s` } as React.CSSProperties} className="reveal lift card rounded-3xl p-6">
             <span className={`mb-3 block h-2 w-12 rounded-full ${COLORS[i]}`} />
             <h2 className="text-lg font-extrabold">{h}</h2>
             <p className="mt-1 text-ink-2">{p}</p>
@@ -46,11 +47,11 @@ export default async function About() {
         ))}
       </section>
 
-      <h2 className="mb-5 mt-14 text-3xl font-black">{m.team}</h2>
+      <h2 className="sec-h reveal mb-6 mt-14 text-3xl font-black">{m.team}</h2>
       <div className="grid grid-cols-2 gap-5 md:grid-cols-3">
         {team.map((p, i) => (
-          <div key={p.id} className="card flex gap-4">
-            <div className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-[22px_16px_24px_18px] text-2xl font-black text-white ${COLORS[i % 3]}`} aria-hidden>{p.name.slice(0, 1)}</div>
+          <div key={p.id} style={{ "--d": `${(i % 3) * 0.08}s`, "--lift": ["var(--color-teal)", "var(--color-orange)", "var(--color-yellow)"][i % 3] } as React.CSSProperties} className="reveal lift group card flex gap-4 rounded-3xl p-5">
+            <div className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-[22px_16px_24px_18px] text-2xl font-black text-white transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 ${COLORS[i % 3]}`} aria-hidden>{p.name.slice(0, 1)}</div>
             <div>
               <b className="text-lg">{p.name}</b>
               <div className="text-sm font-semibold text-orange-d">{p.jobTitle ?? ROLE_LABEL[p.role]}</div>
@@ -62,7 +63,7 @@ export default async function About() {
 
       <div className="mt-12 flex flex-wrap justify-center gap-3">
         <Link href="/work" className="btn-k">{t.nav.work}</Link>
-        <Link href="/contact" className="btn-o">{m.contactUs}</Link>
+        <Link href="/contact" className="btn-o shine">{m.contactUs}</Link>
       </div>
     </>
   );

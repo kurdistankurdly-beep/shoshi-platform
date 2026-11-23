@@ -6,7 +6,7 @@ export async function Faq() {
   const { t } = await getDict();
   return (
     <section className="mt-14" id="faq" aria-labelledby="faq-title">
-      <h2 id="faq-title" className="mb-5 text-3xl font-black">{t.faq.title}</h2>
+      <h2 id="faq-title" className="sec-h reveal mb-6 text-3xl font-black">{t.faq.title}</h2>
       <div className="grid items-start gap-3 md:grid-cols-2">
         {t.faq.items.map(([q, a], i) => (
           <details key={i} className="group rounded-2xl border border-line bg-white p-4 open:border-teal">

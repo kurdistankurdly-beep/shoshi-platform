@@ -22,7 +22,7 @@ export function PackageFit({ packages, x }: { packages: Pkg[]; x: FitText }) {
   const group = <T extends string>(name: string, legend: string, opts: Record<T, string>, val: T | null, set: (v: T) => void) => (
     <fieldset className="grid gap-2">
       <legend className="mb-2 text-sm font-extrabold">{legend}</legend>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap content-start items-start gap-2">
         {(Object.keys(opts) as T[]).map((k) => (
           <label key={k} className={`cursor-pointer rounded-full border-2 px-4 py-2 text-sm font-bold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-teal ${val === k ? "border-ink bg-ink text-white" : "border-line bg-white hover:border-teal"}`}>
             <input type="radio" name={name} value={k} checked={val === k} onChange={() => { set(k); setShown(false); }} className="sr-only" />

@@ -67,7 +67,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
 
       {more.length > 0 && (
         <>
-          <h2 className="mb-4 mt-12 text-2xl font-black">{m.moreWork}</h2>
+          <h2 className="sec-h reveal mb-5 mt-12 text-2xl font-black">{m.moreWork}</h2>
           <div className="grid grid-cols-2 gap-5 md:grid-cols-4">{more.map((x, i) => <WorkTile key={x.id} item={x} i={i} />)}</div>
         </>
       )}

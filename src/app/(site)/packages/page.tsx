@@ -9,6 +9,7 @@ import { PackageFit } from "@/components/site/PackageFit";
 import { DICTS } from "@/lib/i18n";
 import { JsonLd } from "@/components/site/JsonLd";
 import { pick } from "@/lib/i18n";
+import { PageHead } from "@/components/site/PageHead";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Packages and offers" };
@@ -28,19 +29,15 @@ export default async function Packages({ searchParams }: { searchParams: Promise
   }));
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-4 py-8">
-        <div>
-          <h1 className="h-anim text-4xl font-black md:text-5xl">{t.packagesTitle}</h1>
-          <p className="mt-1 text-ink-2">{t.packagesNote}</p>
-        </div>
-        <div className="inline-flex rounded-full border-2 border-ink bg-panel p-1">
+      <PageHead kick={t.heads.packages} title={t.packagesTitle} sub={t.packagesNote} tone="y">
+        <div className="inline-flex rounded-full border-2 border-ink bg-white p-1 shadow-[5px_5px_0_var(--color-teal)]">
           {(["PRODUCTION", "DEV", "BOTH"] as Side[]).map((s) => (
-            <Link key={s} href={`/packages?side=${s.toLowerCase()}`} className={`rounded-full px-4 py-2 text-sm font-bold ${s === side ? "bg-ink text-white" : ""}`}>
+            <Link key={s} href={`/packages?side=${s.toLowerCase()}`} className={`rounded-full px-4 py-2 text-sm font-bold transition ${s === side ? "bg-ink text-white" : "hover:bg-panel"}`}>
               {sideName(t, s)}
             </Link>
           ))}
         </div>
-      </div>
+      </PageHead>
       <h2 className="sr-only">{sideName(t, side)}</h2>
       <div className="grid gap-5 md:grid-cols-3">{packages.map((p, i) => <PackageCard key={p.id} p={p} locale={locale} i={i} />)}</div>
       <PackageFit packages={fitList} x={t.fit} />
