@@ -78,7 +78,7 @@ await c.p.goto(BASE + "/admin"); check(/\/portal/.test(c.p.url()), "client reach
 check((await c.p.request.get(BASE + "/admin/finance/export?type=invoices")).status() !== 200 || /\/portal/.test(c.p.url()), "client got CSV export");
 
 // Owner
-const o = await session("owner@shoshi.local", ["/admin", "/admin/calendar", "/admin/content", "/admin/finance", "/admin/finance?side=dev&cur=iqd", "/admin/projects", "/admin/tasks", "/admin/clients", "/admin/ideas", "/admin/strategy", "/admin/equipment", "/admin/team", "/admin/catalog", "/admin/studio", "/admin/notifications", "/admin/search?q=lana", "/admin/profile"]);
+const o = await session("owner@shoshi.local", ["/admin", "/admin/clients", "/admin/calendar", "/admin/content", "/admin/finance", "/admin/finance?side=dev&cur=iqd", "/admin/projects", "/admin/tasks", "/admin/clients", "/admin/ideas", "/admin/strategy", "/admin/equipment", "/admin/team", "/admin/catalog", "/admin/studio", "/admin/notifications", "/admin/search?q=lana", "/admin/profile"]);
 await o.p.goto(BASE + "/admin/projects"); await o.p.click('a:has-text("Winter menu reel")'); await o.p.waitForLoadState("load");
 await o.p.goto(BASE + "/admin/ideas");
 await o.p.locator(".card", { hasText: "E2E reel idea" }).locator('button:has-text("Start project")').click();
@@ -89,6 +89,16 @@ const csv = await o.p.request.get(BASE + "/admin/finance/export?type=transaction
 check(csv.ok() && (await csv.text()).includes("Amount USD"), "CSV export failed");
 await o.p.goto(BASE + "/admin/strategy");
 check(await o.p.locator("text=E2E Contact").count(), "contact message did not become a lead");
+// client page: reset Nova Clinic's password, then log in with it
+await o.p.goto(BASE + "/admin/clients");
+await o.p.click('a:has-text("Nova Clinic")'); await o.p.waitForURL(/\/admin\/clients\/.+/);
+await o.p.click('button:has-text("Make a new password")'); await o.p.waitForTimeout(1500);
+const newPw = (await o.p.locator("p.num").first().textContent())?.trim();
+check(newPw && /^[a-z]+-\d{4}-[a-z]+$/.test(newPw), "client password reset did not show a new password");
+const nv = await b.newContext(); const np = await nv.newPage();
+await np.goto(BASE + "/login"); await np.fill("#email", "nova@client.local"); await np.fill("#password", newPw ?? "");
+await Promise.all([np.waitForURL(/\/portal/, { timeout: 10000 }).catch(() => problems.push("login with reset password failed")), np.click("form button.btn-o")]);
+await nv.close();
 // gear clash: the drone is booked tomorrow 08:00-18:00 in the demo data
 await o.p.goto(BASE + "/admin/equipment");
 const t = new Date(Date.now() + 864e5); t.setHours(9, 0, 0, 0);

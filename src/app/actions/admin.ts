@@ -497,3 +497,56 @@ export async function cancelBooking(form: FormData) {
   revalidatePath("/admin/equipment");
   revalidatePath("/admin/calendar");
 }
+
+/* ---------------- Client detail ---------------- */
+
+export async function updateClient(form: FormData) {
+  await requireAdmin();
+  const id = s(form, "id");
+  await db.client.update({
+    where: { id },
+    data: { company: s(form, "company"), contact: s(form, "contact"), phone: opt(form, "phone"), email: opt(form, "email"), city: opt(form, "city"), industry: opt(form, "industry"), notes: opt(form, "notes"), points: Math.max(0, n(form, "points")) },
+  });
+  revalidatePath(`/admin/clients/${id}`);
+  revalidatePath("/admin/clients");
+}
+
+/** Readable one-time password, e.g. "sun-4821-tea" (no look-alike letters). */
+function tempPassword() {
+  const words = ["sun", "tea", "kurd", "snow", "rose", "lake", "star", "moon", "hill", "wind", "city", "blue"];
+  const r = (n: number) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+  return `${words[r(words.length)]}-${1000 + r(9000)}-${words[r(words.length)]}`;
+}
+
+/** Creates the client's portal login, or resets its password. Returns the new password once, to send by WhatsApp. */
+export async function clientLogin(_: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin();
+  const c = await db.client.findUniqueOrThrow({ where: { id: s(form, "id") }, include: { user: true } });
+  const password = tempPassword();
+  const passwordHash = await hashPassword(password);
+  if (c.user) {
+    await db.user.update({ where: { id: c.user.id }, data: { passwordHash, active: true } });
+    return { ok: `${c.user.email}|${password}` };
+  }
+  const email = (s(form, "email") || c.email || "").toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Write the client's email first." };
+  if (await db.user.findUnique({ where: { email } })) return { error: "This email already has an account." };
+  const u = await db.user.create({ data: { email, name: c.contact, role: "CLIENT", phone: c.phone, passwordHash } });
+  await db.client.update({ where: { id: c.id }, data: { userId: u.id, email } });
+  revalidatePath(`/admin/clients/${c.id}`);
+  return { ok: `${email}|${password}` };
+}
+
+export async function addSubscription(form: FormData) {
+  await requireAdmin();
+  const clientId = s(form, "clientId");
+  const pkg = await db.package.findUniqueOrThrow({ where: { id: s(form, "packageId") } });
+  await db.subscription.create({ data: { clientId, packageId: pkg.id, priceUsd: s(form, "priceUsd") ? n(form, "priceUsd") : pkg.priceUsd ?? 0, startDate: date(form, "startDate") ?? new Date() } });
+  revalidatePath(`/admin/clients/${clientId}`);
+}
+
+export async function stopSubscription(form: FormData) {
+  await requireAdmin();
+  const sub = await db.subscription.update({ where: { id: s(form, "id") }, data: { active: false, endDate: new Date() } });
+  revalidatePath(`/admin/clients/${sub.clientId}`);
+}

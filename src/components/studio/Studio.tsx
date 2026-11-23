@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { STUDIO_EN, type StudioText } from "./studio-text";
 
 /* Shoshi Studio: in-browser photo and video editor.
    Photo: adjust, filters, crop for social, rotate/flip, text layers you drag, stickers, logo, undo/redo, export.
@@ -22,14 +23,14 @@ const FILTERS: Record<string, string> = {
   sunset: "sepia(.4) saturate(1.5) hue-rotate(-15deg)",
   fade: "contrast(.8) brightness(1.1) saturate(.8)",
 };
-const RATIOS: [string, string][] = [["orig", "Original"], ["1:1", "Post 1:1"], ["4:5", "Feed 4:5"], ["9:16", "Story 9:16"], ["16:9", "YouTube 16:9"]];
+const RATIOS: [string, keyof StudioText][] = [["orig", "original"], ["1:1", "post"], ["4:5", "feed"], ["9:16", "story"], ["16:9", "youtube"]];
 const PALETTE = ["#ffffff", "#1f2428", "#4bb8d0", "#e8622c", "#f5c842"];
 
 function initial(): State {
   return { adj: { ...DEFAULT_ADJ }, filter: "none", ratio: "orig", rotate: 0, flip: false, layers: [], stickers: [], logo: false };
 }
 
-export function Studio({ brandColors = [], save }: { brandColors?: string[]; save?: (f: FormData) => Promise<string> }) {
+export function Studio({ brandColors = [], save, t = STUDIO_EN }: { brandColors?: string[]; save?: (f: FormData) => Promise<string>; t?: StudioText }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [mode, setMode] = useState<"photo" | "video">("photo");
@@ -209,7 +210,7 @@ export function Studio({ brandColors = [], save }: { brandColors?: string[]; sav
     const v = video.current!, cv = canvas.current!;
     const types = ["video/mp4;codecs=avc1", "video/webm;codecs=vp9", "video/webm"];
     const mime = types.find((t) => typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(t));
-    if (!mime) throw new Error("This browser cannot export video. Try Chrome or Safari.");
+    if (!mime) throw new Error(t.noVideo);
     setSel(null);
     const stream = cv.captureStream(30);
     try {
@@ -231,15 +232,15 @@ export function Studio({ brandColors = [], save }: { brandColors?: string[]; sav
   };
 
   const doExport = async (target: "download" | "save", jpeg = true) => {
-    setBusy(true); setMsg(mode === "video" ? "Exporting video. This plays the clip once…" : "Exporting…");
+    setBusy(true); setMsg(mode === "video" ? t.exportingVideo : t.exporting);
     try {
       const f = mode === "video" ? await exportVideo() : await exportPhoto(jpeg);
       if (target === "download") {
         const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; a.click();
-        setMsg("Downloaded.");
+        setMsg(t.downloaded);
       } else if (save) {
         const fd = new FormData(); fd.append("file", f); await save(fd);
-        setMsg("Saved to your Files.");
+        setMsg(t.saved);
       }
     } catch (e) { setMsg((e as Error).message); }
     setBusy(false);
@@ -258,98 +259,98 @@ export function Studio({ brandColors = [], save }: { brandColors?: string[]; sav
   return (
     <div className="grid overflow-hidden rounded-2xl bg-[#15191c] text-[#e6eaec] lg:grid-cols-[200px_1fr_270px]">
       <div className="flex flex-wrap gap-1 bg-[#1d2226] p-3 lg:flex-col lg:flex-nowrap">
-        <span className="hidden px-2 pt-1 text-[11px] uppercase tracking-wider text-[#7d8a92] lg:block">Tools</span>
-        {[["adjust", "Adjust"], ["filters", "Filters"], ["crop", "Crop and rotate"], ["text", "Text"], ["stickers", "Stickers and logo"], ...(mode === "video" ? [["video", "Trim and speed"]] : [])].map(([k, l]) => (
+        <span className="hidden px-2 pt-1 text-[11px] uppercase tracking-wider text-[#7d8a92] lg:block">{t.tools}</span>
+        {[["adjust", t.adjust], ["filters", t.filters], ["crop", t.crop], ["text", t.text], ["stickers", t.stickers], ...(mode === "video" ? [["video", t.trim]] : [])].map(([k, l]) => (
           <button key={k} onClick={() => setTool(k)} className={`rounded-xl px-3 py-2 text-start text-sm font-semibold ${tool === k ? "bg-ink-3 text-white" : "text-[#cfd6da] hover:bg-ink-3"}`}>{l}</button>
         ))}
         <div className="mt-auto hidden gap-1 p-1 lg:flex">
-          <button onClick={undo} disabled={!hist.length} className="flex-1 rounded-lg bg-ink-3 py-1.5 text-xs font-bold disabled:opacity-40">Undo</button>
-          <button onClick={redo} disabled={!future.length} className="flex-1 rounded-lg bg-ink-3 py-1.5 text-xs font-bold disabled:opacity-40">Redo</button>
+          <button onClick={undo} disabled={!hist.length} className="flex-1 rounded-lg bg-ink-3 py-1.5 text-xs font-bold disabled:opacity-40">{t.undo}</button>
+          <button onClick={redo} disabled={!future.length} className="flex-1 rounded-lg bg-ink-3 py-1.5 text-xs font-bold disabled:opacity-40">{t.redo}</button>
         </div>
       </div>
 
       <div className="flex min-w-0 flex-col items-center justify-center gap-3 p-4" style={{ backgroundImage: "linear-gradient(45deg,#1b1f22 25%,transparent 25%),linear-gradient(-45deg,#1b1f22 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#1b1f22 75%),linear-gradient(-45deg,transparent 75%,#1b1f22 75%)", backgroundSize: "20px 20px" }}>
-        <canvas ref={canvas} className="max-h-[60vh] max-w-full touch-none rounded-md shadow-2xl" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} aria-label="Image being edited" />
+        <canvas ref={canvas} className="max-h-[60vh] max-w-full touch-none rounded-md shadow-2xl" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} aria-label={t.canvas} />
         <video ref={video} playsInline muted loop className="hidden" crossOrigin="anonymous" />
         <div className="flex flex-wrap justify-center gap-2">
-          <label className="btn-o btn-sm">Open photo or video<input type="file" accept="image/*,video/*" hidden onChange={(e) => onFile(e.target.files?.[0])} /></label>
-          <button className="btn btn-sm border border-[#3a4248] bg-ink-3 text-white" onPointerDown={() => setCompare(true)} onPointerUp={() => setCompare(false)} onPointerLeave={() => setCompare(false)}>Hold to compare</button>
-          <button className="btn btn-sm border border-[#3a4248] bg-ink-3 text-white" onClick={() => { commit(initial()); setSel(null); }}>Reset</button>
-          <button className="btn btn-sm border border-[#3a4248] bg-ink-3 text-white lg:hidden" onClick={undo}>Undo</button>
-          <button className="btn-t btn-sm" disabled={busy} onClick={() => doExport("download")}>Download</button>
-          {save && <button className="btn btn-sm bg-yellow text-ink" disabled={busy} onClick={() => doExport("save")}>Save to my Files</button>}
+          <label className="btn-o btn-sm">{t.open}<input type="file" accept="image/*,video/*" hidden onChange={(e) => onFile(e.target.files?.[0])} /></label>
+          <button className="btn btn-sm border border-[#3a4248] bg-ink-3 text-white" onPointerDown={() => setCompare(true)} onPointerUp={() => setCompare(false)} onPointerLeave={() => setCompare(false)}>{t.compare}</button>
+          <button className="btn btn-sm border border-[#3a4248] bg-ink-3 text-white" onClick={() => { commit(initial()); setSel(null); }}>{t.reset}</button>
+          <button className="btn btn-sm border border-[#3a4248] bg-ink-3 text-white lg:hidden" onClick={undo}>{t.undo}</button>
+          <button className="btn-t btn-sm" disabled={busy} onClick={() => doExport("download")}>{t.download}</button>
+          {save && <button className="btn btn-sm bg-yellow text-ink" disabled={busy} onClick={() => doExport("save")}>{t.saveFiles}</button>}
         </div>
         {msg && <p className="text-xs text-[#9aa6ad]">{msg}</p>}
       </div>
 
       <div className="flex flex-col gap-3 bg-[#1d2226] p-4 text-sm">
         {tool === "adjust" && (<>
-          {slider("brightness", "Brightness", 40, 160)}
-          {slider("contrast", "Contrast", 40, 160)}
-          {slider("saturation", "Saturation", 0, 200)}
-          {slider("warmth", "Warmth", -40, 40)}
-          {slider("hue", "Colour shift", -60, 60)}
-          {slider("vignette", "Vignette", 0, 80)}
-          {slider("blur", "Blur", 0, 10)}
-          <button className="btn btn-sm border border-[#3a4248] bg-ink-3 text-white" onClick={() => commit((s) => ({ ...s, adj: { brightness: 106, contrast: 112, saturation: 118, warmth: 6, blur: 0, vignette: 18, hue: 0 } }))}>Auto enhance</button>
+          {slider("brightness", t.brightness, 40, 160)}
+          {slider("contrast", t.contrast, 40, 160)}
+          {slider("saturation", t.saturation, 0, 200)}
+          {slider("warmth", t.warmth, -40, 40)}
+          {slider("hue", t.hue, -60, 60)}
+          {slider("vignette", t.vignette, 0, 80)}
+          {slider("blur", t.blur, 0, 10)}
+          <button className="btn btn-sm border border-[#3a4248] bg-ink-3 text-white" onClick={() => commit((s) => ({ ...s, adj: { brightness: 106, contrast: 112, saturation: 118, warmth: 6, blur: 0, vignette: 18, hue: 0 } }))}>{t.auto}</button>
         </>)}
         {tool === "filters" && (
           <div className="grid grid-cols-3 gap-1.5">
-            {Object.keys(FILTERS).map((f) => <button key={f} onClick={() => commit((s) => ({ ...s, filter: f }))} className={`${darkBtn(st.filter === f)} capitalize`}>{f === "none" ? "Original" : f}</button>)}
+            {Object.keys(FILTERS).map((f) => <button key={f} onClick={() => commit((s) => ({ ...s, filter: f }))} className={`${darkBtn(st.filter === f)} capitalize`}>{f === "none" ? t.original : f}</button>)}
           </div>
         )}
         {tool === "crop" && (<>
-          <p className="text-xs text-[#9aa6ad]">Pick the size for each platform.</p>
-          <div className="grid grid-cols-2 gap-1.5">{RATIOS.map(([k, l]) => <button key={k} onClick={() => commit((s) => ({ ...s, ratio: k }))} className={darkBtn(st.ratio === k)}>{l}</button>)}</div>
+          <p className="text-xs text-[#9aa6ad]">{t.pickSize}</p>
+          <div className="grid grid-cols-2 gap-1.5">{RATIOS.map(([k, l]) => <button key={k} onClick={() => commit((s) => ({ ...s, ratio: k }))} className={darkBtn(st.ratio === k)}>{t[l]}</button>)}</div>
           <div className="grid grid-cols-2 gap-1.5">
-            <button className={darkBtn(false)} onClick={() => commit((s) => ({ ...s, rotate: (s.rotate + 90) % 360 }))}>Rotate 90°</button>
-            <button className={darkBtn(st.flip)} onClick={() => commit((s) => ({ ...s, flip: !s.flip }))}>Flip</button>
+            <button className={darkBtn(false)} onClick={() => commit((s) => ({ ...s, rotate: (s.rotate + 90) % 360 }))}>{t.rotate}</button>
+            <button className={darkBtn(st.flip)} onClick={() => commit((s) => ({ ...s, flip: !s.flip }))}>{t.flip}</button>
           </div>
         </>)}
         {tool === "text" && (<>
-          <button className="btn-o btn-sm" onClick={() => { const id = Date.now(); commit((s) => ({ ...s, layers: [...s.layers, { id, text: "Your text", x: 0.5, y: 0.82, size: 0.07, color: "#ffffff", weight: 900, bg: false }] })); setSel(id); }}>Add text</button>
+          <button className="btn-o btn-sm" onClick={() => { const id = Date.now(); commit((s) => ({ ...s, layers: [...s.layers, { id, text: t.yourText, x: 0.5, y: 0.82, size: 0.07, color: "#ffffff", weight: 900, bg: false }] })); setSel(id); }}>{t.addText}</button>
           {selLayer ? (<>
-            <label className="text-xs font-semibold text-[#cfd6da]" htmlFor="ltext">Text</label>
+            <label className="text-xs font-semibold text-[#cfd6da]" htmlFor="ltext">{t.textLabel}</label>
             <input id="ltext" className="input border-[#3a4248] bg-[#15191c] text-white" value={selLayer.text} onFocus={() => setHist((h) => [...h, st])} onChange={(e) => updLayer({ text: e.target.value }, true)} />
-            <label className="text-xs font-semibold text-[#cfd6da]">Size
+            <label className="text-xs font-semibold text-[#cfd6da]">{t.size}
               <input type="range" min={2} max={20} value={Math.round(selLayer.size * 100)} onPointerDown={() => setHist((h) => [...h, st])} onChange={(e) => updLayer({ size: +e.target.value / 100 }, true)} className="w-full accent-teal" />
             </label>
-            <div className="flex flex-wrap gap-1.5">{colors.map((c) => <button key={c} aria-label={`Colour ${c}`} onClick={() => updLayer({ color: c })} className={`h-7 w-7 rounded-md border-2 ${selLayer.color === c ? "border-teal" : "border-[#3a4248]"}`} style={{ background: c }} />)}</div>
+            <div className="flex flex-wrap gap-1.5">{colors.map((c) => <button key={c} aria-label={`${t.colour} ${c}`} onClick={() => updLayer({ color: c })} className={`h-7 w-7 rounded-md border-2 ${selLayer.color === c ? "border-teal" : "border-[#3a4248]"}`} style={{ background: c }} />)}</div>
             <div className="grid grid-cols-3 gap-1.5">
-              {[[500, "Regular"], [700, "Bold"], [900, "Heavy"]].map(([w, l]) => <button key={w} className={darkBtn(selLayer.weight === w)} onClick={() => updLayer({ weight: w as number })}>{l}</button>)}
+              {[[500, t.regular], [700, t.bold], [900, t.heavy]].map(([w, l]) => <button key={w} className={darkBtn(selLayer.weight === w)} onClick={() => updLayer({ weight: w as number })}>{l}</button>)}
             </div>
-            <button className={darkBtn(selLayer.bg)} onClick={() => updLayer({ bg: !selLayer.bg })}>Label background</button>
-            <button className="text-xs font-bold text-bad" onClick={() => { commit((s) => ({ ...s, layers: s.layers.filter((l) => l.id !== sel) })); setSel(null); }}>Delete text</button>
-          </>) : <p className="text-xs text-[#9aa6ad]">Add text, then drag it on the picture. Click text to edit it.</p>}
+            <button className={darkBtn(selLayer.bg)} onClick={() => updLayer({ bg: !selLayer.bg })}>{t.labelBg}</button>
+            <button className="text-xs font-bold text-bad" onClick={() => { commit((s) => ({ ...s, layers: s.layers.filter((l) => l.id !== sel) })); setSel(null); }}>{t.deleteText}</button>
+          </>) : <p className="text-xs text-[#9aa6ad]">{t.textHint}</p>}
         </>)}
         {tool === "stickers" && (<>
           <div className="grid grid-cols-3 gap-1.5">
             {(["circle", "star", "badge"] as const).map((k) => (
-              <button key={k} className={`${darkBtn(false)} capitalize`} onClick={() => { const id = Date.now(); commit((s) => ({ ...s, stickers: [...s.stickers, { id, kind: k, x: 0.5, y: 0.4, size: 0.06, color: "#f5c842" }] })); setSel(-id); }}>{k}</button>
+              <button key={k} className={`${darkBtn(false)} capitalize`} onClick={() => { const id = Date.now(); commit((s) => ({ ...s, stickers: [...s.stickers, { id, kind: k, x: 0.5, y: 0.4, size: 0.06, color: "#f5c842" }] })); setSel(-id); }}>{t[k]}</button>
             ))}
           </div>
           {sel !== null && sel < 0 && (<>
             <div className="flex flex-wrap gap-1.5">{colors.map((c) => <button key={c} aria-label={`Colour ${c}`} onClick={() => commit((s) => ({ ...s, stickers: s.stickers.map((k) => (k.id === -sel ? { ...k, color: c } : k)) }))} className="h-7 w-7 rounded-md border-2 border-[#3a4248]" style={{ background: c }} />)}</div>
-            <label className="text-xs font-semibold text-[#cfd6da]">Size
+            <label className="text-xs font-semibold text-[#cfd6da]">{t.size}
               <input type="range" min={2} max={20} defaultValue={6} onPointerDown={() => setHist((h) => [...h, st])} onChange={(e) => live((s) => ({ ...s, stickers: s.stickers.map((k) => (k.id === -sel ? { ...k, size: +e.target.value / 100 } : k)) }))} className="w-full accent-teal" />
             </label>
-            <button className="text-start text-xs font-bold text-bad" onClick={() => { commit((s) => ({ ...s, stickers: s.stickers.filter((k) => k.id !== -sel) })); setSel(null); }}>Delete sticker</button>
+            <button className="text-start text-xs font-bold text-bad" onClick={() => { commit((s) => ({ ...s, stickers: s.stickers.filter((k) => k.id !== -sel) })); setSel(null); }}>{t.deleteSticker}</button>
           </>)}
-          <label className="flex items-center justify-between text-xs font-semibold text-[#cfd6da]">Shoshi logo in the corner
+          <label className="flex items-center justify-between text-xs font-semibold text-[#cfd6da]">{t.logo}
             <input type="checkbox" checked={st.logo} onChange={(e) => commit((s) => ({ ...s, logo: e.target.checked }))} className="accent-teal" />
           </label>
         </>)}
         {tool === "video" && mode === "video" && (<>
-          <p className="text-xs text-[#9aa6ad]">Clip {(duration * trim[0] / 100).toFixed(1)}s to {(duration * trim[1] / 100).toFixed(1)}s of {duration.toFixed(1)}s</p>
-          <label className="text-xs font-semibold text-[#cfd6da]">Start<input type="range" min={0} max={100} value={trim[0]} onChange={(e) => setTrim([Math.min(+e.target.value, trim[1] - 2), trim[1]])} className="w-full accent-yellow" /></label>
-          <label className="text-xs font-semibold text-[#cfd6da]">End<input type="range" min={0} max={100} value={trim[1]} onChange={(e) => setTrim([trim[0], Math.max(+e.target.value, trim[0] + 2)])} className="w-full accent-yellow" /></label>
-          <div className="relative h-8 rounded-md bg-[repeating-linear-gradient(90deg,#3a4a52_0_38px,#2f3c43_38px_40px)]">
+          <p className="text-xs text-[#9aa6ad]">{t.clip.replace("{a}", (duration * trim[0] / 100).toFixed(1)).replace("{b}", (duration * trim[1] / 100).toFixed(1)).replace("{d}", duration.toFixed(1))}</p>
+          <label className="text-xs font-semibold text-[#cfd6da]">{t.start}<input dir="ltr" type="range" min={0} max={100} value={trim[0]} onChange={(e) => setTrim([Math.min(+e.target.value, trim[1] - 2), trim[1]])} className="w-full accent-yellow" /></label>
+          <label className="text-xs font-semibold text-[#cfd6da]">{t.end}<input dir="ltr" type="range" min={0} max={100} value={trim[1]} onChange={(e) => setTrim([trim[0], Math.max(+e.target.value, trim[0] + 2)])} className="w-full accent-yellow" /></label>
+          <div dir="ltr" className="relative h-8 rounded-md bg-[repeating-linear-gradient(90deg,#3a4a52_0_38px,#2f3c43_38px_40px)]">
             <div className="absolute inset-y-0 rounded-md border-2 border-yellow bg-yellow/10" style={{ left: `${trim[0]}%`, right: `${100 - trim[1]}%` }} />
           </div>
           <div className="grid grid-cols-4 gap-1.5">{[0.5, 1, 1.5, 2].map((s) => <button key={s} className={darkBtn(speed === s)} onClick={() => setSpeed(s)}>{s}x</button>)}</div>
-          <p className="text-xs text-[#9aa6ad]">Filters, text and stickers are burned into the exported video.</p>
+          <p className="text-xs text-[#9aa6ad]">{t.burned}</p>
         </>)}
-        <p className="mt-auto text-[11px] text-[#7d8a92]">Tip: open a photo or video from your phone. Edits stay on your device until you save them.</p>
+        <p className="mt-auto text-[11px] text-[#7d8a92]">{t.tip}</p>
       </div>
     </div>
   );

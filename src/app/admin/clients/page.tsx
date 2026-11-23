@@ -27,7 +27,7 @@ export default async function Clients() {
                 const unpaid = c.invoices.filter((i) => i.status === "SENT" || i.status === "OVERDUE").reduce((a, i) => a + i.totalUsd, 0);
                 return (
                   <tr key={c.id} id={c.id} className="target:bg-yellow-l">
-                    <td><b>{c.company}</b><span className="block text-xs text-ink-2">{[c.industry, c.city].filter(Boolean).join(" · ")}</span></td>
+                    <td><Link href={`/admin/clients/${c.id}`} className="font-bold hover:text-orange">{c.company}</Link><span className="block text-xs text-ink-2">{[c.industry, c.city].filter(Boolean).join(" · ")}</span></td>
                     <td>{c.contact}{c.phone && <a className="block text-xs font-bold text-good" target="_blank" href={`https://wa.me/${c.phone.replace(/\D/g, "")}`}>{c.phone}</a>}</td>
                     <td>{c.subscriptions.map((s) => <span key={s.id} className="pill-t">{s.package.nameEn}</span>)}</td>
                     <td>{c.projects.map((p) => <Link key={p.id} href={`/admin/projects/${p.id}`} className="block text-xs font-semibold hover:text-orange">{p.title}</Link>)}</td>

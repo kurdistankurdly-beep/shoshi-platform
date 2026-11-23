@@ -29,7 +29,7 @@ export default async function Search({ searchParams }: { searchParams: Promise<{
       ["Projects", projects.map((p) => ({ href: `/admin/projects/${p.id}`, title: `${p.code} · ${p.title}`, sub: `${p.client.company} · ${PROJECT_STATUS_LABEL[p.status]}`, icon: "projects" }))],
       ["Tasks", tasks.map((t) => ({ href: t.projectId ? `/admin/projects/${t.projectId}` : "/admin/tasks", title: t.title, sub: `${TASK_STATUS_LABEL[t.status]}${t.project ? ` · ${t.project.title}` : ""}${t.dueAt ? ` · due ${day(t.dueAt)}` : ""}`, icon: "tasks" }))],
       ["Files", files.map((f) => ({ href: `/admin/projects/${f.projectId}`, title: f.name, sub: f.project?.title ?? "", icon: "files" }))],
-      ["Clients", clients.map((c) => ({ href: `/admin/clients#${c.id}`, title: c.company, sub: [c.contact, c.phone].filter(Boolean).join(" · "), icon: "clients" }))],
+      ["Clients", clients.map((c) => ({ href: `/admin/clients/${c.id}`, title: c.company, sub: [c.contact, c.phone].filter(Boolean).join(" · "), icon: "clients" }))],
       ["Invoices", invoices.map((i) => ({ href: `/invoice/${i.id}`, title: `${i.number} · ${usd(i.totalUsd)}`, sub: `${i.client.company} · ${i.status.toLowerCase()}`, icon: "invoices" }))],
       ["Sales leads", leads.map((l) => ({ href: "/admin/strategy", title: l.name, sub: [l.phone, l.service].filter(Boolean).join(" · "), icon: "strategy" }))],
     );
