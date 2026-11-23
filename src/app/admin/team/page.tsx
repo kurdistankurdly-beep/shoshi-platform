@@ -25,6 +25,7 @@ export default async function Team() {
   return (
     <>
       <PageHead title={t("Team")} sub={t("Roles, this month's work and pay.")}>
+        <Link href="/admin/team/reports" className="btn-ghost btn-sm">{t("Check-ins")}</Link>
         <Link href="/admin/team/hiring" className="btn-ghost btn-sm">{t("Hiring")}{newApps > 0 && <span className="pill-o ms-1">{newApps}</span>}</Link>
       </PageHead>
       <div className="grid gap-5 lg:grid-cols-[3fr_1fr]">

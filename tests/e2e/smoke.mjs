@@ -264,6 +264,16 @@ await v.p.click('button:has-text("Check out to me")'); await v.p.waitForTimeout(
 check(await v.p.locator("text=Aram has it.").count() || await v.p.locator("text=has it.").count(), "item page check-out failed");
 await v.p.click('button:has-text("I brought it back")'); await v.p.waitForTimeout(1200);
 check(await v.p.locator(".pill-g", { hasText: "Available" }).count(), "item page return failed");
+// End-of-day check-in: Aram writes one with a blocker
+await v.p.goto(BASE + "/admin");
+await v.p.fill("#day-report textarea[name=done]", "Filmed the gym promo B-roll");
+await v.p.fill("#day-report textarea[name=blockers]", "E2E blocker: drone battery is dead");
+await v.p.click('#day-report button:has-text("Send check-in")'); await v.p.waitForTimeout(1200);
+check(await v.p.locator("#day-report >> text=Have a good evening").count(), "check-in did not save");
+await o.p.goto(BASE + "/admin/team/reports");
+check(await o.p.locator("#checkins article", { hasText: "Aram" }).locator("text=drone battery is dead").count(), "owner does not see Aram's check-in");
+await o.p.goto(BASE + "/admin/notifications");
+check(await o.p.locator("text=Aram is stuck").count(), "blocker did not notify the owner");
 // My pay: Aram sees his own payslips only
 await v.p.goto(BASE + "/admin/pay");
 check((await v.p.locator("tbody tr").count()) >= 2 && await v.p.locator("text=$950").count(), "Aram's pay page does not list his salary");

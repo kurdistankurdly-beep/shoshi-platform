@@ -12,6 +12,8 @@ import { monthly, projectProfits } from "@/lib/finance";
 import { DAILY_CHECKLIST, ROLE_LABEL } from "@/lib/constants";
 import { usd } from "@/lib/format";
 import { getAdminT } from "@/lib/admin-i18n";
+import { DayReportForm } from "@/components/app/DayReportForm";
+import { startOfDay, suggestDone } from "@/lib/dayreport";
 
 export default async function AdminHome() {
   const user = await requireStaff();
@@ -19,11 +21,14 @@ export default async function AdminHome() {
   const { t, hours } = L;
   const today = new Date(); today.setHours(23, 59, 59);
   const admin = ADMIN_ROLES.includes(user.role);
-  const [myTasks, held, myGoals, weekLogs] = await Promise.all([
+  const dayStart = startOfDay();
+  const [myTasks, held, myGoals, weekLogs, report, finished] = await Promise.all([
     db.task.findMany({ where: { assigneeId: user.id, status: { not: "DONE" } }, include: { project: true, assignee: true }, orderBy: [{ dueAt: "asc" }] }),
     db.equipment.findMany({ where: { holderId: user.id } }),
     refreshAutoGoals().then(() => db.goal.findMany({ where: { ownerId: user.id } })),
     db.timeLog.findMany({ where: { userId: user.id, date: { gte: new Date(Date.now() - 7 * 864e5) } } }),
+    db.dayReport.findUnique({ where: { userId_day: { userId: user.id, day: dayStart } } }),
+    db.task.findMany({ where: { assigneeId: user.id, status: "DONE", completedAt: { gte: dayStart } }, select: { title: true }, orderBy: { completedAt: "asc" } }),
   ]);
   const todayTasks = myTasks.filter((t) => !t.dueAt || t.dueAt <= today);
   const later = myTasks.filter((t) => t.dueAt && t.dueAt > today);
@@ -142,6 +147,13 @@ export default async function AdminHome() {
         </div>
         <div className="grid content-start gap-4">
           {checklist.length > 0 && <div className="card"><div className="card-title">{t("Daily checklist")}</div><DailyChecklist items={checklist} userId={user.id} allDone={t("All done for today. Nice work.")} progress={t("{a} of {b} done")} /></div>}
+          {user.role !== "OWNER" && (
+            <DayReportForm
+              saved={!!report}
+              init={{ done: report?.done ?? suggestDone(finished, weekLogs.filter((l) => l.date >= dayStart).reduce((a, l) => a + l.minutes, 0), t("h")), blockers: report?.blockers ?? "", tomorrow: report?.tomorrow ?? "" }}
+              t={{ title: t("End of day check-in"), done: t("What I did today"), blockers: t("Stuck on anything?"), blockersPh: t("For example: waiting for the client's logo"), tomorrow: t("Tomorrow I will"), send: t("Send check-in"), update: t("Update"), sent: t("Sent") }}
+            />
+          )}
           <form action={logTime} className="card">
             <div className="card-title">{t("Log hours")} <span className="text-xs font-semibold text-ink-2">{t("{h} this week", { h: hours(weekMin) })}</span></div>
             <select name="taskId" className="input" aria-label={t("Task")}>

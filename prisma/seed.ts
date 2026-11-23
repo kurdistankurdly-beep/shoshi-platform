@@ -150,8 +150,13 @@ async function main() {
     ["Aram", event.id, 900], ["Shilan", event.id, 600],
     ["Rebaz", posts.id, 420],
   ];
-  for (const [who, projectId, minutes] of logs) {
-    await db.timeLog.create({ data: { userId: u[who].id, projectId, minutes, date: daysFromNow(-Math.floor(Math.random() * 10)) } });
+  // Spread over past work days (at most 6 hours a day), so nobody has 45 hours "today".
+  for (const [i, [who, projectId, minutes]] of logs.entries()) {
+    for (let left = minutes, d = 1 + (i % 3); left > 0; d++) {
+      const m = Math.min(left, 360);
+      await db.timeLog.create({ data: { userId: u[who].id, projectId, minutes: m, date: daysFromNow(-d) } });
+      left -= m;
+    }
   }
 
   // Review comments on the reel
@@ -340,6 +345,15 @@ async function main() {
       { userId: u.Hassan.id, title: "Nova Clinic invoice is 8 days late", href: "/admin/finance" },
     ],
   });
+
+  // End-of-day check-ins
+  const dayAt = (back: number) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - back); return d; };
+  await db.dayReport.createMany({ data: [
+    { userId: u["Aram"].id, day: dayAt(1), done: "✓ Shot the winter menu reel (12 clips)\n✓ Backed up cards to the NAS", tomorrow: "Product photos for Lana Cosmetics" },
+    { userId: u["Shilan"].id, day: dayAt(1), done: "✓ First cut of the gym promo\n✓ Color pass on two reels", blockers: "Waiting for the client's music choice for the gym promo", tomorrow: "Second cut once music is in" },
+    { userId: u["Karwan"].id, day: dayAt(1), done: "✓ Booking page for the clinic app\n✓ Fixed login on old Android phones", tomorrow: "Payment screen" },
+    { userId: u["Rebaz"].id, day: dayAt(0), done: "✓ Three post designs for Zagros Restaurant", tomorrow: "Menu cover" },
+  ] });
 
   // Careers: two open roles and one application waiting
   const photo = await db.opening.create({ data: {

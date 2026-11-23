@@ -49,7 +49,7 @@ export default async function Hiring() {
         <Link href="/careers" target="_blank" className="btn-ghost btn-sm">{t("See the careers page")}</Link>
       </PageHead>
       <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
-        <section className="card" id="applications">
+        <section className="card self-start" id="applications">
           <div className="card-title">{t("Applications")} {fresh > 0 && <span className="pill-o">{t("{n} new", { n: fresh })}</span>}</div>
           {!apps.length ? <p className="text-sm text-ink-2">{t("No applications yet. Share the careers page on Instagram.")}</p> : (
             <ul className="divide-y divide-line">
@@ -89,9 +89,8 @@ export default async function Hiring() {
             <ul className="divide-y divide-line">
               {openings.map((o) => (
                 <li key={o.id} className={`py-3 text-sm ${o.active ? "" : "opacity-60"}`}>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <b>{o.titleEn}</b>
-                    <span className="text-ink-2">· {t(JOB_KIND_LABEL[o.kind] ?? o.kind)} · {t("{n} applied", { n: o._count.applications })}</span>
+                  <div className="flex items-start gap-2">
+                    <div className="min-w-0 flex-1"><b>{o.titleEn}</b> <span className="text-ink-2">· {t(JOB_KIND_LABEL[o.kind] ?? o.kind)} · {t("{n} applied", { n: o._count.applications })}</span></div>
                     {!o.active && <span className="pill bg-line text-ink-2">{t("Hidden")}</span>}
                     <form action={toggleOpening} className="ms-auto"><input type="hidden" name="id" value={o.id} /><button className="text-xs font-bold text-orange-d hover:underline">{o.active ? t("Hide") : t("Show")}</button></form>
                   </div>
