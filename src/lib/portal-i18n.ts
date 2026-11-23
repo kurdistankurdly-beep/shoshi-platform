@@ -11,7 +11,7 @@ const en = {
     hi: "Hi", inProgress: (n: number) => `${n} project${n === 1 ? "" : "s"} in progress`, waiting: (n: number) => `${n} waiting for your approval`,
     newIdea: "Send a new idea", noProjects: "No projects yet. Send us an idea and we will start.", needsReview: "Needs your review", delivered: "Delivered", due: "Due",
     packages: "My packages", noPackage: "No monthly package.", seePackages: "See packages", perMonth: "/ month",
-    toPay: "To pay", nothingToPay: "Nothing to pay. Thank you.", late: "Late", payNow: "Pay now",
+    nextShoot: "Next shoot", noShoot: "No shoot booked.", bookShoot: "Book a shoot", toPay: "To pay", nothingToPay: "Nothing to pay. Thank you.", late: "Late", payNow: "Pay now",
     points: "Loyalty points", pointsNote: "You earn 1 point for every $10. 500 points = a free reel.",
   },
   project: {
@@ -60,7 +60,7 @@ const en = {
   auth: {
     login: "Log in", loginSub: "Clients and Shoshi team use the same login.", email: "Email", password: "Password", loggingIn: "Logging in…",
     newClient: "New client?", createLink: "Create an account", regTitle: "Create a client account", regSub: "Send ideas, follow your projects and edit your photos and videos.",
-    name: "Your name", company: "Company or brand", phone: "Phone or WhatsApp", pw8: "Password (8+ characters)", creating: "Creating…", create: "Create account", already: "Already have one?",
+    forgot: "Forgot your password?", askUs: "Message us on WhatsApp", forgotMsg: "Hello Shoshi, I forgot my portal password. My email is: ", name: "Your name", company: "Company or brand", phone: "Phone or WhatsApp", pw8: "Password (8+ characters)", creating: "Creating…", create: "Create account", already: "Already have one?",
   },
 };
 
@@ -74,7 +74,7 @@ const ku: PortalDict = {
     hi: "سڵاو", inProgress: (n) => `${n} پرۆژە لە کاردایە`, waiting: (n) => `${n} چاوەڕێی ڕەزامەندی تۆیە`,
     newIdea: "بیرۆکەیەکی نوێ بنێرە", noProjects: "هێشتا پرۆژە نییە. بیرۆکەیەکمان بۆ بنێرە و دەست پێدەکەین.", needsReview: "پێویستی بە پێداچوونەوەی تۆیە", delivered: "ڕادەستکرا", due: "کۆتا وادە",
     packages: "پاکێجەکانم", noPackage: "پاکێجی مانگانەت نییە.", seePackages: "پاکێجەکان ببینە", perMonth: "/ مانگ",
-    toPay: "بۆ پارەدان", nothingToPay: "هیچ پارەیەک نەماوە. سوپاس.", late: "دواکەوتوو", payNow: "ئێستا پارە بدە",
+    nextShoot: "وێنەگرتنی داهاتوو", noShoot: "هیچ وێنەگرتنێک حجز نەکراوە.", bookShoot: "حجزکردنی وێنەگرتن", toPay: "بۆ پارەدان", nothingToPay: "هیچ پارەیەک نەماوە. سوپاس.", late: "دواکەوتوو", payNow: "ئێستا پارە بدە",
     points: "خاڵی دڵسۆزی", pointsNote: "بۆ هەر ١٠ دۆلار ١ خاڵ وەردەگریت. ٥٠٠ خاڵ = ڕیڵێکی بەخۆڕایی.",
   },
   project: {
@@ -123,7 +123,7 @@ const ku: PortalDict = {
   auth: {
     login: "چوونەژوورەوە", loginSub: "کڕیاران و تیمی شۆشی هەمان چوونەژوورەوە بەکاردەهێنن.", email: "ئیمەیڵ", password: "وشەی نهێنی", loggingIn: "چوونەژوورەوە…",
     newClient: "کڕیاری نوێیت؟", createLink: "هەژمارێک دروست بکە", regTitle: "دروستکردنی هەژماری کڕیار", regSub: "بیرۆکە بنێرە، پرۆژەکانت بەدوادا بچۆ و وێنە و ڤیدیۆکانت دەستکاری بکە.",
-    name: "ناوت", company: "کۆمپانیا یان براند", phone: "مۆبایل یان واتسئاپ", pw8: "وشەی نهێنی (٨+ پیت)", creating: "دروست دەکرێت…", create: "دروستکردنی هەژمار", already: "پێشتر هەژمارت هەیە؟",
+    forgot: "وشەی نهێنیت لەبیرچووە؟", askUs: "لە واتسئاپ نامەمان بۆ بنێرە", forgotMsg: "سڵاو شۆشی، وشەی نهێنی پۆرتاڵەکەمم لەبیرچووە. ئیمەیڵەکەم: ", name: "ناوت", company: "کۆمپانیا یان براند", phone: "مۆبایل یان واتسئاپ", pw8: "وشەی نهێنی (٨+ پیت)", creating: "دروست دەکرێت…", create: "دروستکردنی هەژمار", already: "پێشتر هەژمارت هەیە؟",
   },
 };
 
@@ -135,7 +135,7 @@ const ar: PortalDict = {
     hi: "مرحباً", inProgress: (n) => `${n} مشروع قيد التنفيذ`, waiting: (n) => `${n} بانتظار موافقتك`,
     newIdea: "أرسل فكرة جديدة", noProjects: "لا توجد مشاريع بعد. أرسل لنا فكرة وسنبدأ.", needsReview: "يحتاج مراجعتك", delivered: "تم التسليم", due: "الموعد",
     packages: "باقاتي", noPackage: "لا توجد باقة شهرية.", seePackages: "شاهد الباقات", perMonth: "/ شهر",
-    toPay: "للدفع", nothingToPay: "لا يوجد ما تدفعه. شكراً لك.", late: "متأخر", payNow: "ادفع الآن",
+    nextShoot: "التصوير القادم", noShoot: "لا يوجد تصوير محجوز.", bookShoot: "احجز تصويراً", toPay: "للدفع", nothingToPay: "لا يوجد ما تدفعه. شكراً لك.", late: "متأخر", payNow: "ادفع الآن",
     points: "نقاط الولاء", pointsNote: "تحصل على نقطة لكل 10 دولار. 500 نقطة = ريلز مجاني.",
   },
   project: {
@@ -184,7 +184,7 @@ const ar: PortalDict = {
   auth: {
     login: "تسجيل الدخول", loginSub: "العملاء وفريق شوشي يستخدمون نفس صفحة الدخول.", email: "البريد الإلكتروني", password: "كلمة المرور", loggingIn: "جارٍ الدخول…",
     newClient: "عميل جديد؟", createLink: "أنشئ حساباً", regTitle: "إنشاء حساب عميل", regSub: "أرسل أفكارك، وتابع مشاريعك، وعدّل صورك وفيديوهاتك.",
-    name: "اسمك", company: "الشركة أو العلامة", phone: "الهاتف أو واتساب", pw8: "كلمة المرور (8 أحرف أو أكثر)", creating: "جارٍ الإنشاء…", create: "إنشاء الحساب", already: "لديك حساب؟",
+    forgot: "نسيت كلمة المرور؟", askUs: "راسلنا على واتساب", forgotMsg: "مرحباً شوشي، نسيت كلمة مرور البوابة. بريدي هو: ", name: "اسمك", company: "الشركة أو العلامة", phone: "الهاتف أو واتساب", pw8: "كلمة المرور (8 أحرف أو أكثر)", creating: "جارٍ الإنشاء…", create: "إنشاء الحساب", already: "لديك حساب؟",
   },
 };
 

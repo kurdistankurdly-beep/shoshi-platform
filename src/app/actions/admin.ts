@@ -645,3 +645,14 @@ export async function answerShoot(form: FormData) {
   revalidatePath("/admin/calendar");
   revalidatePath("/admin");
 }
+
+/** Owner makes a new password for a team member who forgot theirs. Returns it once, to send by WhatsApp. */
+export async function staffPassword(_: FormState, form: FormData): Promise<FormState> {
+  const me = await requireUser(["OWNER"]);
+  const u = await db.user.findUniqueOrThrow({ where: { id: s(form, "id") } });
+  if (u.role === "CLIENT" || u.role === "OWNER") return { error: (await getAdminT()).t("This email already has an account.") };
+  const password = tempPassword();
+  await db.user.update({ where: { id: u.id }, data: { passwordHash: await hashPassword(password) } });
+  await logActivity(me.id, k("Made a new password for {name}"), { name: u.name }, "/admin/team");
+  return { ok: `${u.email}|${password}` };
+}

@@ -6,6 +6,7 @@ import { createStaff, updateStaff } from "@/app/actions/admin";
 import { ROLE_LABEL } from "@/lib/constants";
 import { usd } from "@/lib/format";
 import { getAdminT } from "@/lib/admin-i18n";
+import { StaffPassword } from "./StaffPassword";
 
 export const metadata = { title: "Team" };
 
@@ -48,6 +49,10 @@ export default async function Team() {
                             <label className="flex items-center gap-1"><input type="checkbox" name="showOnSite" defaultChecked={u.showOnSite} /> {t("On website")}</label>
                             <Submit className="btn-k btn-sm">{t("Save")}</Submit>
                           </form>
+                        )}
+                        {u.role !== "OWNER" && (
+                          <StaffPassword id={u.id} phone={u.phone} site={process.env.SITE_URL ?? "http://localhost:3000"}
+                            t={{ button: t("Forgot password? Make a new one"), once: t("Shown only once."), wa: t("Send by WhatsApp"), msg: t("Hello {name}! Your new Shoshi password.\nOpen: {site}/login\nEmail: {email}\nPassword: {password}\nPlease change it in \"My profile\".", { name: u.name }) }} />
                         )}
                       </td>
                     )}

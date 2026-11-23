@@ -24,7 +24,14 @@ cp .env.example .env     # set AUTH_SECRET (openssl rand -base64 32), POSTGRES_P
 docker compose up -d     # builds the app, starts PostgreSQL, creates the tables
 ```
 
-Put a web server with HTTPS (Caddy or Nginx) in front of port 3000. Uploaded files and the database live in Docker volumes, so back them up.
+Put a web server with HTTPS (Caddy or Nginx) in front of port 3000. Uploaded files and the database live in Docker volumes.
+Set `SHOSHI_PHONE` and `SHOSHI_EMAIL` to the real WhatsApp number and email; they show on the website and invoices.
+
+Backups: the `backup` service saves the database every night into `./backups` (kept 14 days) and the uploaded files (kept 3 days). Copy that folder somewhere else (Google Drive, a USB disk) now and then. To restore the database:
+
+```bash
+docker compose exec -T db pg_restore -U shoshi -d shoshi --clean --if-exists < backups/shoshi-2026-11-23.dump
+```
 Set `SEED_DEMO=1` only on a test server to load the demo data.
 The image is about 0.7 GB and holds only what the server needs. `SITE_URL` and `MAX_UPLOAD_MB` are built into it, so run `docker compose up -d --build` after changing them.
 

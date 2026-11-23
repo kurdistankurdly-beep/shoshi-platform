@@ -21,7 +21,7 @@ export async function TaskCard({ t, showWho = false }: { t: T; showWho?: boolean
         {(t.priority === "HIGH" || t.priority === "URGENT") && <span className={t.priority === "URGENT" ? "pill-r" : "pill-o"}>{tr(PRIORITY_LABEL[t.priority])}</span>}
       </div>
       {t.details && <p className="mt-1 text-xs text-ink-2">{t.details}</p>}
-      {t.location && <p className="mt-1 text-xs text-ink-2">{tr("Location: {p}", { p: t.location })}</p>}
+      {t.location && <p className="mt-1 text-xs text-ink-2"><a className="hover:text-teal-d hover:underline" target="_blank" rel="noopener" href={/^https?:\/\//.test(t.location) ? t.location : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.location)}`}>{tr("Location: {p}", { p: t.location })} ↗</a></p>}
       {list.length > 0 && (
         <div className="mt-2 space-y-1">
           {list.map((c, i) => (

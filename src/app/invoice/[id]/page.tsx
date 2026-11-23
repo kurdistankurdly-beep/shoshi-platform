@@ -5,6 +5,7 @@ import { iqd, usd } from "@/lib/format";
 import { getAdminT } from "@/lib/admin-i18n";
 import { INVOICE_STATUS_LABEL } from "@/lib/constants";
 import { PrintButton } from "./PrintButton";
+import { CONTACT } from "@/lib/contact";
 
 export const metadata = { title: "Invoice", robots: { index: false } };
 
@@ -42,7 +43,7 @@ export default async function InvoicePrint({ params }: { params: Promise<{ id: s
             <div className="text-xs font-bold uppercase tracking-wide text-ink-2">{t("From")}</div>
             <b>{t("Shoshi Production and Dev")}</b>
             <p>{t("Erbil, Kurdistan Region, Iraq")}</p>
-            <p dir="ltr" className="text-start">+964 750 000 0000 · hello@shoshi.iq</p>
+            <p dir="ltr" className="text-start">{CONTACT.phone} · {CONTACT.email}</p>
           </div>
           <div>
             <div className="text-xs font-bold uppercase tracking-wide text-ink-2">{t("Bill to")}</div>

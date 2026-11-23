@@ -687,6 +687,12 @@ const T: Record<string, [string, string]> = {
   "{n} invoices sent this month, {amount} in total.": ["{n} پسوولە ئەم مانگە نێردرا، کۆی گشتی {amount}.", "{n} فواتير أُرسلت هذا الشهر، بإجمالي {amount}."],
   "{p} vs last month": ["{p} بەراورد بە مانگی ڕابردوو", "{p} مقارنة بالشهر الماضي"],
 
+  // Staff password
+  "Forgot password? Make a new one": ["وشەی نهێنی لەبیرچووە؟ نوێیەک دروست بکە", "نسي كلمة المرور؟ أنشئ واحدة جديدة"],
+  "Shown only once.": ["تەنها یەک جار پیشان دەدرێت.", "تظهر مرة واحدة فقط."],
+  "Made a new password for {name}": ["وشەی نهێنی نوێ بۆ {name} دروست کرا", "أُنشئت كلمة مرور جديدة لـ {name}"],
+  "Hello {name}! Your new Shoshi password.\nOpen: {site}/login\nEmail: {email}\nPassword: {password}\nPlease change it in \"My profile\".": ["سڵاو {name}! وشەی نهێنی نوێی شۆشی.\nبکەرەوە: {site}/login\nئیمەیڵ: {email}\nوشەی نهێنی: {password}\nتکایە لە «پرۆفایلەکەم» بیگۆڕە.", "مرحباً {name}! كلمة مرور شوشي الجديدة.\nافتح: {site}/login\nالبريد: {email}\nكلمة المرور: {password}\nيرجى تغييرها في «ملفي الشخصي»."],
+
   // Catalog
   "Client reviews": ["هەڵسەنگاندنی کڕیاران", "تقييمات العملاء"],
   "Clients rate a project when it is delivered. Approved reviews show on the home page (best 3).": ["کڕیاران دوای ڕادەستکردنی پرۆژە هەڵیدەسەنگێنن. هەڵسەنگاندنە پەسەندکراوەکان لە پەڕەی سەرەکی پیشان دەدرێن (باشترین ٣).", "يقيّم العملاء المشروع عند تسليمه. تظهر التقييمات المعتمدة في الصفحة الرئيسية (أفضل 3)."],

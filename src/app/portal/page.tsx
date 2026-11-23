@@ -10,10 +10,11 @@ export default async function PortalHome() {
   const user = await requireClient();
   const { p: t, locale } = await getPortalDict();
   const h = t.home;
-  const [projects, invoices, subs] = await Promise.all([
+  const [projects, invoices, subs, shoot] = await Promise.all([
     db.project.findMany({ where: { clientId: user.client.id, status: { not: "CANCELLED" } }, orderBy: [{ status: "asc" }, { dueDate: "asc" }] }),
     db.invoice.findMany({ where: { clientId: user.client.id, status: { in: ["SENT", "OVERDUE"] } }, orderBy: { dueAt: "asc" } }),
     db.subscription.findMany({ where: { clientId: user.client.id, active: true }, include: { package: true } }),
+    db.shootRequest.findFirst({ where: { clientId: user.client.id, status: { in: ["REQUESTED", "CONFIRMED"] }, start: { gte: new Date() } }, orderBy: { start: "asc" } }),
   ]);
   const review = projects.filter((p) => p.status === "REVIEW");
   const active = projects.filter((p) => p.status !== "DELIVERED");
@@ -44,6 +45,13 @@ export default async function PortalHome() {
           ))}
         </div>
         <div className="grid content-start gap-4">
+          <div className="card">
+            <div className="card-title">{h.nextShoot} {shoot && <span className={shoot.status === "CONFIRMED" ? "pill-g" : "pill-y"}>{t.shoot.status[shoot.status as "CONFIRMED" | "REQUESTED"]}</span>}</div>
+            {shoot ? (
+              <p className="text-sm"><b>{dateIn(locale, shoot.start, { weekday: "long", day: "numeric", month: "long" })}</b> · <span className="num">{String(shoot.start.getHours()).padStart(2, "0")}:00</span><span className="block text-ink-2">{shoot.location}</span></p>
+            ) : <p className="text-sm text-ink-2">{h.noShoot}</p>}
+            <Link href="/portal/shoots" className="btn-ghost btn-sm mt-3">{h.bookShoot}</Link>
+          </div>
           <div className="card">
             <div className="card-title">{h.packages}</div>
             {subs.length === 0 ? <p className="text-sm text-ink-2">{h.noPackage} <Link href="/packages" className="font-bold text-orange">{h.seePackages}</Link></p> :

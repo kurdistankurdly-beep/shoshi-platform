@@ -1,5 +1,6 @@
 import { getDict } from "@/lib/i18n";
 import { ContactForm } from "./ContactForm";
+import { CONTACT, shoshiWhatsApp } from "@/lib/contact";
 
 export const metadata = { title: "Contact", description: "Call, WhatsApp or write to Shoshi in Erbil. We answer within one working day." };
 
@@ -16,13 +17,13 @@ export default async function Contact() {
       <aside className="flex flex-col gap-4">
         <div className="card">
           <h2 className="card-title">WhatsApp</h2>
-          <a className="btn-o w-full justify-center" href="https://wa.me/9647500000000" dir="ltr">+964 750 000 0000</a>
+          <a className="btn-o w-full justify-center" href={shoshiWhatsApp()} dir="ltr">{CONTACT.phone}</a>
         </div>
         <div className="card">
           <h2 className="card-title">{m.visit}</h2>
-          <p>Erbil, Kurdistan Region</p>
+          <p>{m.address}</p>
           <p className="text-ink-2">{m.hours}</p>
-          <p className="mt-2" dir="ltr"><a className="font-semibold text-teal-d" href="mailto:hello@shoshi.iq">hello@shoshi.iq</a></p>
+          <p className="mt-2" dir="ltr"><a className="font-semibold text-teal-d" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></p>
         </div>
       </aside>
     </div>

@@ -35,10 +35,37 @@ services:
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-50}
       SEED_DEMO: ${SEED_DEMO:-0}
       SHOW_DEMO_LOGINS: ${SEED_DEMO:-0}
+      SHOSHI_PHONE: ${SHOSHI_PHONE:-+964 750 000 0000}
+      SHOSHI_EMAIL: ${SHOSHI_EMAIL:-hello@shoshi.iq}
     ports:
       - "3000:3000"
     volumes:
       - files:/data
+
+  # Nightly backup: the database (kept 14 days) and uploaded files (kept 3 days), into ./backups
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    volumes:
+      - ./backups:/backups
+      - files:/data:ro
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        while true; do
+          d=$$(date +%F)
+          pg_dump -h db -U shoshi -Fc shoshi > /backups/shoshi-$$d.dump && echo "database saved $$d"
+          tar czf /backups/files-$$d.tgz -C /data . && echo "files saved $$d"
+          find /backups -name 'shoshi-*.dump' -mtime +14 -delete
+          find /backups -name 'files-*.tgz' -mtime +3 -delete
+          sleep 86400
+        done
 
 volumes:
   db:

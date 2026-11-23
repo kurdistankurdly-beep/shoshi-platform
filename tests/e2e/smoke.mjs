@@ -110,6 +110,19 @@ await o.p.goto(BASE + "/admin/finance"); await o.p.click('a:has-text("Monthly re
 check(await o.p.locator("text=Top clients").count() && await o.p.locator("text=Lana Café").count(), "monthly report is missing its sections");
 await o.p.goto(BASE + "/admin/activity");
 check(await o.p.locator("text=/Recorded \\d+ salaries for/").count() && await o.p.locator("text=/Marked invoice .* paid/").count(), "activity log is missing the salary run or the paid invoice");
+
+// The owner makes a new password for a team member who forgot theirs; it works at once
+await o.p.goto(BASE + "/admin/team");
+await o.p.locator("tr", { hasText: "karwan@shoshi.local" }).locator('button:has-text("Forgot password?")').click(); await o.p.waitForTimeout(1500);
+const karwanPw = (await o.p.locator("tr", { hasText: "karwan@shoshi.local" }).locator("b.num").textContent())?.trim();
+check(/^[a-z]+-\d{4}-[a-z]+$/.test(karwanPw ?? ""), `staff password reset did not show a new password (${karwanPw})`);
+{
+  const kc = await b.newContext(); const kp2 = await kc.newPage();
+  await kp2.goto(BASE + "/login"); await kp2.fill("#email", "karwan@shoshi.local"); await kp2.fill("#password", karwanPw ?? "");
+  await Promise.all([kp2.waitForURL(/\/admin/, { timeout: 8000 }).catch(() => {}), kp2.click('button:has-text("Log in")')]);
+  check(/\/admin/.test(kp2.url()), "team member cannot log in with the new password");
+  await kc.close();
+}
 const csv = await o.p.request.get(BASE + "/admin/finance/export?type=transactions");
 check(csv.ok() && (await csv.text()).includes("Amount USD"), "CSV export failed");
 await o.p.goto(BASE + "/admin/strategy");

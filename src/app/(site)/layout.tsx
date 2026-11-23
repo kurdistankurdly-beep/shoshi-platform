@@ -4,6 +4,7 @@ import { LangSwitch } from "@/components/LangSwitch";
 import { getDict, isRtl } from "@/lib/i18n";
 import { getSession } from "@/lib/auth";
 import { InstallButton } from "@/components/app/InstallButton";
+import { CONTACT, shoshiWhatsApp } from "@/lib/contact";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const { t, locale } = await getDict();
@@ -38,9 +39,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           <div><Logo white h={40} /><p className="mt-3 max-w-xs">{t.footer}</p></div>
           <div>
             <b className="text-white">{t.contact}</b>
-            <p className="mt-2">WhatsApp: +964 750 000 0000</p>
-            <p>hello@shoshi.iq</p>
-            <p>Erbil, Kurdistan Region</p>
+            <p className="mt-2" dir="ltr">WhatsApp: {CONTACT.phone}</p>
+            <p dir="ltr">{CONTACT.email}</p>
+            <p>{t.more.address}</p>
           </div>
           <div className="flex flex-col gap-1">
             <Link href="/packages">{t.nav.packages}</Link>
@@ -53,7 +54,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           </div>
         </div>
       </footer>
-      <a href="https://wa.me/9647500000000" className="fixed bottom-5 end-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25d366] text-white shadow-lg" aria-label="WhatsApp">
+      <a href={shoshiWhatsApp()} className="fixed bottom-5 end-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25d366] text-white shadow-lg" aria-label="WhatsApp">
         <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>
       </a>
     </div>
