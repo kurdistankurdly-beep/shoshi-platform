@@ -30,9 +30,9 @@ export function Shell({
     </>
   );
   return (
-    <div dir={dir} className="grid min-h-screen md:grid-cols-[240px_1fr]">
+    <div dir={dir} className="grid min-h-screen md:grid-cols-[240px_1fr] print:block">
       {/* Desktop sidebar */}
-      <div className="hidden bg-ink md:block">
+      <div className="hidden bg-ink md:block print:hidden">
       <aside className="sticky top-0 flex h-screen flex-col overflow-y-auto p-4 text-white">
         <div className="mb-5 px-2"><Logo white h={38} href={home} /></div>
         <div className="mb-3 px-2 text-xs text-[#9aa6ad]"><strong className="block text-sm text-white">{who}</strong>{role}</div>
@@ -64,7 +64,7 @@ export function Shell({
       </div>
 
       {/* Phone top bar */}
-      <header className="sticky top-0 z-30 flex items-center gap-3 bg-ink px-4 py-2.5 text-white md:hidden">
+      <header className="sticky top-0 z-30 flex items-center gap-3 bg-ink px-4 py-2.5 text-white md:hidden print:hidden">
         <Logo white h={30} href={home} />
         <span className="min-w-0 flex-1 truncate text-sm font-semibold text-[#cfd6da]">{who}</span>
         {search && <Link href={search} className="rounded-full p-2 hover:bg-ink-3" aria-label={text.search ?? "Search"}><Icon name="search" /></Link>}
@@ -74,7 +74,7 @@ export function Shell({
         </Link>
       </header>
 
-      <main className="min-w-0 bg-panel px-4 pb-28 pt-5 md:px-8 md:py-6">{children}</main>
+      <main className="min-w-0 bg-panel px-4 pb-28 pt-5 md:px-8 md:py-6 print:bg-white print:p-0">{children}</main>
       <MobileTabs tabs={tabs} nav={nav} extra={extras} more={text.more} />
     </div>
   );

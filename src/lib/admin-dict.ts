@@ -860,6 +860,24 @@ const T: Record<string, [string, string]> = {
   "Counted by hand": ["بە دەست دەژمێردرێت", "يُحسب يدوياً"],
   "Counts itself: {what}": ["خۆی دەژمێرێت: {what}", "يُحسب تلقائياً: {what}"],
 
+  // Equipment QR
+  "has it.": ["لای ئەوە.", "معه."],
+  "I take it": ["من دەیبەم", "سآخذه"],
+  "Bring it back by": ["بیگەڕێنەوە تا", "أعده قبل"],
+  "Tonight 8 PM": ["ئەمشەو کاتژمێر 8", "الليلة الساعة 8"],
+  "Tomorrow noon": ["سبەی نیوەڕۆ", "غداً ظهراً"],
+  "In 2 days": ["دوای 2 ڕۆژ", "بعد يومين"],
+  "Check out to me": ["بە ناوی منەوە دەری بهێنە", "سجّله باسمي"],
+  "I brought it back": ["گەڕاندمەوە", "أعدته"],
+  "Something is wrong with it": ["شتێکی تێکچووە", "فيه مشكلة"],
+  "What is broken? (for example: battery does not charge)": ["چی تێکچووە؟ (بۆ نموونە: پاتری شەحن نابێت)", "ما المعطل؟ (مثلاً: البطارية لا تشحن)"],
+  "What is broken?": ["چی تێکچووە؟", "ما المعطل؟"],
+  "Booked": ["حجزکراوە", "محجوز"],
+  "Print QR labels": ["چاپکردنی لیبڵی QR", "طباعة ملصقات QR"],
+  "Print on sticker paper and put one on each item. Scan with the phone camera to check it out or back in.": ["لەسەر کاغەزی ستیکەر چاپی بکە و یەکێک بخە سەر هەر ئامێرێک. بە کامێرای مۆبایل سکانی بکە بۆ دەرهێنان یان گەڕاندنەوە.", "اطبعها على ورق ملصقات وضع واحداً على كل قطعة. امسحها بكاميرا الهاتف لتسجيل الأخذ أو الإرجاع."],
+  "Print": ["چاپکردن", "طباعة"],
+  "{name} needs repair (reported by {who})": ["{name} پێویستی بە چاککردنەوەیە ({who} ئاگاداری کردەوە)", "{name} يحتاج إصلاحاً (أبلغ عنه {who})"],
+
   // Catalog
   "Client reviews": ["هەڵسەنگاندنی کڕیاران", "تقييمات العملاء"],
   "Clients rate a project when it is delivered. Approved reviews show on the home page (best 3).": ["کڕیاران دوای ڕادەستکردنی پرۆژە هەڵیدەسەنگێنن. هەڵسەنگاندنە پەسەندکراوەکان لە پەڕەی سەرەکی پیشان دەدرێن (باشترین ٣).", "يقيّم العملاء المشروع عند تسليمه. تظهر التقييمات المعتمدة في الصفحة الرئيسية (أفضل 3)."],

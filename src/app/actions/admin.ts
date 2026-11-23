@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import type { Role, Side, TaskStatus, LeadStage, Priority, GoalStatus, InvoiceStatus, PostStatus } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requireStaff, requireAdmin, requireUser, hashPassword, ADMIN_ROLES } from "@/lib/auth";
-import { msg, notify } from "@/lib/notify";
+import { msg, notify, notifyRoles } from "@/lib/notify";
 import { k } from "@/lib/admin-dict";
 import { saveUpload } from "@/lib/storage";
 import { INVOICE_STATUS_LABEL, ROLE_LABEL, STAGES } from "@/lib/constants";
@@ -445,8 +445,12 @@ export async function equipmentAction(form: FormData) {
   const act = s(form, "act");
   if (act === "out") await db.equipment.update({ where: { id }, data: { status: "CHECKED_OUT", holderId: opt(form, "holderId") ?? me.id, returnBy: date(form, "returnBy") } });
   if (act === "in") await db.equipment.update({ where: { id }, data: { status: "AVAILABLE", holderId: null, returnBy: null } });
-  if (act === "repair") await db.equipment.update({ where: { id }, data: { status: "REPAIR", holderId: null, notes: opt(form, "notes") } });
+  if (act === "repair") {
+    const e = await db.equipment.update({ where: { id }, data: { status: "REPAIR", holderId: null, returnBy: null, notes: opt(form, "notes") } });
+    await notifyRoles(["OWNER", "MANAGER"], msg(k("{name} needs repair (reported by {who})"), { name: e.name, who: me.name }), `/admin/equipment/${id}`, e.notes ?? undefined);
+  }
   revalidatePath("/admin/equipment");
+  revalidatePath(`/admin/equipment/${id}`);
 }
 
 /* ---------------- Team ---------------- */

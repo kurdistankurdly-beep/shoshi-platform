@@ -31,7 +31,7 @@ export function MobileTabs({ tabs, nav, extra, more = "More" }: { tabs: NavItem[
           </div>
         </div>
       )}
-      <nav className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-ink-3 bg-ink pb-[env(safe-area-inset-bottom)] text-[11px] font-semibold text-[#9aa6ad] md:hidden" aria-label="Main">
+      <nav className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 print:hidden border-t border-ink-3 bg-ink pb-[env(safe-area-inset-bottom)] text-[11px] font-semibold text-[#9aa6ad] md:hidden" aria-label="Main">
         {tabs.map((t) => {
           const on = isOn(path, t.href);
           return (

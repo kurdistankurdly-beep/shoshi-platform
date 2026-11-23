@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireStaff, ADMIN_ROLES } from "@/lib/auth";
 import { PageHead } from "@/components/app/Shell";
@@ -28,7 +29,9 @@ export default async function Equipment() {
   const total = items.reduce((a, e) => a + e.valueUsd, 0);
   return (
     <>
-      <PageHead title={t("Equipment")} sub={t("{n} items · {v} total value · {a} available now", { n: items.length, v: usd(total), a: items.filter((e) => e.status === "AVAILABLE").length })} />
+      <PageHead title={t("Equipment")} sub={t("{n} items · {v} total value · {a} available now", { n: items.length, v: usd(total), a: items.filter((e) => e.status === "AVAILABLE").length })}>
+        {admin && <Link href="/admin/equipment/labels" className="btn-ghost btn-sm">{t("Print QR labels")}</Link>}
+      </PageHead>
       <div className="grid gap-5 lg:grid-cols-[3fr_1fr]">
         <div className="card overflow-x-auto">
           <table className="tbl">
@@ -36,7 +39,7 @@ export default async function Equipment() {
             <tbody>
               {items.map((e) => (
                 <tr key={e.id}>
-                  <td><b>{e.name}</b>{e.notes && <span className="block text-xs text-ink-2">{e.notes}</span>}{admin && <span className="block text-xs text-ink-2">{usd(e.valueUsd)}</span>}</td>
+                  <td><Link href={`/admin/equipment/${e.id}`} className="font-bold hover:text-orange">{e.name}</Link>{e.notes && <span className="block text-xs text-ink-2">{e.notes}</span>}{admin && <span className="block text-xs text-ink-2">{usd(e.valueUsd)}</span>}</td>
                   <td className="capitalize">{t(e.category)}</td>
                   <td><span className={PILL[e.status][0]}>{t(PILL[e.status][1])}</span></td>
                   <td>{e.holder?.name ?? "—"}{nextOf(e.id) && <span className="block text-xs text-teal-d">{t("Booked {d}", { d: dateTime(nextOf(e.id)!.start) })}</span>}{e.returnBy && <span className={`block text-xs ${isLate(e.returnBy) ? "font-bold text-bad" : "text-ink-2"}`}>{t("Back by {d}", { d: dateTime(e.returnBy) })}</span>}</td>

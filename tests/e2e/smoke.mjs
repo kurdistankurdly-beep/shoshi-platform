@@ -142,6 +142,8 @@ check(!(await o.p.locator("#shoot-requests li", { hasText: "E2E Lana Café terra
 check(await o.p.locator("#shoot-requests li", { hasText: "Zagros Motors" }).count(), "demo shoot request from Zagros Motors is missing");
 await o.p.goto(BASE + "/admin/finance");
 check((await o.p.locator("#forecast tbody tr").count()) === 3, "money forecast does not show 3 months");
+await o.p.goto(BASE + "/admin/equipment/labels");
+check((await o.p.locator("#labels svg").count()) >= 5, "QR labels are missing");
 // Sales follow-ups: a late one is flagged, the overview counts today's, and a new date can be set
 await o.p.goto(BASE + "/admin/strategy");
 const pharmacy = o.p.locator("#pipeline div.bg-white", { hasText: "City Pharmacy" });
@@ -240,6 +242,13 @@ const v = await session("aram@shoshi.local", ["/admin", "/admin/calendar", "/adm
 if (receiptHref) check((await v.p.request.get(BASE + receiptHref)).status() === 403, "a videographer can open a money receipt");
 await v.p.goto(BASE + "/admin/tasks");
 await v.p.locator('button:has-text("Start →")').first().click(); await v.p.waitForTimeout(1200);
+// Gear by QR: the item page (what the label opens) lets Aram take it and bring it back
+await v.p.goto(BASE + "/admin/equipment");
+await v.p.locator("a", { hasText: "Aputure 300d" }).first().click(); await v.p.waitForURL(/\/admin\/equipment\/[^/]+$/);
+await v.p.click('button:has-text("Check out to me")'); await v.p.waitForTimeout(1200);
+check(await v.p.locator("text=Aram has it.").count() || await v.p.locator("text=has it.").count(), "item page check-out failed");
+await v.p.click('button:has-text("I brought it back")'); await v.p.waitForTimeout(1200);
+check(await v.p.locator(".pill-g", { hasText: "Available" }).count(), "item page return failed");
 // Work timer: start on a task, the bar shows on every page, stop clears it
 await v.p.goto(BASE + "/admin/tasks");
 await v.p.locator('button[aria-label="Start timer"]').first().click(); await v.p.waitForTimeout(1200);
