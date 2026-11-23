@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import type { Role, Side, TaskStatus, LeadStage, Priority, GoalStatus, InvoiceStatus, PostStatus } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requireStaff, requireAdmin, requireUser, hashPassword, ADMIN_ROLES } from "@/lib/auth";
-import { notify } from "@/lib/notify";
+import { msg, notify } from "@/lib/notify";
+import { k } from "@/lib/admin-dict";
 import { saveUpload } from "@/lib/storage";
 import { STAGES } from "@/lib/constants";
 import type { FormState } from "./auth";
@@ -33,7 +34,7 @@ export async function createProject(form: FormData) {
     },
     include: { client: true },
   });
-  await notify([p.client.userId], `New project started: ${p.title}`, `/portal/projects/${p.id}`);
+  await notify([p.client.userId], msg(k("New project started: {title}"), { title: p.title }), `/portal/projects/${p.id}`);
   redirect(`/admin/projects/${p.id}`);
 }
 
@@ -55,7 +56,7 @@ export async function updateProject(form: FormData) {
   });
   if (stage !== p.stage) {
     const label = STAGES[p.side][stage];
-    await notify([p.client.userId], status === "REVIEW" ? `${p.title} is ready for your review` : `${p.title}: now at "${label}"`, `/portal/projects/${id}`);
+    await notify([p.client.userId], status === "REVIEW" ? msg(k("{title} is ready for your review"), { title: p.title }) : msg(k("{title}: now at \"{stage}\""), { title: p.title, stage: label }, ["stage"]), `/portal/projects/${id}`);
   }
   revalidatePath(`/admin/projects/${id}`);
 }
@@ -73,7 +74,7 @@ export async function uploadProjectFiles(form: FormData) {
       count++;
     }
   }
-  if (count && kind !== "internal") await notify([p.client.userId], `New ${kind} uploaded for ${p.title}`, `/portal/projects/${projectId}`);
+  if (count && kind !== "internal") await notify([p.client.userId], kind === "draft" ? msg(k("New draft uploaded for {title}"), { title: p.title }) : msg(k("New final files uploaded for {title}"), { title: p.title }), `/portal/projects/${projectId}`);
   revalidatePath(`/admin/projects/${projectId}`);
 }
 
@@ -85,7 +86,7 @@ export async function staffComment(form: FormData) {
   const at = s(form, "atSecond"), x = s(form, "x"), y = s(form, "y");
   await db.comment.create({ data: { projectId, authorId: me.id, body, fileId: opt(form, "fileId"), atSecond: at ? Number(at) : null, x: x ? Number(x) : null, y: y ? Number(y) : null } });
   const p = await db.project.findUniqueOrThrow({ where: { id: projectId }, include: { client: true } });
-  await notify([p.client.userId], `Shoshi replied on ${p.title}`, `/portal/projects/${projectId}`, body);
+  await notify([p.client.userId], msg(k("Shoshi replied on {title}"), { title: p.title }), `/portal/projects/${projectId}`, body);
   revalidatePath(`/admin/projects/${projectId}`);
 }
 
@@ -103,7 +104,7 @@ export async function createTask(form: FormData) {
       checklist: checklist.length ? checklist : undefined,
     },
   });
-  if (assigneeId !== me.id) await notify([assigneeId], `New task: ${t.title}`, "/admin/tasks");
+  if (assigneeId !== me.id) await notify([assigneeId], msg(k("New task: {title}"), { title: t.title }), "/admin/tasks");
   revalidatePath("/admin/tasks");
   if (t.projectId) revalidatePath(`/admin/projects/${t.projectId}`);
 }
@@ -113,7 +114,7 @@ export async function moveTask(form: FormData) {
   const id = s(form, "id");
   const status = s(form, "status") as TaskStatus;
   const t = await db.task.update({ where: { id }, data: { status, completedAt: status === "DONE" ? new Date() : null }, include: { project: true } });
-  if (status === "DONE" && t.project?.managerId && t.project.managerId !== me.id) await notify([t.project.managerId], `${me.name} finished: ${t.title}`, `/admin/projects/${t.projectId}`);
+  if (status === "DONE" && t.project?.managerId && t.project.managerId !== me.id) await notify([t.project.managerId], msg(k("{name} finished: {title}"), { name: me.name, title: t.title }), `/admin/projects/${t.projectId}`);
   revalidatePath("/admin/tasks");
   revalidatePath("/admin");
 }
@@ -156,9 +157,9 @@ async function budgetAlert(projectId: string, added: number) {
   const managers = await db.user.findMany({ where: { role: { in: ["OWNER", "MANAGER"] }, active: true }, select: { id: true } });
   await notify(
     managers.map((m) => m.id),
-    level === 1 ? `${p.code} is over its hour budget` : `${p.code} has used 80% of its hours`,
+    level === 1 ? msg(k("{code} is over its hour budget"), { code: p.code }) : msg(k("{code} has used 80% of its hours"), { code: p.code }),
     `/admin/projects/${p.id}`,
-    `${p.title}: ${(total / 60).toFixed(1)} of ${p.budgetHours} hours used. Check the price or the plan.`,
+    msg(k("{title}: {a} of {b} hours used. Check the price or the plan."), { title: p.title, a: (total / 60).toFixed(1), b: p.budgetHours }),
   );
 }
 
@@ -192,7 +193,7 @@ export async function createInvoice(form: FormData) {
     data: { number: await newInvoiceNumber(), clientId: s(form, "clientId"), projectId: opt(form, "projectId"), items: lines, totalUsd: total, status: "SENT", dueAt: date(form, "dueAt") ?? new Date(Date.now() + 14 * 864e5) },
     include: { client: true },
   });
-  await notify([inv.client.userId], `New invoice ${inv.number}: $${total}`, "/portal/invoices");
+  await notify([inv.client.userId], msg(k("New invoice {no}: ${amount}"), { no: inv.number, amount: total }), "/portal/invoices");
   revalidatePath("/admin/finance");
 }
 
@@ -218,7 +219,7 @@ export async function billPackages(form: FormData) {
         dueAt: new Date(Math.max(Date.now(), new Date(y, m - 1, 1).getTime()) + 10 * 864e5),
       },
     });
-    await notify([sub.client.userId], `New invoice ${inv.number}: $${sub.priceUsd}`, "/portal/invoices", `${sub.package.nameEn}, ${label}`);
+    await notify([sub.client.userId], msg(k("New invoice {no}: ${amount}"), { no: inv.number, amount: sub.priceUsd }), "/portal/invoices", `${sub.package.nameEn}, ${label}`);
   }
   revalidatePath("/admin/finance");
 }
@@ -287,7 +288,7 @@ export async function replyIdea(form: FormData) {
     data: { reply: opt(form, "reply"), quoteLowUsd: n(form, "low") || null, quoteHighUsd: n(form, "high") || null, status: "QUOTED" },
     include: { client: true },
   });
-  await notify([idea.client?.userId], `Your quote for "${idea.title}" is ready`, "/portal/ideas");
+  await notify([idea.client?.userId], msg(k("Your quote for \"{title}\" is ready"), { title: idea.title }), "/portal/ideas");
   revalidatePath("/admin/ideas");
 }
 
@@ -303,7 +304,7 @@ export async function ideaToProject(form: FormData) {
     },
   });
   await db.idea.update({ where: { id: idea.id }, data: { status: "ACCEPTED", projectId: p.id } });
-  await notify([idea.client?.userId], `We started your project: ${p.title}`, `/portal/projects/${p.id}`);
+  await notify([idea.client?.userId], msg(k("We started your project: {title}"), { title: p.title }), `/portal/projects/${p.id}`);
   redirect(`/admin/projects/${p.id}`);
 }
 
@@ -471,7 +472,7 @@ export async function saveContentPost(form: FormData) {
   }
   if (id) await db.contentPost.update({ where: { id }, data: { ...data, ...(fileId ? { fileId } : {}) } });
   else await db.contentPost.create({ data: { ...data, clientId, fileId } });
-  if (data.assigneeId && data.assigneeId !== me.id && !id) await notify([data.assigneeId], `New post to make: ${data.title}`, `/admin/content?client=${clientId}`);
+  if (data.assigneeId && data.assigneeId !== me.id && !id) await notify([data.assigneeId], msg(k("New post to make: {title}"), { title: data.title }), `/admin/content?client=${clientId}`);
   revalidatePath("/admin/content");
 }
 
@@ -481,7 +482,7 @@ export async function setPostStatus(form: FormData) {
   const status = s(form, "status") as PostStatus;
   if (!POST_STATUSES.includes(status)) return;
   const p = await db.contentPost.update({ where: { id }, data: { status }, include: { client: true } });
-  if (status === "CLIENT_REVIEW") await notify([p.client.userId], `Post ready for your OK: ${p.title}`, "/portal/content");
+  if (status === "CLIENT_REVIEW") await notify([p.client.userId], msg(k("Post ready for your OK: {title}"), { title: p.title }), "/portal/content");
   revalidatePath("/admin/content");
   revalidatePath("/portal/content");
 }
@@ -512,7 +513,6 @@ export async function copyContentMonth(form: FormData) {
 
 /* ---------------- Gear booking ---------------- */
 
-const fmtSlot = (d: Date) => d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 /** Books one or more items for a time slot. Refuses if any item is already booked, out past the start, or in repair. */
 export async function bookEquipment(_: FormState, form: FormData): Promise<FormState> {
@@ -536,7 +536,7 @@ export async function bookEquipment(_: FormState, form: FormData): Promise<FormS
   if (problems.length) return { error: t("Clash: {list}.", { list: problems.join("; ") }) };
   const userId = opt(form, "userId") ?? me.id;
   await db.equipmentBooking.createMany({ data: ids.map((equipmentId) => ({ equipmentId, userId, start, end, note: opt(form, "note"), taskId: opt(form, "taskId") })) });
-  if (userId !== me.id) await notify([userId], `${me.name} booked gear for you on ${fmtSlot(start)}`, "/admin/equipment");
+  if (userId !== me.id) await notify([userId], msg(k("{name} booked gear for you on {d}"), { name: me.name, d: start }), "/admin/equipment");
   revalidatePath("/admin/equipment");
   revalidatePath("/admin/calendar");
   return { ok: t("Booked: {n}", { n: ids.length }) };

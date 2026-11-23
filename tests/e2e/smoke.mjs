@@ -152,6 +152,15 @@ await Promise.all([kp.waitForURL(/\/portal/), kp.click("form button.btn-o")]);
 check(await kp.locator("text=پرۆژەکانم").first().isVisible(), "Kurdish portal menu missing");
 check((await kp.locator("div[dir=rtl]").count()) > 0, "Kurdish portal is not right-to-left");
 
+// The owner picks Kurdish once; from then on their notifications arrive in Kurdish
+await o.p.goto(BASE + "/admin");
+await o.p.click('button:has-text("کوردی")'); await o.p.waitForTimeout(1500);
+await kp.goto(BASE + "/portal/ideas");
+await kp.fill("#title", "E2E Kurdish idea"); await kp.fill("#body", "Check that the owner reads this in Kurdish");
+await kp.locator("form:has(#title) button").last().click(); await kp.waitForTimeout(2000);
+await o.p.goto(BASE + "/admin/notifications");
+check(await o.p.locator("text=/بیرۆکەی نوێ لە Lana Café: E2E Kurdish idea/").count(), "owner's notification is not in Kurdish");
+
 console.log(problems.length ? `PROBLEMS (${problems.length}):\n` + problems.join("\n") : "ALL GOOD");
 await b.close();
 process.exit(problems.length ? 1 : 0);

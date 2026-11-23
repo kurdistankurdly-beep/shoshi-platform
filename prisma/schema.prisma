@@ -89,6 +89,7 @@ enum EquipmentStatus {
 }
 
 model User {
+  lang          String         @default("en") // en, ku or ar: notifications and first screen after login
   id           String   @id @default(cuid())
   email        String   @unique
   passwordHash String

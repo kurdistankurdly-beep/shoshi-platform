@@ -5,7 +5,8 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireClient, currentUser } from "@/lib/auth";
 import { makeBrief } from "@/lib/brief";
-import { notify, notifyRoles, projectTeam } from "@/lib/notify";
+import { msg, notify, notifyRoles, projectTeam } from "@/lib/notify";
+import { k } from "@/lib/admin-dict";
 import { saveUpload } from "@/lib/storage";
 import type { FormState } from "./auth";
 
@@ -41,7 +42,7 @@ export async function submitIdea(_: FormState, form: FormData): Promise<FormStat
       await db.fileAsset.create({ data: { name: f.name, mime: f.type || "application/octet-stream", size: f.size, path, kind: "reference", clientId: user.client.id, uploaderId: user.id } });
     }
   }
-  await notifyRoles(["OWNER", "MANAGER"], `New idea from ${user.client.company}: ${idea.title}`, "/admin/ideas");
+  await notifyRoles(["OWNER", "MANAGER"], msg(k("New idea from {company}: {title}"), { company: user.client.company, title: idea.title }), "/admin/ideas");
   revalidatePath("/portal/ideas");
   return { ok: "Idea sent. We will reply with a quote soon." };
 }
@@ -59,7 +60,7 @@ export async function addComment(form: FormData) {
       atSecond: at !== null && at !== "" ? Number(at) : null, x: x ? Number(x) : null, y: y ? Number(y) : null,
     },
   });
-  await notify(await projectTeam(projectId), `${user.client.company} commented on ${project.title}`, `/admin/projects/${projectId}`, body);
+  await notify(await projectTeam(projectId), msg(k("{company} commented on {title}"), { company: user.client.company, title: project.title }), `/admin/projects/${projectId}`, body);
   revalidatePath(`/portal/projects/${projectId}`);
 }
 
@@ -68,7 +69,7 @@ export async function approveProject(form: FormData) {
   await db.project.update({ where: { id: project.id }, data: { status: "DELIVERED", stage: 4 } });
   await db.fileAsset.updateMany({ where: { projectId: project.id, kind: "deliverable" }, data: { approved: true } });
   await db.client.update({ where: { id: user.client.id }, data: { points: { increment: Math.round(project.priceUsd / 10) } } });
-  await notify(await projectTeam(project.id), `${user.client.company} approved ${project.title}`, `/admin/projects/${project.id}`);
+  await notify(await projectTeam(project.id), msg(k("{company} approved {title}"), { company: user.client.company, title: project.title }), `/admin/projects/${project.id}`);
   revalidatePath(`/portal/projects/${project.id}`);
 }
 
@@ -85,7 +86,7 @@ export async function submitReview(form: FormData) {
     create: { clientId: user.client.id, projectId: project.id, rating, text, name },
     update: { rating, text, name, approved: false },
   });
-  await notifyRoles(["OWNER", "MANAGER"], `${user.client.company} rated ${project.title}: ${"★".repeat(rating)}`, "/admin/catalog#reviews", text);
+  await notifyRoles(["OWNER", "MANAGER"], msg(k("{company} rated {title}: {stars}"), { company: user.client.company, title: project.title, stars: "★".repeat(rating) }), "/admin/catalog#reviews", text);
   revalidatePath(`/portal/projects/${project.id}`);
 }
 
@@ -95,7 +96,7 @@ export async function requestChanges(form: FormData) {
   const back = Math.max(0, project.stage - 1);
   await db.project.update({ where: { id: project.id }, data: { status: "IN_PROGRESS", stage: back } });
   if (note) await db.comment.create({ data: { projectId: project.id, authorId: user.id, body: `Changes requested: ${note}` } });
-  await notify(await projectTeam(project.id), `${user.client.company} asked for changes on ${project.title}`, `/admin/projects/${project.id}`, note);
+  await notify(await projectTeam(project.id), msg(k("{company} asked for changes on {title}"), { company: user.client.company, title: project.title }), `/admin/projects/${project.id}`, note);
   revalidatePath(`/portal/projects/${project.id}`);
 }
 
@@ -143,7 +144,7 @@ export async function claimPayment(form: FormData) {
   const inv = await db.invoice.findFirst({ where: { id, clientId: user.client.id } });
   if (!inv || inv.status === "PAID") return;
   await db.invoice.update({ where: { id }, data: { method } });
-  await notifyRoles(["OWNER", "MANAGER"], `${user.client.company} paid ${inv.number} by ${method}. Please confirm.`, "/admin/finance");
+  await notifyRoles(["OWNER", "MANAGER"], msg(k("{company} paid {no} by {method}. Please confirm."), { company: user.client.company, no: inv.number, method }, ["method"]), "/admin/finance");
   revalidatePath("/portal/invoices");
 }
 
@@ -167,7 +168,7 @@ export async function reviewPost(form: FormData) {
   const managers = await db.user.findMany({ where: { role: { in: ["OWNER", "MANAGER"] }, active: true }, select: { id: true } });
   await notify(
     [post.assigneeId, ...managers.map((m) => m.id)],
-    approve ? `${me.client.company} approved: ${post.title}` : `${me.client.company} wants changes: ${post.title}`,
+    approve ? msg(k("{company} approved: {title}"), { company: me.client.company, title: post.title }) : msg(k("{company} wants changes: {title}"), { company: me.client.company, title: post.title }),
     `/admin/content?client=${me.client.id}`,
     note || undefined,
   );

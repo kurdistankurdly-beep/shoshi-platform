@@ -1,6 +1,8 @@
 "use server";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { msg, notifyRoles } from "@/lib/notify";
+import { k } from "@/lib/admin-dict";
 import { quoteRange, QUOTE_SERVICES } from "@/lib/quote";
 import type { FormState } from "./auth";
 import { allow, clientIp } from "@/lib/ratelimit";
@@ -27,8 +29,7 @@ export async function requestQuote(_: FormState, form: FormData): Promise<FormSt
       valueUsd: Math.round((r.low + r.high) / 2), stage: "NEW", source: "Website quote", note: `Estimate $${r.low}–$${r.high}`,
     },
   });
-  const managers = await db.user.findMany({ where: { role: { in: ["OWNER", "MANAGER"] } } });
-  await db.notification.createMany({ data: managers.map((m) => ({ userId: m.id, title: `New quote request from ${p.data.name}`, body: p.data.phone, href: "/admin/strategy" })) });
+  await notifyRoles(["OWNER", "MANAGER"], msg(k("New quote request from {name}"), { name: p.data.name }), "/admin/strategy", p.data.phone);
   return { ok: "sent" };
 }
 
@@ -53,7 +54,6 @@ export async function sendContact(_: FormState, form: FormData): Promise<FormSta
       stage: "NEW", source: "Website contact", note: p.data.message.slice(0, 1000), service: p.data.side === "BOTH" ? "Not sure yet" : null,
     },
   });
-  const managers = await db.user.findMany({ where: { role: { in: ["OWNER", "MANAGER"] }, active: true } });
-  await db.notification.createMany({ data: managers.map((m) => ({ userId: m.id, title: `New message from ${p.data.name}`, body: p.data.message.slice(0, 120), href: "/admin/strategy" })) });
+  await notifyRoles(["OWNER", "MANAGER"], msg(k("New message from {name}"), { name: p.data.name }), "/admin/strategy", p.data.message.slice(0, 120));
   return { ok: "sent" };
 }

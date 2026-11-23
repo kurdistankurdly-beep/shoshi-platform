@@ -5,7 +5,7 @@ import * as C from "../../src/lib/constants";
 
 const ROOT = join(__dirname, "../..");
 const FILES = [
-  "src/app/admin", "src/app/invoice", "src/lib/admin-i18n.ts", "src/components/app/TaskCard.tsx", "src/app/actions/admin.ts", "src/app/actions/account.ts",
+  "src/app/admin", "src/app/invoice", "src/lib/admin-i18n.ts", "src/components/app/TaskCard.tsx", "src/app/actions/admin.ts", "src/app/actions/account.ts", "src/app/actions/portal.ts", "src/app/actions/public.ts", "src/app/actions/auth.ts",
 ];
 const walk = (p: string): string[] => (statSync(p).isDirectory() ? readdirSync(p).flatMap((f) => walk(join(p, f))) : /\.tsx?$/.test(p) ? [p] : []);
 
@@ -19,6 +19,7 @@ export function adminKeys() {
   tables.forEach((tb) => Object.values(tb).forEach((v) => keys.add(v)));
   Object.values(C.DAILY_CHECKLIST).flat().forEach((v) => keys.add(v!));
   C.SERVICES.forEach((s) => keys.add(s.label));
+  Object.values(C.STAGES).flat().forEach((v) => keys.add(v));
   [...C.EXPENSE_CATEGORIES, ...C.INCOME_CATEGORIES, ...C.PAYMENT_METHODS, ...C.POST_FORMATS].forEach((v) => keys.add(v));
   return [...keys].sort();
 }
