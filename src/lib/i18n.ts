@@ -26,6 +26,15 @@ const en = {
     send: "Send application", thanks: "Thank you. We read every application and will call you if it fits.",
     err: "Please write your name, phone and a few words about you. Links must start with https://", limit: "We already got your application. Thank you.",
   },
+  fit: {
+    title: "Which package fits you?", sub: "Answer three quick questions and we will point you to the right one.",
+    need: "What do you need?", how: "How often?", budget: "Your budget", show: "Show my package",
+    needs: { content: "Videos and designs", tech: "Website, app or system", both: "Both" },
+    hows: { monthly: "Every month", once: "One time" },
+    budgets: { low: "Up to $600", mid: "$600 to $1,500", high: "More than $1,500" },
+    result: "Our pick for you", over: "This one is a bit above your budget. We can make a smaller version for you.", ask: "Ask for a custom price",
+    choose: "Choose {name}", again: "Start over",
+  },
   faq: {
     title: "Questions people ask",
     items: [
@@ -158,6 +167,15 @@ const ku: Dict = {
     send: "ناردنی داواکاری", thanks: "سوپاس. هەموو داواکارییەک دەخوێنینەوە و ئەگەر گونجا پەیوەندیت پێوە دەکەین.",
     err: "تکایە ناو، تەلەفۆن و چەند وشەیەک دەربارەی خۆت بنووسە. بەستەر دەبێت بە https:// دەست پێبکات", limit: "داواکارییەکەتمان وەرگرتووە. سوپاس.",
   },
+  fit: {
+    title: "کام پاکێج گونجاوە بۆ تۆ؟", sub: "وەڵامی سێ پرسیاری خێرا بدەرەوە و پاکێجی گونجاوت پیشان دەدەین.",
+    need: "چیت پێویستە؟", how: "چەند جار؟", budget: "بودجەکەت", show: "پاکێجەکەم پیشان بدە",
+    needs: { content: "ڤیدیۆ و دیزاین", tech: "ماڵپەڕ، ئەپ یان سیستەم", both: "هەردووکیان" },
+    hows: { monthly: "هەموو مانگێک", once: "یەک جار" },
+    budgets: { low: "تا $600", mid: "$600 تا $1,500", high: "زیاتر لە $1,500" },
+    result: "هەڵبژاردەی ئێمە بۆ تۆ", over: "ئەمە کەمێک لە بودجەکەت زیاترە. دەتوانین وەشانێکی بچووکتر بۆت دروست بکەین.", ask: "داوای نرخی تایبەت بکە",
+    choose: "{name} هەڵبژێرە", again: "دووبارە دەستپێبکەرەوە",
+  },
   faq: {
     title: "پرسیارە باوەکان",
     items: [
@@ -287,6 +305,15 @@ const ar: Dict = {
     link: "رابط أعمالك أو إنستغرام أو Behance أو GitHub (اختياري)", linkPh: "https://", about: "حدّثنا عن نفسك وعن أفضل أعمالك",
     send: "إرسال الطلب", thanks: "شكراً لك. نقرأ كل طلب وسنتصل بك إذا كان مناسباً.",
     err: "يرجى كتابة اسمك وهاتفك وكلمات قليلة عنك. يجب أن يبدأ الرابط بـ https://", limit: "وصلنا طلبك. شكراً لك.",
+  },
+  fit: {
+    title: "أي باقة تناسبك؟", sub: "أجب عن ثلاثة أسئلة سريعة ونرشدك إلى الباقة المناسبة.",
+    need: "ماذا تحتاج؟", how: "كم مرة؟", budget: "ميزانيتك", show: "اعرض باقتي",
+    needs: { content: "فيديوهات وتصاميم", tech: "موقع أو تطبيق أو نظام", both: "كلاهما" },
+    hows: { monthly: "كل شهر", once: "مرة واحدة" },
+    budgets: { low: "حتى $600", mid: "من $600 إلى $1,500", high: "أكثر من $1,500" },
+    result: "اختيارنا لك", over: "هذه الباقة أعلى قليلاً من ميزانيتك. يمكننا إعداد نسخة أصغر لك.", ask: "اطلب سعراً خاصاً",
+    choose: "اختر {name}", again: "ابدأ من جديد",
   },
   faq: {
     title: "أسئلة شائعة",

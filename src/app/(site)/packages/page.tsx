@@ -5,6 +5,8 @@ import { getDict, sideName } from "@/lib/i18n";
 import { PackageCard } from "@/components/site/PackageCard";
 import { Offers } from "@/components/site/Offers";
 import { Faq } from "@/components/site/Faq";
+import { PackageFit } from "@/components/site/PackageFit";
+import { DICTS } from "@/lib/i18n";
 import { JsonLd } from "@/components/site/JsonLd";
 import { pick } from "@/lib/i18n";
 
@@ -15,7 +17,15 @@ export default async function Packages({ searchParams }: { searchParams: Promise
   const { t, locale } = await getDict();
   const sp = (await searchParams).side?.toUpperCase();
   const side: Side = sp === "DEV" || sp === "BOTH" ? sp : "PRODUCTION";
-  const packages = await db.package.findMany({ where: { active: true, side }, orderBy: { sortOrder: "asc" } });
+  const all = await db.package.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } });
+  const packages = all.filter((p) => p.side === side);
+  const d = DICTS[locale];
+  const priceText = (p: (typeof all)[number]) => p.priceUsd == null ? d.askQuote
+    : `${p.priceUnit === "from" ? d.from + " " : ""}$${p.priceUsd.toLocaleString("en-US")}${p.priceUnit === "month" ? " " + d.perMonth : p.priceUnit === "event" ? " " + d.perEvent : ""}`;
+  const fitList = all.map((p) => ({
+    slug: p.slug, side: p.side, priceUsd: p.priceUsd, priceUnit: p.priceUnit, name: pick(p, "name", locale), price: priceText(p),
+    features: ((p.features as Record<string, string[]>)[locale] ?? (p.features as Record<string, string[]>).en) || [],
+  }));
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-4 py-8">
@@ -33,6 +43,7 @@ export default async function Packages({ searchParams }: { searchParams: Promise
       </div>
       <h2 className="sr-only">{sideName(t, side)}</h2>
       <div className="grid gap-5 md:grid-cols-3">{packages.map((p) => <PackageCard key={p.id} p={p} locale={locale} />)}</div>
+      <PackageFit packages={fitList} x={t.fit} />
       <Offers />
       <Faq />
       <JsonLd data={{

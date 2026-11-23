@@ -53,6 +53,13 @@ check((await (await pub.p.request.get(BASE + "/nope")).status()) === 404, "unkno
 await pub.p.goto(BASE + "/packages");
 await pub.p.click("#faq summary >> nth=0");
 check(await pub.p.locator("#faq details[open]", { hasText: "ZainCash" }).count(), "FAQ answer does not open");
+await pub.p.click('#fit label:has-text("Videos and designs")');
+await pub.p.click('#fit label:has-text("Every month")');
+await pub.p.click('#fit label:has-text("$600 to $1,500")');
+await pub.p.click('#fit button:has-text("Show my package")');
+check(await pub.p.locator('#fit [data-fit="brand-boost"]').count(), "package helper did not pick Brand Boost");
+await pub.p.click('#fit label:has-text("Both")'); await pub.p.click('#fit label:has-text("Up to $600")'); await pub.p.click('#fit button:has-text("Show my package")');
+check(await pub.p.locator('#fit [data-fit="full-growth"]', { hasText: "above your budget" }).count(), "package helper did not warn about the budget");
 const ld = (await pub.p.locator('script[type="application/ld+json"]').allTextContents()).map((x) => JSON.parse(x)["@type"]);
 check(["ProfessionalService", "FAQPage", "OfferCatalog"].every((x) => ld.includes(x)), "structured data missing: " + ld.join(","));
 await pub.p.goto(BASE + "/");
