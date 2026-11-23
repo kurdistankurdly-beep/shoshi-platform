@@ -234,7 +234,18 @@ if (process.env.CRON_SECRET) {
   check(await o.p.locator("text=/Morning brief · shoots today: \\d+/").count(), "owner did not get the morning brief");
   await o.p.goto(BASE + "/admin/activity");
   check(await o.p.locator("text=/Morning run: \\d+ invoices marked late/").count(), "morning run is not in the activity log");
+  await o.p.goto(BASE + "/admin/finance");
+  check(await o.p.locator('#recurring [data-bill="Office internet"]', { hasText: "Added this month" }).count(), "morning run did not add the monthly bill");
 }
+await o.p.goto(BASE + "/admin/finance");
+await o.p.click('#recurring summary:has-text("Add a monthly bill")');
+await o.p.fill("#recurring input[name=label]", "E2E cloud server");
+await o.p.fill("#recurring input[name=amountUsd]", "45");
+await o.p.fill("#recurring input[name=day]", "28");
+await o.p.click('#recurring button:has-text("Add bill")'); await o.p.waitForTimeout(1500);
+check(await o.p.locator('#recurring [data-bill="E2E cloud server"]').count(), "new monthly bill was not saved");
+await o.p.locator('#recurring [data-bill="E2E cloud server"] button:has-text("Pause")').click(); await o.p.waitForTimeout(1200);
+check(await o.p.locator('#recurring [data-bill="E2E cloud server"]', { hasText: "Paused" }).count(), "monthly bill did not pause");
 await o.p.goto(BASE + "/admin/finance"); await o.p.click('a:has-text("Monthly report")'); await o.p.waitForURL(/\/report\/\d{4}-\d{2}/);
 check(await o.p.locator("text=Top clients").count() && await o.p.locator("text=Lana Café").count(), "monthly report is missing its sections");
 await o.p.goto(BASE + "/admin/activity");

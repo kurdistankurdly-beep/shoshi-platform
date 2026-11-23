@@ -725,3 +725,16 @@ model Budget {
   limitUsd  Int
   updatedAt DateTime @updatedAt
 }
+
+/// A bill that comes every month (rent, internet, software). The morning run adds it to the money list on its day.
+model RecurringCost {
+  id         String   @id @default(cuid())
+  label      String
+  category   String
+  side       Side     @default(BOTH)
+  amountUsd  Int
+  day        Int      // day of the month, 1 to 28
+  active     Boolean  @default(true)
+  lastPeriod String?  // "2026-11": the month it was last added
+  createdAt  DateTime @default(now())
+}

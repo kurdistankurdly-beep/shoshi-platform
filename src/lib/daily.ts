@@ -5,6 +5,7 @@ import { msg, notify } from "./notify";
 import { usd } from "./format";
 import { dayKey } from "./shoots";
 import { lateReminderDue } from "./daily-rules";
+import { periodKey, recurringDue } from "./recurring";
 
 /**
  * The morning run: marks late invoices, reminds clients and staff, and sends the owner a short brief.
@@ -67,6 +68,17 @@ export async function runDaily(now = new Date()) {
       select: { id: true, userId: true },
     });
     for (const c of active) await send([c.userId!], msg(k("Your monthly recap is ready")), `/recap/${c.id}/${period}`, msg(k("See what we made for you last month.")));
+  }
+
+  // 6b. Monthly bills (rent, internet, software) are added to the money list on their day.
+  const bills = (await db.recurringCost.findMany({ where: { active: true } })).filter((r) => recurringDue(r, now));
+  for (const b of bills) {
+    await db.transaction.create({ data: { type: "EXPENSE", side: b.side, category: b.category, amountUsd: b.amountUsd, date: now, note: b.label } });
+    await db.recurringCost.update({ where: { id: b.id }, data: { lastPeriod: periodKey(now) } });
+  }
+  if (bills.length) {
+    const owners = (await db.user.findMany({ where: { active: true, role: "OWNER" }, select: { id: true } })).map((o) => o.id);
+    await send(owners, msg(k("Added {n} monthly bills: {amount}"), { n: bills.length, amount: usd(bills.reduce((a, b) => a + b.amountUsd, 0)) }), "/admin/finance#recurring", bills.map((b) => b.label).join(", "));
   }
 
   // 7. A short brief for the owner and managers.

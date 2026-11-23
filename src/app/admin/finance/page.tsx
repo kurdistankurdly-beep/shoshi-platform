@@ -4,10 +4,11 @@ import { requireAdmin } from "@/lib/auth";
 import { PageHead } from "@/components/app/Shell";
 import { Kpi, MoneyChart } from "@/components/app/Charts";
 import { Submit } from "@/components/app/Submit";
-import { addTransaction, saveBudgets, billPackages, createInvoice, deleteTransaction, recordSalaries, setInvoiceStatus } from "@/app/actions/admin";
+import { addTransaction, saveBudgets, saveRecurring, toggleRecurring, deleteRecurring, billPackages, createInvoice, deleteTransaction, recordSalaries, setInvoiceStatus } from "@/app/actions/admin";
 import { periodOf, salarySide, sideShare } from "@/lib/money";
 import { forecast } from "@/lib/forecast";
 import { budgetState } from "@/lib/budget";
+import { monthlyTotal, periodKey } from "@/lib/recurring";
 import { costBreakdown, monthly, projectProfits, type SideFilter } from "@/lib/finance";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, INVOICE_STATUS_LABEL, PAYMENT_METHODS, SIDE_LABEL } from "@/lib/constants";
 import { iqd, usd } from "@/lib/format";
@@ -25,6 +26,8 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
   const showIqd = sp.cur === "iqd";
   const m = (v: number) => (showIqd ? iqd(v) : usd(v));
   const budgets = new Map((await db.budget.findMany()).map((b) => [b.category, b.limitUsd]));
+  const bills = await db.recurringCost.findMany({ orderBy: [{ active: "desc" }, { day: "asc" }] });
+  const thisPeriod = periodKey(new Date());
   const [raw, costs, profits, invoices, recent, clients, projects] = await Promise.all([
     monthly(6, side),
     costBreakdown(side),
@@ -163,6 +166,47 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
           </tbody>
         </table>
         <p className="mt-2 text-xs text-ink-2">{t("Counts running packages, unpaid invoices (late ones in the first month), salaries, and your average other costs of the last 3 months. New projects are not in it yet.")}</p>
+      </div>
+
+      <div className="card mt-5" id="recurring">
+        <div className="card-title">{t("Monthly bills")} <span className="pill-k num">{t("{a} a month", { a: m(monthlyTotal(bills)) })}</span></div>
+        {bills.length === 0 ? <p className="text-sm text-ink-2">{t("No monthly bills yet. Add rent, internet or software here and they are recorded on their day.")}</p> : (
+          <ul className="divide-y divide-line">
+            {bills.map((b) => (
+              <li key={b.id} className={`flex flex-wrap items-center gap-2 py-2 text-sm ${b.active ? "" : "opacity-60"}`} data-bill={b.label}>
+                <span className="font-semibold">{b.label}</span>
+                <span className="pill-k capitalize">{t(b.category)}</span>
+                <span className="text-xs text-ink-2">{t("Every month on day {d}", { d: b.day })}</span>
+                {b.lastPeriod === thisPeriod && <span className="pill-g">{t("Added this month")}</span>}
+                {!b.active && <span className="pill-k">{t("Paused")}</span>}
+                <span className="num ms-auto font-extrabold">{m(b.amountUsd)}</span>
+                {me.role === "OWNER" && (
+                  <span className="flex gap-1">
+                    <form action={toggleRecurring}><input type="hidden" name="id" value={b.id} /><button className="btn-ghost btn-sm">{b.active ? t("Pause") : t("Start again")}</button></form>
+                    <form action={deleteRecurring}><input type="hidden" name="id" value={b.id} /><button className="btn-ghost btn-sm text-bad" aria-label={t("Remove {name}", { name: b.label })}>✕</button></form>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {me.role === "OWNER" && (
+          <details className="mt-3 border-t border-line pt-3">
+            <summary className="cursor-pointer text-sm font-bold text-teal-d">{t("Add a monthly bill")}</summary>
+            <form action={saveRecurring} className="mt-3 grid gap-2 sm:grid-cols-5">
+              <input name="label" required minLength={2} maxLength={80} className="input sm:col-span-2" placeholder={t("What is it? (e.g. Office internet)")} aria-label={t("What is it?")} />
+              <select name="category" className="input capitalize" aria-label={t("Type")} defaultValue="rent">
+                {EXPENSE_CATEGORIES.map((c) => <option key={c} value={c}>{t(c)}</option>)}
+              </select>
+              <input name="amountUsd" type="number" min="1" required className="input" placeholder="$" aria-label={t("Amount ($)")} dir="ltr" />
+              <input name="day" type="number" min="1" max="28" required defaultValue={1} className="input" aria-label={t("Day of the month")} dir="ltr" />
+              <select name="side" className="input" aria-label={t("Side")} defaultValue="BOTH">
+                {(["BOTH", "PRODUCTION", "DEV"] as const).map((v) => <option key={v} value={v}>{t(SIDE_LABEL[v])}</option>)}
+              </select>
+              <Submit className="btn-o btn-sm justify-self-start">{t("Add bill")}</Submit>
+            </form>
+          </details>
+        )}
       </div>
 
       <div className="card mt-5 overflow-x-auto">

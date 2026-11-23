@@ -234,6 +234,17 @@ async function main() {
   ];
   for (const [category, type, side, amountUsd] of thisMonth) await db.transaction.create({ data: { type, side, category, amountUsd, date: daysFromNow(-Math.min(now.getDate() - 1, 3)) } });
 
+  // Monthly bills: rent and software were already recorded this month; the internet bill is added by the morning run.
+  const period = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  await db.recurringCost.createMany({
+    data: [
+      { label: "Office rent", category: "rent", side: "BOTH", amountUsd: 700, day: 1, lastPeriod: period(now) },
+      { label: "Adobe Creative Cloud", category: "software", side: "PRODUCTION", amountUsd: 90, day: 1, lastPeriod: period(now) },
+      { label: "Office internet", category: "other", side: "BOTH", amountUsd: 60, day: 1, lastPeriod: period(lastMonth) },
+    ],
+  });
+
   // Client reviews (two on the website, one waiting for the owner)
   await db.review.createMany({
     data: [

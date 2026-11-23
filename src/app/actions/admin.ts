@@ -21,6 +21,7 @@ import { rewardReferral } from "@/lib/referral";
 import { planTasks } from "@/lib/templates";
 import { billingState } from "@/lib/billing";
 import { asRepeat, nextDue } from "@/lib/repeat";
+import { cleanDay, periodKey } from "@/lib/recurring";
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const n = (f: FormData, k: string) => Number(f.get(k) || 0);
@@ -305,6 +306,37 @@ export async function saveBudgets(form: FormData) {
     else await db.budget.deleteMany({ where: { category: c } });
   }
   await logActivity(me.id, k("Updated monthly spending limits"), {}, "/admin/finance#budgets");
+  revalidatePath("/admin/finance");
+}
+
+/** Owner adds a bill that comes every month. The morning run records it on its day. */
+export async function saveRecurring(form: FormData) {
+  const me = await requireUser(["OWNER"]);
+  const label = s(form, "label").slice(0, 80);
+  const amountUsd = Math.round(Math.max(0, n(form, "amountUsd")));
+  const category = (EXPENSE_CATEGORIES as readonly string[]).includes(s(form, "category")) ? s(form, "category") : "other";
+  if (label.length < 2 || amountUsd < 1) return;
+  const day = cleanDay(s(form, "day"));
+  // If its day already passed this month, the first one is next month (add this month's by hand if needed).
+  const now = new Date();
+  const lastPeriod = now.getDate() > day ? periodKey(now) : null;
+  await db.recurringCost.create({ data: { label, category, side: side(form), amountUsd, day, lastPeriod } });
+  await logActivity(me.id, k("Added a monthly bill: {label}"), { label }, "/admin/finance#recurring");
+  revalidatePath("/admin/finance");
+}
+
+export async function toggleRecurring(form: FormData) {
+  await requireUser(["OWNER"]);
+  const r = await db.recurringCost.findUnique({ where: { id: s(form, "id") } });
+  if (!r) return;
+  await db.recurringCost.update({ where: { id: r.id }, data: { active: !r.active } });
+  revalidatePath("/admin/finance");
+}
+
+export async function deleteRecurring(form: FormData) {
+  const me = await requireUser(["OWNER"]);
+  const r = await db.recurringCost.delete({ where: { id: s(form, "id") } });
+  await logActivity(me.id, k("Removed a monthly bill: {label}"), { label: r.label }, "/admin/finance#recurring");
   revalidatePath("/admin/finance");
 }
 
