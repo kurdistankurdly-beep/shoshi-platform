@@ -2,13 +2,13 @@ import Link from "next/link";
 import type { Package } from "@prisma/client";
 import { pick, sideName, type Locale, DICTS } from "@/lib/i18n";
 
-export function PackageCard({ p, locale }: { p: Package; locale: Locale }) {
+export function PackageCard({ p, locale, i = 0 }: { p: Package; locale: Locale; i?: number }) {
   const t = DICTS[locale];
   const feats = ((p.features as Record<string, string[]>)[locale] ?? (p.features as Record<string, string[]>).en) || [];
   const tag = p.side === "PRODUCTION" ? "pill-t" : p.side === "DEV" ? "pill-o" : "pill-y";
   const unit = p.priceUnit === "month" ? t.perMonth : p.priceUnit === "event" ? t.perEvent : p.priceUnit === "once" ? t.once : "";
   return (
-    <div className={`flex flex-col gap-3 rounded-3xl bg-white p-6 ${p.popular ? "border-[3px] border-orange shadow-[8px_8px_0_var(--color-yellow)]" : "border-2 border-line"}`}>
+    <div style={{ "--d": `${(i % 3) * 0.1}s`, "--lift": p.popular ? "var(--color-orange)" : "var(--color-teal)" } as React.CSSProperties} className={`reveal lift relative flex flex-col gap-3 rounded-3xl bg-white p-6 ${p.popular ? "border-[3px] border-orange shadow-[8px_8px_0_var(--color-yellow)]" : "border-2 border-line"}`}>
       <div className="flex items-center justify-between gap-2">
         <span className={tag}>{sideName(t, p.side)}</span>
         {p.popular && <span className="pill-o">{t.popular}</span>}

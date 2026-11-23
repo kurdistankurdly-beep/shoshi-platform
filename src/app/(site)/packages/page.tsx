@@ -30,7 +30,7 @@ export default async function Packages({ searchParams }: { searchParams: Promise
     <>
       <div className="flex flex-wrap items-end justify-between gap-4 py-8">
         <div>
-          <h1 className="text-4xl font-black">{t.packagesTitle}</h1>
+          <h1 className="h-anim text-4xl font-black md:text-5xl">{t.packagesTitle}</h1>
           <p className="mt-1 text-ink-2">{t.packagesNote}</p>
         </div>
         <div className="inline-flex rounded-full border-2 border-ink bg-panel p-1">
@@ -42,7 +42,7 @@ export default async function Packages({ searchParams }: { searchParams: Promise
         </div>
       </div>
       <h2 className="sr-only">{sideName(t, side)}</h2>
-      <div className="grid gap-5 md:grid-cols-3">{packages.map((p) => <PackageCard key={p.id} p={p} locale={locale} />)}</div>
+      <div className="grid gap-5 md:grid-cols-3">{packages.map((p, i) => <PackageCard key={p.id} p={p} locale={locale} i={i} />)}</div>
       <PackageFit packages={fitList} x={t.fit} />
       <Offers />
       <Faq />

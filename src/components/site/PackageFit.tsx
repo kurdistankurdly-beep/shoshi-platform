@@ -34,7 +34,7 @@ export function PackageFit({ packages, x }: { packages: Pkg[]; x: FitText }) {
   );
 
   return (
-    <section id="fit" className="my-10 rounded-3xl border-2 border-ink bg-panel p-6 md:p-8">
+    <section id="fit" className="reveal my-10 rounded-3xl border-2 border-ink bg-panel p-6 md:p-8">
       <h2 className="text-2xl font-black">{x.title}</h2>
       <p className="mt-1 text-ink-2">{x.sub}</p>
       <div className="mt-5 grid gap-5 md:grid-cols-3">

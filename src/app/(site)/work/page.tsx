@@ -13,7 +13,7 @@ export default async function Work({ searchParams }: { searchParams: Promise<{ c
   const items = await db.portfolioItem.findMany({ where: c && CATS.includes(c) ? { category: c } : {}, orderBy: { sortOrder: "asc" } });
   return (
     <>
-      <h1 className="py-8 text-4xl font-black">{t.workTitle}</h1>
+      <h1 className="h-anim py-8 text-4xl font-black md:text-5xl">{t.workTitle}</h1>
       <div className="mb-6 flex flex-wrap gap-2">
         <Link href="/work" className={`rounded-full border-2 px-4 py-1.5 text-sm font-bold ${!c ? "border-orange bg-orange-l text-orange-d" : "border-line bg-white"}`}>{t.all}</Link>
         {CATS.map((k) => (

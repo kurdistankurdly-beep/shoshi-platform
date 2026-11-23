@@ -114,6 +114,7 @@ const en = {
   workTitle: "Our work",
   workCats: { reel: "Reels", brand: "Branding", event: "Events", web: "Websites", app: "Apps", system: "Systems", hardware: "Hardware" } as Record<string, string>,
   all: "All",
+  band: { title: "Got an idea? Let's get people talking about it.", sub: "Tell us what you need. We answer the same day with a plan and a price.", wa: "Message us on WhatsApp", menu: "Menu" },
   more: {
     reviewsTitle: "What clients say",
     about: "About",
@@ -256,6 +257,7 @@ const ku: Dict = {
   workTitle: "کارەکانمان",
   workCats: { reel: "ڕیل", brand: "براندینگ", event: "بۆنەکان", web: "ماڵپەڕ", app: "ئەپ", system: "سیستەم", hardware: "هاردوێر" },
   all: "هەموو",
+  band: { title: "بیرۆکەیەکت هەیە؟ با خەڵک قسەی لەسەر بکات.", sub: "پێمان بڵێ چیت پێویستە. هەر ئەو ڕۆژە بە پلان و نرخەوە وەڵامت دەدەینەوە.", wa: "لە واتسئاپ نامەمان بۆ بنێرە", menu: "لیست" },
   more: {
     reviewsTitle: "کڕیاران چی دەڵێن",
     about: "دەربارە",
@@ -396,6 +398,7 @@ const ar: Dict = {
   workTitle: "أعمالنا",
   workCats: { reel: "ريلز", brand: "هوية بصرية", event: "مناسبات", web: "مواقع", app: "تطبيقات", system: "أنظمة", hardware: "أجهزة" },
   all: "الكل",
+  band: { title: "لديك فكرة؟ لنجعل الناس يتحدثون عنها.", sub: "أخبرنا بما تحتاجه. نرد في نفس اليوم بخطة وسعر.", wa: "راسلنا على واتساب", menu: "القائمة" },
   more: {
     reviewsTitle: "ماذا يقول عملاؤنا",
     about: "من نحن",

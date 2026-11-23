@@ -3,6 +3,8 @@ import { Montserrat, Noto_Sans_Arabic } from "next/font/google";
 import { headers } from "next/headers";
 import "./globals.css";
 import { getLocale } from "@/lib/i18n";
+import { Splash } from "@/components/Splash";
+import { Motion } from "@/components/Motion";
 
 const montserrat = Montserrat({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800", "900"], variable: "--font-montserrat" });
 const arabic = Noto_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "600", "700", "800"], variable: "--font-arabic" });
@@ -35,9 +37,11 @@ export const viewport: Viewport = { themeColor: "#1f2428", width: "device-width"
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   return (
-    <html lang={locale === "ku" ? "ckb" : locale} className={`${montserrat.variable} ${arabic.variable}`}>
+    <html lang={locale === "ku" ? "ckb" : locale} className={`${montserrat.variable} ${arabic.variable}`} suppressHydrationWarning>
       <body>
+        <Splash tagline="PRODUCTION · DEV" />
         {children}
+        <Motion />
         <script
           dangerouslySetInnerHTML={{
             __html: `if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}`,
