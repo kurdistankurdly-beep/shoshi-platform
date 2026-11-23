@@ -1,3 +1,4 @@
+import { periodOf } from "@/lib/money";
 import { Shell, type NavItem } from "@/components/app/Shell";
 import { requireClient } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -23,6 +24,7 @@ export default async function PortalLayout({ children }: { children: React.React
     { href: "/portal/brand", label: n.brand, icon: "brand" },
     { href: "/portal/support", label: n.support, icon: "support" },
     { href: "/portal/refer", label: n.refer, icon: "clients" },
+    { href: `/recap/${user.client.id}/${periodOf(new Date())}`, label: p.recap.nav, icon: "history" },
   ];
   return (
     <Shell

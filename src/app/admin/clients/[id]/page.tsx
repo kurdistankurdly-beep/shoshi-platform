@@ -1,3 +1,4 @@
+import { periodOf } from "@/lib/money";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -50,6 +51,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
       <PageHead title={c.company} sub={[c.contact, c.industry, c.city, t("client since {d}", { d: dayFull(c.createdAt) })].filter(Boolean).join(" · ")}>
         {wa && <a href={wa} target="_blank" className="btn-t btn-sm">{t("WhatsApp {name}", { name: c.contact })}</a>}
         <Link href={`/admin/content?client=${c.id}`} className="btn-ghost btn-sm">{t("Content plan")}</Link>
+        <Link href={`/recap/${c.id}/${periodOf(new Date())}`} className="btn-ghost btn-sm">{t("Monthly recap")}</Link>
       </PageHead>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

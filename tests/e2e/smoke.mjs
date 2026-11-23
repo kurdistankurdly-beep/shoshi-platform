@@ -91,6 +91,11 @@ check((await pub.p.locator("[dir=rtl]").count()) > 0, "Kurdish page is not right
 
 // Client
 const c = await session("lana@client.local", ["/portal", "/portal/content", "/portal/ideas", "/portal/files", "/portal/invoices", "/portal/brand", "/portal/studio", "/portal/notifications", "/portal/profile"]);
+// Monthly recap: the client opens it from the menu
+await c.p.goto(BASE + "/portal");
+const lanaRecap = await c.p.locator('a[href^="/recap/"]').first().getAttribute("href");
+await c.p.goto(BASE + lanaRecap);
+check(await c.p.locator("#recap h1", { hasText: "Your month with Shoshi" }).count() && await c.p.locator("#recap >> text=Lana Café").count(), "client monthly recap does not open");
 await c.p.goto(BASE + "/portal");
 await c.p.click("text=Winter menu reel"); await c.p.waitForLoadState("load");
 await c.p.fill("textarea[name=body]", "E2E: please brighten the end shot");
@@ -288,6 +293,7 @@ await o.p.goto(BASE + "/admin/team/reports");
 check(await o.p.locator("#checkins article", { hasText: "Aram" }).locator("text=drone battery is dead").count(), "owner does not see Aram's check-in");
 await o.p.goto(BASE + "/admin/notifications");
 check(await o.p.locator("text=Aram is stuck").count(), "blocker did not notify the owner");
+check((await v.p.goto(BASE + lanaRecap)).status() === 404, "a team member who is not a manager can open a client recap");
 // My pay: Aram sees his own payslips only
 await v.p.goto(BASE + "/admin/pay");
 check((await v.p.locator("tbody tr").count()) >= 2 && await v.p.locator("text=$950").count(), "Aram's pay page does not list his salary");

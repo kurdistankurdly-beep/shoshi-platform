@@ -58,7 +58,18 @@ export async function runDaily(now = new Date()) {
     await send([id], names.length === 1 ? msg(k("Follow up today: {name}"), { name: names[0] }) : msg(k("{n} leads to follow up today"), { n: names.length }), "/admin/strategy#pipeline", names.length > 1 ? names.slice(0, 6).join(", ") : undefined);
   }
 
-  // 6. A short brief for the owner and managers.
+  // 6. On the 1st: each client with work last month gets their monthly recap.
+  if (today.getDate() === 1) {
+    const from = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+    const period = `${from.getFullYear()}-${String(from.getMonth() + 1).padStart(2, "0")}`;
+    const active = await db.client.findMany({
+      where: { userId: { not: null }, OR: [{ contentPosts: { some: { date: { gte: from, lt: today } } } }, { projects: { some: { timeLogs: { some: { date: { gte: from, lt: today } } } } } }] },
+      select: { id: true, userId: true },
+    });
+    for (const c of active) await send([c.userId!], msg(k("Your monthly recap is ready")), `/recap/${c.id}/${period}`, msg(k("See what we made for you last month.")));
+  }
+
+  // 7. A short brief for the owner and managers.
   const [shootsToday, ideas, shootAsks, offAsks, tickets, money] = await Promise.all([
     db.task.count({ where: { status: { not: "DONE" }, dueAt: { gte: today, lt: tomorrow }, OR: [{ role: "VIDEOGRAPHER" }, { location: { not: null } }] } }),
     db.idea.count({ where: { status: "NEW" } }),
