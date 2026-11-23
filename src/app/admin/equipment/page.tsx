@@ -8,6 +8,7 @@ import { BookingForm } from "./BookingForm";
 import { isLate, usd } from "@/lib/format";
 import { getAdminT } from "@/lib/admin-i18n";
 import { k } from "@/lib/admin-dict";
+import { serviceState } from "@/lib/gear-service";
 
 export const metadata = { title: "Equipment" };
 const PILL = { AVAILABLE: ["pill-g", k("Available")], CHECKED_OUT: ["pill-y", k("Checked out")], REPAIR: ["pill-r", k("In repair")] } as const;
@@ -27,9 +28,11 @@ export default async function Equipment() {
   ]);
   const nextOf = (id: string) => bookings.find((b) => b.equipmentId === id);
   const total = items.reduce((a, e) => a + e.valueUsd, 0);
+  const careDue = items.filter((e) => serviceState(e, now).level === "due").length;
   return (
     <>
       <PageHead title={t("Equipment")} sub={t("{n} items · {v} total value · {a} available now", { n: items.length, v: usd(total), a: items.filter((e) => e.status === "AVAILABLE").length })}>
+        {careDue > 0 && <span className="pill-r">{t("{n} due for a check", { n: careDue })}</span>}
         {admin && <Link href="/admin/equipment/labels" className="btn-ghost btn-sm">{t("Print QR labels")}</Link>}
       </PageHead>
       <div className="grid gap-5 lg:grid-cols-[3fr_1fr]">
@@ -39,7 +42,7 @@ export default async function Equipment() {
             <tbody>
               {items.map((e) => (
                 <tr key={e.id}>
-                  <td><Link href={`/admin/equipment/${e.id}`} className="font-bold hover:text-orange">{e.name}</Link>{e.notes && <span className="block text-xs text-ink-2">{e.notes}</span>}{admin && <span className="block text-xs text-ink-2">{usd(e.valueUsd)}</span>}</td>
+                  <td><Link href={`/admin/equipment/${e.id}`} className="font-bold hover:text-orange">{e.name}</Link>{e.notes && <span className="block text-xs text-ink-2">{e.notes}</span>}{admin && <span className="block text-xs text-ink-2">{usd(e.valueUsd)}</span>}{(() => { const sv = serviceState(e, now); return sv.level === "due" ? <span className="pill-r mt-1" data-service="due">{t("Check due")}</span> : sv.level === "soon" ? <span className="pill-y mt-1" data-service="soon">{t("Check in {n} days", { n: sv.daysLeft! })}</span> : null; })()}</td>
                   <td className="capitalize">{t(e.category)}</td>
                   <td><span className={PILL[e.status][0]}>{t(PILL[e.status][1])}</span></td>
                   <td>{e.holder?.name ?? "—"}{nextOf(e.id) && <span className="block text-xs text-teal-d">{t("Booked {d}", { d: dateTime(nextOf(e.id)!.start) })}</span>}{e.returnBy && <span className={`block text-xs ${isLate(e.returnBy) ? "font-bold text-bad" : "text-ink-2"}`}>{t("Back by {d}", { d: dateTime(e.returnBy) })}</span>}</td>

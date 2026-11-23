@@ -4,7 +4,8 @@ import { db } from "@/lib/db";
 import { requireStaff, ADMIN_ROLES } from "@/lib/auth";
 import { PageHead } from "@/components/app/Shell";
 import { Submit } from "@/components/app/Submit";
-import { equipmentAction } from "@/app/actions/admin";
+import { equipmentAction, serviceEquipment } from "@/app/actions/admin";
+import { SERVICE_EVERY, serviceState } from "@/lib/gear-service";
 import { isLate, usd } from "@/lib/format";
 import { getAdminT } from "@/lib/admin-i18n";
 import { k } from "@/lib/admin-dict";
@@ -64,6 +65,33 @@ export default async function Item({ params }: { params: Promise<{ id: string }>
           </form>
         )}
         {e.notes && <p className="text-sm text-ink-2">{e.notes}</p>}
+        {(() => {
+          const sv = serviceState(e, now);
+          const admin = ADMIN_ROLES.includes(me.role);
+          if (!admin && sv.level === "none") return null;
+          return (
+            <div className="card" id="service">
+              <div className="card-title">{t("Regular check")}
+                {sv.level === "due" ? <span className="pill-r">{t("Check due")}</span> : sv.level === "soon" ? <span className="pill-y">{t("Check in {n} days", { n: sv.daysLeft! })}</span> : sv.level === "ok" ? <span className="pill-g">{t("Next check {d}", { d: L.day(sv.due!) })}</span> : null}
+              </div>
+              <p className="text-sm text-ink-2">{e.lastService ? t("Last checked {d}", { d: L.day(e.lastService) }) : t("Not checked yet.")}</p>
+              {admin && (
+                <div className="mt-3 flex flex-wrap items-end gap-2">
+                  <form action={serviceEquipment} className="flex items-end gap-2">
+                    <input type="hidden" name="id" value={e.id} />
+                    <label className="text-sm font-semibold">{t("Check it every")}
+                      <select name="every" defaultValue={String(e.serviceEveryDays ?? 0)} className="input mt-1 py-1.5">
+                        {SERVICE_EVERY.map((d) => <option key={d} value={d}>{d === 0 ? t("No regular check") : t("{n} days", { n: d })}</option>)}
+                      </select>
+                    </label>
+                    <Submit className="btn-ghost btn-sm">{t("Save")}</Submit>
+                  </form>
+                  {sv.level !== "none" && <form action={serviceEquipment}><input type="hidden" name="id" value={e.id} /><input type="hidden" name="act" value="done" /><Submit className="btn-t btn-sm">{t("Checked and cleaned today")}</Submit></form>}
+                </div>
+              )}
+            </div>
+          );
+        })()}
         {e.bookings.length > 0 && (
           <div className="card">
             <div className="card-title">{t("Booked")}</div>

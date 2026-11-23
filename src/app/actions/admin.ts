@@ -611,10 +611,29 @@ export async function equipmentAction(form: FormData) {
   const id = s(form, "id");
   const act = s(form, "act");
   if (act === "out") await db.equipment.update({ where: { id }, data: { status: "CHECKED_OUT", holderId: opt(form, "holderId") ?? me.id, returnBy: date(form, "returnBy") } });
-  if (act === "in") await db.equipment.update({ where: { id }, data: { status: "AVAILABLE", holderId: null, returnBy: null } });
+  if (act === "in") {
+    const before = await db.equipment.findUnique({ where: { id }, select: { status: true } });
+    // Back from repair counts as a service.
+    await db.equipment.update({ where: { id }, data: { status: "AVAILABLE", holderId: null, returnBy: null, ...(before?.status === "REPAIR" ? { lastService: new Date() } : {}) } });
+  }
   if (act === "repair") {
     const e = await db.equipment.update({ where: { id }, data: { status: "REPAIR", holderId: null, returnBy: null, notes: opt(form, "notes") } });
     await notifyRoles(["OWNER", "MANAGER"], msg(k("{name} needs repair (reported by {who})"), { name: e.name, who: me.name }), `/admin/equipment/${id}`, e.notes ?? undefined);
+  }
+  revalidatePath("/admin/equipment");
+  revalidatePath(`/admin/equipment/${id}`);
+}
+
+/** Admin sets how often an item gets checked, or marks it as checked today. */
+export async function serviceEquipment(form: FormData) {
+  const me = await requireAdmin();
+  const id = s(form, "id");
+  if (s(form, "act") === "done") {
+    const e = await db.equipment.update({ where: { id }, data: { lastService: new Date() } });
+    await logActivity(me.id, k("Checked and cleaned {name}"), { name: e.name }, `/admin/equipment/${id}`);
+  } else {
+    const every = Math.round(n(form, "every"));
+    await db.equipment.update({ where: { id }, data: { serviceEveryDays: every > 0 ? Math.min(every, 730) : null } });
   }
   revalidatePath("/admin/equipment");
   revalidatePath(`/admin/equipment/${id}`);

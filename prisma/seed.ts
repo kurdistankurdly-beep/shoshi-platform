@@ -313,11 +313,11 @@ async function main() {
   await db.equipment.createMany({
     data: [
       { name: "Sony FX3", category: "camera", valueUsd: 3900, status: "CHECKED_OUT", holderId: u.Aram.id, returnBy: daysFromNow(0, 20) },
-      { name: "Sony A7S III", category: "camera", valueUsd: 3500 },
+      { name: "Sony A7S III", category: "camera", valueUsd: 3500, serviceEveryDays: 90, lastService: daysFromNow(-60) },
       { name: "Sigma 35mm f/1.4", category: "lens", valueUsd: 850, status: "CHECKED_OUT", holderId: u.Aram.id, returnBy: daysFromNow(0, 20) },
       { name: "Sony 24-70mm GM II", category: "lens", valueUsd: 2300 },
-      { name: "DJI Mavic 3 Pro", category: "drone", valueUsd: 2200 },
-      { name: "Aputure 300d (x2)", category: "light", valueUsd: 1400 },
+      { name: "DJI Mavic 3 Pro", category: "drone", valueUsd: 2200, serviceEveryDays: 60, lastService: daysFromNow(-64) },
+      { name: "Aputure 300d (x2)", category: "light", valueUsd: 1400, serviceEveryDays: 180, lastService: daysFromNow(-175) },
       { name: "Rode Wireless Pro", category: "audio", valueUsd: 400, status: "REPAIR", notes: "Receiver does not charge" },
       { name: "Edit workstation (RTX 4080)", category: "computer", valueUsd: 2800, holderId: u.Shilan.id, status: "CHECKED_OUT" },
     ],

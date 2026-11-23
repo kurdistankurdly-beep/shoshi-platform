@@ -253,6 +253,12 @@ await o.p.click('#recurring button:has-text("Add bill")'); await o.p.waitForTime
 check(await o.p.locator('#recurring [data-bill="E2E cloud server"]').count(), "new monthly bill was not saved");
 await o.p.locator('#recurring [data-bill="E2E cloud server"] button:has-text("Pause")').click(); await o.p.waitForTimeout(1200);
 check(await o.p.locator('#recurring [data-bill="E2E cloud server"]', { hasText: "Paused" }).count(), "monthly bill did not pause");
+await o.p.goto(BASE + "/admin/equipment");
+const mavic = o.p.locator("tr", { hasText: "DJI Mavic 3 Pro" });
+check(await mavic.locator('[data-service="due"]').count(), "drone is not shown as due for a check");
+await mavic.locator("a", { hasText: "DJI Mavic 3 Pro" }).click(); await o.p.waitForURL(/\/admin\/equipment\/\w+/);
+await o.p.click('#service button:has-text("Checked and cleaned today")'); await o.p.waitForTimeout(1500);
+check(await o.p.locator("#service .pill-g").count(), "gear check was not saved");
 await o.p.goto(BASE + "/admin/finance"); await o.p.click('a:has-text("Monthly report")'); await o.p.waitForURL(/\/report\/\d{4}-\d{2}/);
 check(await o.p.locator("text=Top clients").count() && await o.p.locator("text=Lana Café").count(), "monthly report is missing its sections");
 await o.p.goto(BASE + "/admin/activity");

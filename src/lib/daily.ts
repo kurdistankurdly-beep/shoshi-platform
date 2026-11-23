@@ -6,6 +6,7 @@ import { usd } from "./format";
 import { dayKey } from "./shoots";
 import { lateReminderDue } from "./daily-rules";
 import { periodKey, recurringDue } from "./recurring";
+import { serviceDueToday } from "./gear-service";
 
 /**
  * The morning run: marks late invoices, reminds clients and staff, and sends the owner a short brief.
@@ -49,6 +50,13 @@ export async function runDaily(now = new Date()) {
   // 4. Gear that should be back.
   const gear = await db.equipment.findMany({ where: { status: "CHECKED_OUT", returnBy: { lt: today } }, select: { name: true, holderId: true } });
   for (const g of gear) await send([g.holderId], msg(k("Please bring back {name}"), { name: g.name }), "/admin/equipment");
+
+  // 4b. Gear that is due for its regular check today (owner and managers).
+  const care = (await db.equipment.findMany({ where: { serviceEveryDays: { not: null } }, select: { id: true, name: true, serviceEveryDays: true, lastService: true } })).filter((e) => serviceDueToday(e, today));
+  if (care.length) {
+    const ids = (await db.user.findMany({ where: { active: true, role: { in: ["OWNER", "MANAGER"] } }, select: { id: true } })).map((b) => b.id);
+    for (const e of care) await send(ids, msg(k("Time to check and clean {name}"), { name: e.name }), `/admin/equipment/${e.id}#service`);
+  }
 
   // 5. Sales: leads to call or message today (to the lead's owner, or the owner and managers).
   const leads = await db.lead.findMany({ where: { stage: { notIn: ["WON", "LOST"] }, nextAt: { lt: tomorrow } }, select: { name: true, ownerId: true } });

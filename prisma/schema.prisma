@@ -488,6 +488,9 @@ model Equipment {
   returnBy  DateTime?
   notes     String?
   bookings  EquipmentBooking[]
+  // Regular care: check it every N days (sensor clean, firmware, batteries).
+  serviceEveryDays Int?
+  lastService      DateTime?
 }
 
 /// Gear reserved for a shoot or task, so two shoots never need the same camera at once.
