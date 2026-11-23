@@ -11,23 +11,32 @@ RUN npm ci
 
 FROM deps AS build
 COPY . .
-# The public address is baked into share previews of static pages.
+# The public address is baked into share previews of static pages, and the upload limit into the server.
 ARG SITE_URL=http://localhost:3000
-ENV NEXT_TELEMETRY_DISABLED=1 SITE_URL=$SITE_URL
+ARG MAX_UPLOAD_MB=50
+ENV NEXT_TELEMETRY_DISABLED=1 SITE_URL=$SITE_URL MAX_UPLOAD_MB=$MAX_UPLOAD_MB STANDALONE=1
 RUN npm run build
+
+# Only the database tools (migrations and demo data, which also needs bcryptjs), not the whole development toolbox.
+FROM node:22-bookworm-slim AS tools
+WORKDIR /tools
+COPY package.json ./
+RUN node -e "const p=require('./package.json');const d=p.devDependencies;require('fs').writeFileSync('package.json',JSON.stringify({private:true,dependencies:{prisma:d.prisma,tsx:d.tsx,bcryptjs:p.dependencies.bcryptjs}}))" \
+ && npm install --omit=dev --no-audit --no-fund && npm cache clean --force
 
 FROM node:22-bookworm-slim AS run
 WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/* \
+ && mkdir -p /data/uploads && chown node:node /data /data/uploads
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 TZ=Asia/Baghdad UPLOAD_DIR=/data/uploads PORT=3000
-COPY --from=build /app/package.json /app/package-lock.json ./
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/.next ./.next
-COPY --from=build /app/public ./public
-COPY --from=build /app/prisma ./prisma
-COPY --from=build /app/src/lib/seed-guard.cjs ./src/lib/seed-guard.cjs
-COPY docker-entrypoint.sh ./
-RUN chmod +x docker-entrypoint.sh && mkdir -p /data/uploads && chown -R node:node /data /app
+COPY --from=tools --chown=node:node /tools /tools
+# The standalone server brings only the packages it uses.
+COPY --from=build --chown=node:node /app/.next/standalone ./
+COPY --from=build --chown=node:node /app/.next/static ./.next/static
+COPY --from=build --chown=node:node /app/public ./public
+COPY --from=build --chown=node:node /app/prisma ./prisma
+COPY --from=build --chown=node:node /app/src/lib/seed-guard.cjs ./src/lib/seed-guard.cjs
+COPY --chown=node:node docker-entrypoint.sh ./
 USER node
 VOLUME /data
 EXPOSE 3000

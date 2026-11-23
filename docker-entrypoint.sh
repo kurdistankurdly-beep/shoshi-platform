@@ -1,9 +1,14 @@
 #!/bin/sh
 set -e
+# In the Docker image the database tools live in /tools; elsewhere use the project's own.
+if [ -x /tools/node_modules/.bin/prisma ]; then PRISMA=/tools/node_modules/.bin/prisma; TSX=/tools/node_modules/.bin/tsx; else PRISMA="npx prisma"; TSX="npx tsx"; fi
 # Create or update the database tables, then start the app.
-npx prisma migrate deploy
+$PRISMA migrate deploy
 # Demo data only when asked, and only into an empty database.
 if [ "$SEED_DEMO" = "1" ] && node src/lib/seed-guard.cjs; then
-  npx tsx prisma/seed.ts
+  NODE_PATH=/tools/node_modules $TSX prisma/seed.ts
+fi
+if [ -f server.js ]; then
+  HOSTNAME=0.0.0.0 exec node server.js
 fi
 exec npx next start -p "${PORT:-3000}"

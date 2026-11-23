@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The Docker image ships only the files the server needs (see Dockerfile).
+  ...(process.env.STANDALONE === "1" ? { output: "standalone" as const } : {}),
   experimental: { serverActions: { bodySizeLimit: `${Number(process.env.MAX_UPLOAD_MB ?? 50)}mb` } },
   async headers() {
     return [
