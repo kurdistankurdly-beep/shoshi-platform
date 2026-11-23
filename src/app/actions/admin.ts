@@ -7,9 +7,10 @@ import { requireStaff, requireAdmin, requireUser, hashPassword, ADMIN_ROLES } fr
 import { msg, notify, notifyRoles } from "@/lib/notify";
 import { k } from "@/lib/admin-dict";
 import { saveUpload } from "@/lib/storage";
-import { INVOICE_STATUS_LABEL, ROLE_LABEL, STAGES } from "@/lib/constants";
+import { EXPENSE_CATEGORIES, INVOICE_STATUS_LABEL, ROLE_LABEL, STAGES } from "@/lib/constants";
 import type { FormState } from "./auth";
 import { budgetLevelCrossed, nextInvoiceNumber, periodOf, salarySide } from "@/lib/money";
+import { limitCrossed } from "@/lib/budget";
 import { getAdminT } from "@/lib/admin-i18n";
 import { logActivity } from "@/lib/activity";
 import { iqdRate } from "@/lib/format";
@@ -224,6 +225,38 @@ export async function addTransaction(form: FormData) {
     },
   });
   await logActivity(me.id, tx.type === "INCOME" ? k("Added income ${amount}: {category}") : k("Added expense ${amount}: {category}"), { amount: tx.amountUsd, category: tx.category }, "/admin/finance", ["category"]);
+  if (tx.type === "EXPENSE") await spendAlert(tx.category, tx.amountUsd, tx.date);
+  revalidatePath("/admin/finance");
+}
+
+/** Tells the owner once when a type of spending passes 80% of its monthly limit, and again when it goes over. */
+async function spendAlert(category: string, added: number, when: Date) {
+  const b = await db.budget.findUnique({ where: { category } });
+  if (!b) return;
+  const from = new Date(when.getFullYear(), when.getMonth(), 1), to = new Date(when.getFullYear(), when.getMonth() + 1, 1);
+  const now = new Date();
+  if (now < from || now >= to) return; // only this month's spending
+  const spent = (await db.transaction.aggregate({ where: { type: "EXPENSE", category, date: { gte: from, lt: to } }, _sum: { amountUsd: true } }))._sum.amountUsd ?? 0;
+  const level = limitCrossed(spent - added, spent, b.limitUsd);
+  if (!level) return;
+  const owners = await db.user.findMany({ where: { role: "OWNER", active: true }, select: { id: true } });
+  await notify(
+    owners.map((o) => o.id),
+    level === 1 ? msg(k("Spending on {category} is over the monthly limit"), { category }, ["category"]) : msg(k("Spending on {category} reached 80% of the monthly limit"), { category }, ["category"]),
+    "/admin/finance#budgets",
+    msg(k("${spent} of ${limit} this month"), { spent, limit: b.limitUsd }),
+  );
+}
+
+/** Owner sets the monthly limits. An empty box means no limit for that type. */
+export async function saveBudgets(form: FormData) {
+  const me = await requireUser(["OWNER"]);
+  for (const c of EXPENSE_CATEGORIES) {
+    const v = Math.round(Number(s(form, `limit_${c}`)));
+    if (v > 0) await db.budget.upsert({ where: { category: c }, create: { category: c, limitUsd: v }, update: { limitUsd: v } });
+    else await db.budget.deleteMany({ where: { category: c } });
+  }
+  await logActivity(me.id, k("Updated monthly spending limits"), {}, "/admin/finance#budgets");
   revalidatePath("/admin/finance");
 }
 

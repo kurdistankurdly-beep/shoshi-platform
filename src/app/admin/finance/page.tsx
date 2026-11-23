@@ -4,9 +4,10 @@ import { requireAdmin } from "@/lib/auth";
 import { PageHead } from "@/components/app/Shell";
 import { Kpi, MoneyChart } from "@/components/app/Charts";
 import { Submit } from "@/components/app/Submit";
-import { addTransaction, billPackages, createInvoice, deleteTransaction, recordSalaries, setInvoiceStatus } from "@/app/actions/admin";
+import { addTransaction, saveBudgets, billPackages, createInvoice, deleteTransaction, recordSalaries, setInvoiceStatus } from "@/app/actions/admin";
 import { periodOf, salarySide, sideShare } from "@/lib/money";
 import { forecast } from "@/lib/forecast";
+import { budgetState } from "@/lib/budget";
 import { costBreakdown, monthly, projectProfits, type SideFilter } from "@/lib/finance";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, INVOICE_STATUS_LABEL, PAYMENT_METHODS, SIDE_LABEL } from "@/lib/constants";
 import { iqd, usd } from "@/lib/format";
@@ -23,6 +24,7 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
   const side: SideFilter = sp.side === "prod" ? "PRODUCTION" : sp.side === "dev" ? "DEV" : "ALL";
   const showIqd = sp.cur === "iqd";
   const m = (v: number) => (showIqd ? iqd(v) : usd(v));
+  const budgets = new Map((await db.budget.findMany()).map((b) => [b.category, b.limitUsd]));
   const [raw, costs, profits, invoices, recent, clients, projects] = await Promise.all([
     monthly(6, side),
     costBreakdown(side),
@@ -63,6 +65,10 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
   const margin = cur.income ? Math.round((cur.profit / cur.income) * 100) : 0;
   const toCollect = invoices.filter((i) => i.status === "SENT" || i.status === "OVERDUE");
   const maxCost = Math.max(1, ...costs.map((c) => c.amount));
+  // Limits are for the whole company, so they only show when both sides are shown.
+  const costRows = [...costs, ...(side === "ALL" ? [...budgets.keys()].filter((c) => !costs.some((x) => x.category === c)).map((category) => ({ category, amount: 0 })) : [])]
+    .map((c) => { const limit = side === "ALL" ? budgets.get(c.category) ?? null : null; return { ...c, limit, b: budgetState(c.amount, limit) }; });
+  const limited = costRows.filter((c) => c.limit);
   const q = (o: Record<string, string | undefined>) => {
     const p = new URLSearchParams(Object.entries({ side: sp.side, cur: sp.cur, ...o }).filter(([, v]) => v) as [string, string][]);
     return `/admin/finance?${p}`;
@@ -106,14 +112,36 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
           </div>
           <MoneyChart rows={rows} labels={{ income: t("Income"), costs: t("Costs"), profit: t("Profit"), aria: t("Income and costs, last 6 months") }} />
         </div>
-        <div className="card">
-          <div className="card-title">{t("Where costs go this month")}</div>
-          {costs.map((c, i) => (
-            <div key={c.category} className="mb-3">
-              <div className="flex justify-between text-sm font-semibold capitalize"><span>{t(c.category)}</span><span className="num">{m(c.amount)}</span></div>
-              <div className={`bar ${i % 2 ? "o" : ""}`}><i style={{ width: `${(c.amount / maxCost) * 100}%` }} /></div>
+        <div className="card" id="budgets">
+          <div className="card-title">{t("Where costs go this month")}
+            {side === "ALL" && limited.some((c) => c.b.level === "over") && <span className="pill-r">{t("{n} over the limit", { n: limited.filter((c) => c.b.level === "over").length })}</span>}
+          </div>
+          {costRows.map((c, i) => (
+            <div key={c.category} className="mb-3" data-level={c.b.level}>
+              <div className="flex justify-between gap-2 text-sm font-semibold capitalize">
+                <span>{t(c.category)} {c.b.level === "over" ? <span className="pill-r">{t("Over")}</span> : c.b.level === "near" ? <span className="pill-y">{t("Close")}</span> : null}</span>
+                <span className="num">{m(c.amount)}{c.limit ? <span className="font-normal text-ink-2"> / {m(c.limit)}</span> : null}</span>
+              </div>
+              {c.limit
+                ? <div className={`bar ${c.b.level === "over" ? "r" : c.b.level === "near" ? "y" : ""}`}><i style={{ width: `${Math.min(100, (c.amount / c.limit) * 100)}%` }} /></div>
+                : <div className={`bar ${i % 2 ? "o" : ""}`}><i style={{ width: `${(c.amount / maxCost) * 100}%` }} /></div>}
+              {c.b.level === "near" && c.b.pace > (c.limit ?? 0) && c.amount <= (c.limit ?? 0) * 0.8 && <p className="mt-1 text-xs text-ink-2">{t("At this pace: {a} by the end of the month", { a: m(c.b.pace) })}</p>}
             </div>
           ))}
+          {me.role === "OWNER" && side === "ALL" && (
+            <details className="mt-2 border-t border-line pt-3">
+              <summary className="cursor-pointer text-sm font-bold text-teal-d">{t("Set monthly limits")}</summary>
+              <form action={saveBudgets} className="mt-3 grid gap-2">
+                {EXPENSE_CATEGORIES.map((c) => (
+                  <label key={c} className="flex items-center justify-between gap-3 text-sm capitalize">{t(c)}
+                    <input name={`limit_${c}`} type="number" min="0" step="10" className="input w-32 py-1.5" defaultValue={budgets.get(c) ?? ""} placeholder={t("No limit")} dir="ltr" />
+                  </label>
+                ))}
+                <p className="text-xs text-ink-2">{t("In dollars, per month. You get a notification at 80% and when a limit is passed.")}</p>
+                <Submit className="btn-o btn-sm justify-self-start">{t("Save limits")}</Submit>
+              </form>
+            </details>
+          )}
         </div>
       </div>
 

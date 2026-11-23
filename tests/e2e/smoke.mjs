@@ -181,6 +181,20 @@ const taxi = o.p.locator("tr", { hasText: "E2E taxi to shoot" });
 check((await taxi.innerText()).includes("$200") && (await taxi.innerText()).includes("262,000 IQD"), "dinar expense was not converted to $200");
 const receiptHref = await taxi.locator("a:has-text('Receipt')").getAttribute("href").catch(() => null);
 check(!!receiptHref && (await o.p.request.get(BASE + receiptHref)).status() === 200, "receipt is not readable by the owner");
+// Spending limits: equipment shows over, a marketing expense passes its limit and tells the owner
+check(await o.p.locator('#budgets [data-level="over"]', { hasText: "equipment" }).count(), "equipment is not shown over its limit");
+await o.p.fill("form:has(select[name=currency]) input[name=amountUsd]", "50");
+await o.p.selectOption("form:has(select[name=currency]) select[name=category]", "marketing");
+await o.p.fill("form:has(select[name=currency]) input[name=note]", "E2E boosted post");
+await o.p.click('form:has(select[name=currency]) button:has-text("Add")'); await o.p.waitForTimeout(1500);
+check(await o.p.locator('#budgets [data-level="over"]', { hasText: "marketing" }).count(), "marketing did not go over its limit");
+await o.p.goto(BASE + "/admin/notifications");
+check(await o.p.locator("text=Spending on marketing is over the monthly limit").count(), "owner was not told about the marketing limit");
+await o.p.goto(BASE + "/admin/finance");
+await o.p.click('#budgets summary:has-text("Set monthly limits")');
+await o.p.fill("#budgets input[name=limit_transport]", "100");
+await o.p.click('#budgets button:has-text("Save limits")'); await o.p.waitForTimeout(1500);
+check(await o.p.locator('#budgets [data-level]', { hasText: "transport" }).filter({ hasText: "/ $100" }).count(), "new spending limit was not saved");
 
 if (process.env.CRON_SECRET) {
   await o.p.goto(BASE + "/admin/notifications");

@@ -70,6 +70,8 @@ h1, h2, h3 { text-wrap: balance; }
   & > i { @apply block h-full rounded-full bg-teal; }
 }
 .bar.o > i { background: var(--color-orange); }
+.bar.y > i { background: var(--color-yellow); }
+.bar.r > i { background: var(--color-bad); }
 
 @media print {
   @page { size: A4; margin: 0; }

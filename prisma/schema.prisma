@@ -711,3 +711,10 @@ model DayReport {
   @@unique([userId, day])
   @@index([day])
 }
+
+/// Monthly spending limit for one expense type (the whole company, both sides).
+model Budget {
+  category  String   @id
+  limitUsd  Int
+  updatedAt DateTime @updatedAt
+}

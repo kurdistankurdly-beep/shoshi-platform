@@ -346,6 +346,9 @@ async function main() {
     ],
   });
 
+  // Monthly spending limits: equipment is over, marketing is close
+  await db.budget.createMany({ data: [{ category: "equipment", limitUsd: 500 }, { category: "marketing", limitUsd: 400 }, { category: "rent", limitUsd: 750 }, { category: "software", limitUsd: 350 }] });
+
   // End-of-day check-ins
   const dayAt = (back: number) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - back); return d; };
   await db.dayReport.createMany({ data: [

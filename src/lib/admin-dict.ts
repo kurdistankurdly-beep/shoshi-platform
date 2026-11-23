@@ -940,6 +940,20 @@ const T: Record<string, [string, string]> = {
   "Updated. Thank you.": ["نوێکرایەوە. سوپاس.", "تم التحديث. شكراً."],
   "Sent. Have a good evening.": ["نێردرا. ئێوارەیەکی خۆش.", "أُرسل. أمسية سعيدة."],
 
+  // Budgets
+  "Spending on {category} is over the monthly limit": ["خەرجی {category} لە سنووری مانگانە تێپەڕی", "تجاوز الإنفاق على {category} الحد الشهري"],
+  "Spending on {category} reached 80% of the monthly limit": ["خەرجی {category} گەیشتە 80%ی سنووری مانگانە", "بلغ الإنفاق على {category} 80% من الحد الشهري"],
+  "${spent} of ${limit} this month": ["${spent} لە ${limit} لەم مانگەدا", "${spent} من ${limit} هذا الشهر"],
+  "Updated monthly spending limits": ["سنووری خەرجی مانگانەی نوێکردەوە", "حدّث حدود الإنفاق الشهرية"],
+  "{n} over the limit": ["{n} لە سنوور تێپەڕیوە", "{n} فوق الحد"],
+  "Over": ["تێپەڕیوە", "تجاوز"],
+  "Close": ["نزیکە", "قريب"],
+  "At this pace: {a} by the end of the month": ["بەم خێراییە: {a} تا کۆتایی مانگ", "بهذا المعدل: {a} بنهاية الشهر"],
+  "Set monthly limits": ["دانانی سنووری مانگانە", "تحديد الحدود الشهرية"],
+  "No limit": ["بێ سنوور", "بلا حد"],
+  "In dollars, per month. You get a notification at 80% and when a limit is passed.": ["بە دۆلار، بۆ هەر مانگێک. لە 80% و کاتێک سنوور تێپەڕێت ئاگادارکردنەوەت بۆ دێت.", "بالدولار شهرياً. يصلك إشعار عند 80% وعند تجاوز الحد."],
+  "Save limits": ["پاشەکەوتکردنی سنوورەکان", "حفظ الحدود"],
+
   // Catalog
   "Client reviews": ["هەڵسەنگاندنی کڕیاران", "تقييمات العملاء"],
   "Clients rate a project when it is delivered. Approved reviews show on the home page (best 3).": ["کڕیاران دوای ڕادەستکردنی پرۆژە هەڵیدەسەنگێنن. هەڵسەنگاندنە پەسەندکراوەکان لە پەڕەی سەرەکی پیشان دەدرێن (باشترین ٣).", "يقيّم العملاء المشروع عند تسليمه. تظهر التقييمات المعتمدة في الصفحة الرئيسية (أفضل 3)."],
