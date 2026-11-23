@@ -9,7 +9,8 @@ import { STUDIO_EN, type StudioText } from "./studio-text";
 type Adjust = { brightness: number; contrast: number; saturation: number; warmth: number; blur: number; vignette: number; hue: number };
 type Layer = { id: number; text: string; x: number; y: number; size: number; color: string; weight: number; bg: boolean };
 type Sticker = { id: number; kind: "circle" | "star" | "badge"; x: number; y: number; size: number; color: string };
-type State = { adj: Adjust; filter: string; ratio: string; rotate: number; flip: boolean; layers: Layer[]; stickers: Sticker[]; logo: boolean };
+type Frame = "none" | "rails" | "border";
+type State = { adj: Adjust; filter: string; ratio: string; rotate: number; flip: boolean; layers: Layer[]; stickers: Sticker[]; logo: boolean; frame: Frame; frameColor: string };
 
 const DEFAULT_ADJ: Adjust = { brightness: 100, contrast: 100, saturation: 100, warmth: 0, blur: 0, vignette: 0, hue: 0 };
 const FILTERS: Record<string, string> = {
@@ -27,8 +28,35 @@ const RATIOS: [string, keyof StudioText][] = [["orig", "original"], ["1:1", "pos
 const PALETTE = ["#ffffff", "#1f2428", "#4bb8d0", "#e8622c", "#f5c842"];
 
 function initial(): State {
-  return { adj: { ...DEFAULT_ADJ }, filter: "none", ratio: "orig", rotate: 0, flip: false, layers: [], stickers: [], logo: false };
+  return { adj: { ...DEFAULT_ADJ }, filter: "none", ratio: "orig", rotate: 0, flip: false, layers: [], stickers: [], logo: false, frame: "none", frameColor: "#ffffff" };
 }
+
+/** Ready designs: size, look, words and stickers in one tap. `a` is the main colour (the client's brand colour when they have one). */
+function template(key: string, t: StudioText, a: string): State {
+  let n = Date.now();
+  const L = (text: string, x: number, y: number, size: number, color: string, weight = 900, bg = false): Layer => ({ id: n++, text, x, y, size, color, weight, bg });
+  const base = initial();
+  switch (key) {
+    case "sale":
+      return { ...base, ratio: "9:16", filter: "vivid", adj: { ...DEFAULT_ADJ, vignette: 35 }, frame: "rails", frameColor: a,
+        layers: [L(t.wSale, 0.5, 0.2, 0.2, "#ffffff"), L(t.wSaleSub, 0.5, 0.31, 0.06, "#1f2428", 800, true)], stickers: [{ id: n++, kind: "star", x: 0.82, y: 0.1, size: 0.07, color: "#f5c842" }] };
+    case "new":
+      return { ...base, ratio: "1:1", adj: { ...DEFAULT_ADJ, brightness: 106, contrast: 110, saturation: 112 }, frame: "border", frameColor: "#ffffff",
+        layers: [L(t.wNew, 0.5, 0.78, 0.07, "#ffffff"), L(t.wNewSub, 0.5, 0.88, 0.045, a, 800, true)], stickers: [{ id: n++, kind: "badge", x: 0.16, y: 0.1, size: 0.05, color: a }] };
+    case "quote":
+      return { ...base, ratio: "4:5", filter: "fade", adj: { ...DEFAULT_ADJ, brightness: 62, vignette: 45, blur: 2 },
+        layers: [L(t.wQuote, 0.5, 0.45, 0.055, "#ffffff", 800), L(t.wQuoteBy, 0.5, 0.58, 0.035, a, 700)] };
+    case "event":
+      return { ...base, ratio: "16:9", filter: "film", adj: { ...DEFAULT_ADJ, vignette: 50 }, logo: true,
+        layers: [L(t.wEvent, 0.5, 0.42, 0.08, "#ffffff"), L(t.wEventSub, 0.5, 0.6, 0.035, "#1f2428", 800, true)] };
+    case "menu":
+      return { ...base, ratio: "4:5", filter: "erbil", adj: { ...DEFAULT_ADJ, warmth: 14, vignette: 25 }, frame: "rails", frameColor: a,
+        layers: [L(t.wMenu, 0.5, 0.8, 0.075, "#ffffff"), L(t.wMenuPrice, 0.5, 0.9, 0.05, "#1f2428", 900, true)] };
+    default:
+      return base;
+  }
+}
+const TEMPLATES: [string, keyof StudioText, string][] = [["sale", "tplSale", "9:16"], ["new", "tplNew", "1:1"], ["quote", "tplQuote", "4:5"], ["event", "tplEvent", "16:9"], ["menu", "tplMenu", "4:5"]];
 
 export function Studio({ brandColors = [], save, t = STUDIO_EN }: { brandColors?: string[]; save?: (f: FormData) => Promise<string>; t?: StudioText }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -36,7 +64,7 @@ export function Studio({ brandColors = [], save, t = STUDIO_EN }: { brandColors?
   const [mode, setMode] = useState<"photo" | "video">("photo");
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [vidReady, setVidReady] = useState(false);
-  const [tool, setTool] = useState("adjust");
+  const [tool, setTool] = useState("templates");
   const [st, setSt] = useState<State>(initial);
   const [hist, setHist] = useState<State[]>([]);
   const [future, setFuture] = useState<State[]>([]);
@@ -134,6 +162,8 @@ export function Studio({ brandColors = [], save, t = STUDIO_EN }: { brandColors?
       g.fillStyle = l.color; g.fillText(l.text, x, y);
       if (sel === l.id) { g.strokeStyle = "#4bb8d0"; g.lineWidth = 3; g.setLineDash([8, 6]); g.strokeRect(x - tw / 2 - fs * 0.5, y - fs * 0.8, tw + fs, fs * 1.6); g.setLineDash([]); }
     }
+    if (st.frame === "rails") { const w = cv.width * 0.025; g.fillStyle = "#4bb8d0"; g.fillRect(0, 0, w, cv.height); g.fillStyle = st.frameColor; g.fillRect(cv.width - w, 0, w, cv.height); }
+    if (st.frame === "border") { const w = cv.width * 0.03; g.strokeStyle = st.frameColor; g.lineWidth = w; g.strokeRect(w / 2, w / 2, cv.width - w, cv.height - w); }
     if (st.logo && logo.current) { const lw = cv.width / 9; g.globalAlpha = 0.9; g.drawImage(logo.current, cv.width - lw - cv.width * 0.03, cv.width * 0.03, lw, (lw * logo.current.naturalHeight) / logo.current.naturalWidth); g.globalAlpha = 1; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, img, vidReady, st, compare, sel]);
@@ -260,7 +290,7 @@ export function Studio({ brandColors = [], save, t = STUDIO_EN }: { brandColors?
     <div className="grid overflow-hidden rounded-2xl bg-[#15191c] text-[#e6eaec] lg:grid-cols-[200px_1fr_270px]">
       <div className="flex flex-wrap gap-1 bg-[#1d2226] p-3 lg:flex-col lg:flex-nowrap">
         <span className="hidden px-2 pt-1 text-[11px] uppercase tracking-wider text-[#7d8a92] lg:block">{t.tools}</span>
-        {[["adjust", t.adjust], ["filters", t.filters], ["crop", t.crop], ["text", t.text], ["stickers", t.stickers], ...(mode === "video" ? [["video", t.trim]] : [])].map(([k, l]) => (
+        {[["templates", t.templates], ["adjust", t.adjust], ["filters", t.filters], ["crop", t.crop], ["text", t.text], ["stickers", t.stickers], ...(mode === "video" ? [["video", t.trim]] : [])].map(([k, l]) => (
           <button key={k} onClick={() => setTool(k)} className={`rounded-xl px-3 py-2 text-start text-sm font-semibold ${tool === k ? "bg-ink-3 text-white" : "text-[#cfd6da] hover:bg-ink-3"}`}>{l}</button>
         ))}
         <div className="mt-auto hidden gap-1 p-1 lg:flex">
@@ -284,6 +314,21 @@ export function Studio({ brandColors = [], save, t = STUDIO_EN }: { brandColors?
       </div>
 
       <div className="flex flex-col gap-3 bg-[#1d2226] p-4 text-sm">
+        {tool === "templates" && (<>
+          <p className="text-xs text-[#9aa6ad]">{t.tplHint}</p>
+          <div className="grid grid-cols-2 gap-1.5">
+            {TEMPLATES.map(([k, l, r]) => (
+              <button key={k} className={`${darkBtn(false)} flex flex-col items-start gap-0.5 py-2 text-start`} onClick={() => { const n = template(k, t, brandColors[0] ?? "#e8622c"); commit(n); setSel(n.layers[0]?.id ?? null); setTool("text"); }}>
+                <span>{t[l]}</span><span className="num text-[10px] font-normal text-[#9aa6ad]">{r}</span>
+              </button>
+            ))}
+          </div>
+          <span className="text-xs font-semibold text-[#cfd6da]">{t.frame}</span>
+          <div className="grid grid-cols-3 gap-1.5">
+            {([["none", t.frameNone], ["rails", t.frameRails], ["border", t.frameBorder]] as [Frame, string][]).map(([f, l]) => <button key={f} className={darkBtn(st.frame === f)} onClick={() => commit((s) => ({ ...s, frame: f }))}>{l}</button>)}
+          </div>
+          {st.frame !== "none" && <div className="flex flex-wrap gap-1.5">{colors.map((c) => <button key={c} aria-label={`${t.colour} ${c}`} onClick={() => commit((s) => ({ ...s, frameColor: c }))} className={`h-7 w-7 rounded-md border-2 ${st.frameColor === c ? "border-teal" : "border-[#3a4248]"}`} style={{ background: c }} />)}</div>}
+        </>)}
         {tool === "adjust" && (<>
           {slider("brightness", t.brightness, 40, 160)}
           {slider("contrast", t.contrast, 40, 160)}

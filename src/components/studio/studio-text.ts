@@ -10,6 +10,10 @@ export const STUDIO_EN = {
   tip: "Tip: open a photo or video from your phone. Edits stay on your device until you save them.",
   exportingVideo: "Exporting video. This plays the clip once…", exporting: "Exporting…", downloaded: "Downloaded.", saved: "Saved to your Files.",
   noVideo: "This browser cannot export video. Try Chrome or Safari.", canvas: "Image being edited", colour: "Colour",
+  templates: "Templates", tplHint: "One tap for a ready design. Then change the words and drag them.", frame: "Frame", frameNone: "No frame", frameRails: "Side rails", frameBorder: "Border",
+  tplSale: "Sale story", tplNew: "New product post", tplQuote: "Quote card", tplEvent: "Event cover", tplMenu: "Menu item",
+  wSale: "SALE", wSaleSub: "30% off this week", wNew: "Just arrived", wNewSub: "Your product name", wQuote: "\u201cYour customer's words here\u201d", wQuoteBy: "Name, company",
+  wEvent: "Grand opening", wEventSub: "Friday · 8 PM · Erbil", wMenu: "Hot chocolate", wMenuPrice: "4,000 IQD",
 };
 export type StudioText = typeof STUDIO_EN;
 
@@ -24,6 +28,10 @@ export const STUDIO_KU: StudioText = {
   tip: "ئامۆژگاری: وێنە یان ڤیدیۆیەک لە مۆبایلەکەتەوە بکەرەوە. دەستکارییەکان لەسەر ئامێرەکەت دەمێننەوە تا پاشەکەوتیان دەکەیت.",
   exportingVideo: "ڤیدیۆ هەناردە دەکرێت. کلیپەکە یەک جار لێدەدرێت…", exporting: "هەناردە دەکرێت…", downloaded: "داگیرا.", saved: "لە فایلەکانت پاشەکەوت کرا.",
   noVideo: "ئەم وێبگەڕە ناتوانێت ڤیدیۆ هەناردە بکات. Chrome یان Safari تاقی بکەرەوە.", canvas: "وێنەی ژێر دەستکاری", colour: "ڕەنگ",
+  templates: "داڕێژەکان", tplHint: "بە یەک دەستلێدان دیزاینێکی ئامادە. پاشان وشەکان بگۆڕە و ڕایانبکێشە.", frame: "چوارچێوە", frameNone: "بێ چوارچێوە", frameRails: "هێڵی لاکان", frameBorder: "لێوار",
+  tplSale: "ستۆری داشکاندن", tplNew: "پۆستی بەرهەمی نوێ", tplQuote: "کارتی وتە", tplEvent: "بەرگی بۆنە", tplMenu: "خواردنی مینیو",
+  wSale: "داشکاندن", wSaleSub: "30% داشکاندن ئەم هەفتەیە", wNew: "تازە گەیشت", wNewSub: "ناوی بەرهەمەکەت", wQuote: "«قسەی کڕیارەکەت لێرە»", wQuoteBy: "ناو، کۆمپانیا",
+  wEvent: "کردنەوەی گەورە", wEventSub: "هەینی · 8ی ئێوارە · هەولێر", wMenu: "شوکولاتەی گەرم", wMenuPrice: "4,000 دینار",
 };
 
 export const STUDIO_AR: StudioText = {
@@ -37,6 +45,10 @@ export const STUDIO_AR: StudioText = {
   tip: "نصيحة: افتح صورة أو فيديو من هاتفك. تبقى التعديلات على جهازك حتى تحفظها.",
   exportingVideo: "جارٍ تصدير الفيديو. سيُشغَّل المقطع مرة واحدة…", exporting: "جارٍ التصدير…", downloaded: "تم التنزيل.", saved: "تم الحفظ في ملفاتك.",
   noVideo: "هذا المتصفح لا يستطيع تصدير الفيديو. جرّب Chrome أو Safari.", canvas: "الصورة قيد التعديل", colour: "اللون",
+  templates: "القوالب", tplHint: "تصميم جاهز بلمسة واحدة. ثم غيّر الكلمات واسحبها.", frame: "الإطار", frameNone: "بدون إطار", frameRails: "خطوط جانبية", frameBorder: "حدود",
+  tplSale: "ستوري تخفيضات", tplNew: "منشور منتج جديد", tplQuote: "بطاقة اقتباس", tplEvent: "غلاف فعالية", tplMenu: "صنف من المنيو",
+  wSale: "تخفيضات", wSaleSub: "خصم 30% هذا الأسبوع", wNew: "وصل حديثاً", wNewSub: "اسم منتجك", wQuote: "«كلمات عميلك هنا»", wQuoteBy: "الاسم، الشركة",
+  wEvent: "الافتتاح الكبير", wEventSub: "الجمعة · 8 مساءً · أربيل", wMenu: "شوكولاتة ساخنة", wMenuPrice: "4,000 دينار",
 };
 
 export const STUDIO_TEXT = { en: STUDIO_EN, ku: STUDIO_KU, ar: STUDIO_AR };
