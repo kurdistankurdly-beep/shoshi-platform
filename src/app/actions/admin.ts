@@ -9,6 +9,7 @@ import { saveUpload } from "@/lib/storage";
 import { STAGES } from "@/lib/constants";
 import type { FormState } from "./auth";
 import { budgetLevelCrossed } from "@/lib/money";
+import { getAdminT } from "@/lib/admin-i18n";
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const n = (f: FormData, k: string) => Number(f.get(k) || 0);
@@ -469,24 +470,26 @@ export async function bookEquipment(_: FormState, form: FormData): Promise<FormS
   const ids = form.getAll("equipmentId").map(String).filter(Boolean);
   const start = date(form, "start");
   const end = date(form, "end");
-  if (!ids.length) return { error: "Pick at least one item." };
-  if (!start || !end || end <= start) return { error: "Pick a start and an end time (end after start)." };
+  const { t, dateTime: slot } = await getAdminT();
+  if (!ids.length) return { error: t("Pick at least one item.") };
+  if (!start || !end || end <= start) return { error: t("Pick a start and an end time (end after start).") };
   const [items, clashes] = await Promise.all([
     db.equipment.findMany({ where: { id: { in: ids } }, include: { holder: true } }),
     db.equipmentBooking.findMany({ where: { equipmentId: { in: ids }, start: { lt: end }, end: { gt: start } }, include: { equipment: true, user: true } }),
   ]);
   const problems = [
-    ...clashes.map((c) => `${c.equipment.name} is booked by ${c.user.name} (${fmtSlot(c.start)} to ${fmtSlot(c.end)})`),
-    ...items.filter((e) => e.status === "REPAIR").map((e) => `${e.name} is in repair`),
-    ...items.filter((e) => e.status === "CHECKED_OUT" && (!e.returnBy || e.returnBy > start)).map((e) => `${e.name} is out with ${e.holder?.name ?? "someone"}${e.returnBy ? ` until ${fmtSlot(e.returnBy)}` : ""}`),
+    ...clashes.map((c) => t("{item} is booked by {who} ({a} to {b})", { item: c.equipment.name, who: c.user.name, a: slot(c.start), b: slot(c.end) })),
+    ...items.filter((e) => e.status === "REPAIR").map((e) => t("{item} is in repair", { item: e.name })),
+    ...items.filter((e) => e.status === "CHECKED_OUT" && (!e.returnBy || e.returnBy > start)).map((e) =>
+      e.returnBy ? t("{item} is out with {who} until {d}", { item: e.name, who: e.holder?.name ?? "—", d: slot(e.returnBy) }) : t("{item} is out with {who}", { item: e.name, who: e.holder?.name ?? "—" })),
   ];
-  if (problems.length) return { error: `Clash: ${problems.join("; ")}.` };
+  if (problems.length) return { error: t("Clash: {list}.", { list: problems.join("; ") }) };
   const userId = opt(form, "userId") ?? me.id;
   await db.equipmentBooking.createMany({ data: ids.map((equipmentId) => ({ equipmentId, userId, start, end, note: opt(form, "note"), taskId: opt(form, "taskId") })) });
   if (userId !== me.id) await notify([userId], `${me.name} booked gear for you on ${fmtSlot(start)}`, "/admin/equipment");
   revalidatePath("/admin/equipment");
   revalidatePath("/admin/calendar");
-  return { ok: `Booked ${ids.length} item${ids.length > 1 ? "s" : ""}.` };
+  return { ok: t("Booked: {n}", { n: ids.length }) };
 }
 
 export async function cancelBooking(form: FormData) {
@@ -529,8 +532,8 @@ export async function clientLogin(_: FormState, form: FormData): Promise<FormSta
     return { ok: `${c.user.email}|${password}` };
   }
   const email = (s(form, "email") || c.email || "").toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Write the client's email first." };
-  if (await db.user.findUnique({ where: { email } })) return { error: "This email already has an account." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: (await getAdminT()).t("Write the client's email first.") };
+  if (await db.user.findUnique({ where: { email } })) return { error: (await getAdminT()).t("This email already has an account.") };
   const u = await db.user.create({ data: { email, name: c.contact, role: "CLIENT", phone: c.phone, passwordHash } });
   await db.client.update({ where: { id: c.id }, data: { userId: u.id, email } });
   revalidatePath(`/admin/clients/${c.id}`);

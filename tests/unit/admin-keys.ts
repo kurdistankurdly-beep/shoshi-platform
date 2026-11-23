@@ -1,0 +1,25 @@
+// Collects the English back-office texts that need Kurdish and Arabic versions.
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import * as C from "../../src/lib/constants";
+
+const ROOT = join(__dirname, "../..");
+const FILES = [
+  "src/app/admin", "src/lib/admin-i18n.ts", "src/components/app/TaskCard.tsx", "src/app/actions/admin.ts", "src/app/actions/account.ts",
+];
+const walk = (p: string): string[] => (statSync(p).isDirectory() ? readdirSync(p).flatMap((f) => walk(join(p, f))) : /\.tsx?$/.test(p) ? [p] : []);
+
+/** All English strings passed to t(), tr() or k() in the back office, plus the label tables. */
+export function adminKeys() {
+  const keys = new Set<string>();
+  for (const f of FILES.flatMap((p) => walk(join(ROOT, p)))) {
+    for (const m of readFileSync(f, "utf8").matchAll(/\b(?:t|tr|k)\(\s*("(?:[^"\\]|\\.)*")/g)) keys.add(JSON.parse(m[1]));
+  }
+  const tables = [C.ROLE_LABEL, C.SIDE_LABEL, C.TASK_STATUS_LABEL, C.PRIORITY_LABEL, C.LEAD_STAGE_LABEL, C.INVOICE_STATUS_LABEL, C.GOAL_STATUS_LABEL, C.PROJECT_STATUS_LABEL, C.POST_STATUS_LABEL];
+  tables.forEach((tb) => Object.values(tb).forEach((v) => keys.add(v)));
+  Object.values(C.DAILY_CHECKLIST).flat().forEach((v) => keys.add(v!));
+  C.SERVICES.forEach((s) => keys.add(s.label));
+  [...C.EXPENSE_CATEGORIES, ...C.INCOME_CATEGORIES, ...C.PAYMENT_METHODS, ...C.POST_FORMATS].forEach((v) => keys.add(v));
+  return [...keys].sort();
+}
+

@@ -8,7 +8,8 @@ import { Submit } from "@/components/app/Submit";
 import { addSubscription, stopSubscription, updateClient } from "@/app/actions/admin";
 import { projectProfits } from "@/lib/finance";
 import { INVOICE_STATUS_LABEL, POST_STATUS_LABEL, PROJECT_STATUS_LABEL, SIDE_LABEL } from "@/lib/constants";
-import { day, dayFull, usd } from "@/lib/format";
+import { usd } from "@/lib/format";
+import { getAdminT } from "@/lib/admin-i18n";
 import { LoginCard } from "./LoginCard";
 
 export const metadata = { title: "Client" };
@@ -16,6 +17,8 @@ const PILL: Record<string, string> = { PAID: "pill-g", OVERDUE: "pill-r", SENT: 
 
 export default async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
+  const A = await getAdminT();
+  const { t, day, dayFull } = A;
   const { id } = await params;
   const c = await db.client.findUnique({
     where: { id },
@@ -43,35 +46,35 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
 
   return (
     <>
-      <Link href="/admin/clients" className="text-sm font-bold text-teal-d hover:underline">← All clients</Link>
-      <PageHead title={c.company} sub={[c.contact, c.industry, c.city, `client since ${dayFull(c.createdAt)}`].filter(Boolean).join(" · ")}>
-        {wa && <a href={wa} target="_blank" className="btn-t btn-sm">WhatsApp {c.contact}</a>}
-        <Link href={`/admin/content?client=${c.id}`} className="btn-ghost btn-sm">Content plan</Link>
+      <Link href="/admin/clients" className="text-sm font-bold text-teal-d hover:underline">{A.dir === "rtl" ? "→" : "←"} {t("All clients")}</Link>
+      <PageHead title={c.company} sub={[c.contact, c.industry, c.city, t("client since {d}", { d: dayFull(c.createdAt) })].filter(Boolean).join(" · ")}>
+        {wa && <a href={wa} target="_blank" className="btn-t btn-sm">{t("WhatsApp {name}", { name: c.contact })}</a>}
+        <Link href={`/admin/content?client=${c.id}`} className="btn-ghost btn-sm">{t("Content plan")}</Link>
       </PageHead>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Kpi label="Paid so far" value={usd(paid)} good />
-        <Kpi label="Waiting to be paid" value={usd(unpaid)} accent="border-t-orange" good={!unpaid} delta={unpaid ? "Send a reminder" : "All paid"} />
-        <Kpi label="Profit from projects" value={usd(profit)} accent="border-t-yellow" good={profit >= 0} delta={`${profits.length} projects`} />
-        <Kpi label="Monthly package" value={monthly ? usd(monthly) : "None"} accent="border-t-ink" good delta={`${c.points} loyalty points`} />
+        <Kpi label={t("Paid so far")} value={usd(paid)} good />
+        <Kpi label={t("Waiting to be paid")} value={usd(unpaid)} accent="border-t-orange" good={!unpaid} delta={unpaid ? t("Send a reminder") : t("All paid")} />
+        <Kpi label={t("Profit from projects")} value={usd(profit)} accent="border-t-yellow" good={profit >= 0} delta={t("{n} projects", { n: profits.length })} />
+        <Kpi label={t("Monthly package")} value={monthly ? usd(monthly) : t("None")} accent="border-t-ink" good delta={t("{n} loyalty points", { n: c.points })} />
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[2fr_1fr]">
         <div className="grid content-start gap-5">
           <div className="card overflow-x-auto">
-            <div className="card-title">Projects</div>
-            {!profits.length ? <p className="text-sm text-ink-2">No projects yet.</p> : (
+            <div className="card-title">{t("Projects")}</div>
+            {!profits.length ? <p className="text-sm text-ink-2">{t("No projects yet.")}</p> : (
               <table className="tbl">
-                <thead><tr><th>Project</th><th>Status</th><th>Due</th><th className="text-end">Price</th><th className="text-end">Profit</th></tr></thead>
+                <thead><tr><th>{t("Project")}</th><th>{t("Status")}</th><th>{t("Due")}</th><th className="text-end">{t("Price")}</th><th className="text-end">{t("Profit")}</th></tr></thead>
                 <tbody>
                   {c.projects.map((p) => {
                     const m = profits.find((x) => x.id === p.id);
                     return (
                       <tr key={p.id}>
-                        <td><Link href={`/admin/projects/${p.id}`} className="font-semibold hover:text-orange">{p.code} {p.title}</Link><span className="block text-xs text-ink-2">{SIDE_LABEL[p.side]}</span></td>
-                        <td>{PROJECT_STATUS_LABEL[p.status]}</td>
+                        <td><Link href={`/admin/projects/${p.id}`} className="font-semibold hover:text-orange">{p.code} {p.title}</Link><span className="block text-xs text-ink-2">{t(SIDE_LABEL[p.side])}</span></td>
+                        <td>{t(PROJECT_STATUS_LABEL[p.status])}</td>
                         <td>{day(p.dueDate)}</td>
-                        <td className="num text-end">{p.priceUsd ? usd(p.priceUsd) : "In package"}</td>
+                        <td className="num text-end">{p.priceUsd ? usd(p.priceUsd) : t("In package")}</td>
                         <td className={`num text-end ${m && m.profit < 0 ? "text-bad" : ""}`}>{m && p.priceUsd ? usd(m.profit) : "—"}</td>
                       </tr>
                     );
@@ -81,8 +84,8 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
             )}
           </div>
           <div className="card overflow-x-auto">
-            <div className="card-title">Invoices</div>
-            {!c.invoices.length ? <p className="text-sm text-ink-2">No invoices yet.</p> : (
+            <div className="card-title">{t("Invoices")}</div>
+            {!c.invoices.length ? <p className="text-sm text-ink-2">{t("No invoices yet.")}</p> : (
               <table className="tbl">
                 <tbody>
                   {c.invoices.map((i) => (
@@ -90,7 +93,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
                       <td><a href={`/invoice/${i.id}`} target="_blank" className="font-semibold hover:text-orange">{i.number}</a></td>
                       <td>{dayFull(i.issuedAt)}</td>
                       <td className="num text-end">{usd(i.totalUsd)}</td>
-                      <td><span className={PILL[i.status]}>{INVOICE_STATUS_LABEL[i.status]}</span></td>
+                      <td><span className={PILL[i.status]}>{t(INVOICE_STATUS_LABEL[i.status])}</span></td>
                     </tr>
                   ))}
                 </tbody>
@@ -99,47 +102,55 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           </div>
           <div className="grid gap-5 md:grid-cols-2">
             <div className="card">
-              <div className="card-title">Latest ideas</div>
-              {!c.ideas.length ? <p className="text-sm text-ink-2">No ideas sent.</p> : c.ideas.map((i) => <Link key={i.id} href="/admin/ideas" className="block py-1 text-sm hover:text-orange">{i.title} <span className="text-xs text-ink-2">· {day(i.createdAt)}</span></Link>)}
+              <div className="card-title">{t("Latest ideas")}</div>
+              {!c.ideas.length ? <p className="text-sm text-ink-2">{t("No ideas sent.")}</p> : c.ideas.map((i) => <Link key={i.id} href="/admin/ideas" className="block py-1 text-sm hover:text-orange">{i.title} <span className="text-xs text-ink-2">· {day(i.createdAt)}</span></Link>)}
             </div>
             <div className="card">
-              <div className="card-title">Posts this month</div>
-              {!c.contentPosts.length ? <p className="text-sm text-ink-2">No content plan.</p> : c.contentPosts.slice(0, 6).map((p) => <div key={p.id} className="flex justify-between py-1 text-sm"><span>{p.title}</span><span className="text-xs text-ink-2">{POST_STATUS_LABEL[p.status]}</span></div>)}
+              <div className="card-title">{t("Posts this month")}</div>
+              {!c.contentPosts.length ? <p className="text-sm text-ink-2">{t("No content plan.")}</p> : c.contentPosts.slice(0, 6).map((p) => <div key={p.id} className="flex justify-between py-1 text-sm"><span>{p.title}</span><span className="text-xs text-ink-2">{t(POST_STATUS_LABEL[p.status])}</span></div>)}
             </div>
           </div>
         </div>
 
         <div className="grid content-start gap-5">
-          <LoginCard id={c.id} email={c.email} phone={c.phone} hasLogin={!!c.user} site={site} />
+          <LoginCard
+            id={c.id} email={c.email} phone={c.phone} hasLogin={!!c.user} site={site}
+            text={{
+              title: t("Portal login"), active: t("Active"), none: t("No login"), newFor: t("New password for {email}:"), once: t("It is shown only once. Send it now:"), wa: t("Send by WhatsApp"), copy: t("Copy message"),
+              forgot: t("Client forgot the password? Make a new one and send it by WhatsApp."), give: t("Give this client their own portal to follow projects, approve work and pay."),
+              emailPh: t("Client email"), reset: t("Make a new password"), create: t("Create login"),
+              msg: t("Hello! Your Shoshi client portal is ready.\nOpen: {site}/login\nEmail: {email}\nPassword: {password}\nPlease change the password in \"My profile\" after you log in."),
+            }}
+          />
           <div className="card">
-            <div className="card-title">Packages</div>
+            <div className="card-title">{t("Packages")}</div>
             {c.subscriptions.map((s) => (
               <div key={s.id} className="flex items-center justify-between gap-2 py-1 text-sm">
-                <span><b className={s.active ? "" : "text-ink-2 line-through"}>{s.package.nameEn}</b> <span className="text-xs text-ink-2">{usd(s.priceUsd)}/month since {day(s.startDate)}</span></span>
-                {s.active && <form action={stopSubscription}><input type="hidden" name="id" value={s.id} /><button className="text-xs text-ink-2 hover:text-bad">Stop</button></form>}
+                <span><b className={s.active ? "" : "text-ink-2 line-through"}>{s.package.nameEn}</b> <span className="text-xs text-ink-2">{t("{v}/month since {d}", { v: usd(s.priceUsd), d: day(s.startDate) })}</span></span>
+                {s.active && <form action={stopSubscription}><input type="hidden" name="id" value={s.id} /><button className="text-xs text-ink-2 hover:text-bad">{t("Stop")}</button></form>}
               </div>
             ))}
             <form action={addSubscription} className="mt-2 grid gap-2 border-t border-line pt-2">
               <input type="hidden" name="clientId" value={c.id} />
-              <select name="packageId" className="input" aria-label="Package" required>{packages.map((p) => <option key={p.id} value={p.id}>{p.nameEn} ({SIDE_LABEL[p.side]})</option>)}</select>
-              <div className="flex gap-2"><input name="priceUsd" type="number" className="input" placeholder="Price (empty = package price)" aria-label="Price" /><Submit className="btn-k btn-sm">Add</Submit></div>
+              <select name="packageId" className="input" aria-label={t("Package")} required>{packages.map((p) => <option key={p.id} value={p.id}>{p.nameEn} ({t(SIDE_LABEL[p.side])})</option>)}</select>
+              <div className="flex gap-2"><input name="priceUsd" type="number" className="input" placeholder={t("Price (empty = package price)")} aria-label={t("Price")} /><Submit className="btn-k btn-sm">{t("Add")}</Submit></div>
             </form>
           </div>
           <form action={updateClient} className="card grid gap-2">
-            <div className="card-title">Details and notes</div>
+            <div className="card-title">{t("Details and notes")}</div>
             <input type="hidden" name="id" value={c.id} />
-            <input name="company" defaultValue={c.company} className="input" aria-label="Company" required />
-            <input name="contact" defaultValue={c.contact} className="input" aria-label="Contact person" required />
+            <input name="company" defaultValue={c.company} className="input" aria-label={t("Company or brand")} required />
+            <input name="contact" defaultValue={c.contact} className="input" aria-label={t("Contact person")} required />
             <div className="grid grid-cols-2 gap-2">
-              <input name="phone" defaultValue={c.phone ?? ""} className="input" placeholder="Phone" aria-label="Phone" dir="ltr" />
-              <input name="email" defaultValue={c.email ?? ""} className="input" placeholder="Email" aria-label="Email" dir="ltr" />
-              <input name="city" defaultValue={c.city ?? ""} className="input" placeholder="City" aria-label="City" />
-              <input name="industry" defaultValue={c.industry ?? ""} className="input" placeholder="Industry" aria-label="Industry" />
+              <input name="phone" defaultValue={c.phone ?? ""} className="input" placeholder={t("Phone")} aria-label={t("Phone")} dir="ltr" />
+              <input name="email" defaultValue={c.email ?? ""} className="input" placeholder={t("Email")} aria-label={t("Email")} dir="ltr" />
+              <input name="city" defaultValue={c.city ?? ""} className="input" placeholder={t("City")} aria-label={t("City")} />
+              <input name="industry" defaultValue={c.industry ?? ""} className="input" placeholder={t("Industry")} aria-label={t("Industry")} />
             </div>
-            <label className="text-xs font-semibold text-ink-2">Loyalty points <input name="points" type="number" min={0} defaultValue={c.points} className="input mt-1" /></label>
-            <textarea name="notes" defaultValue={c.notes ?? ""} className="input min-h-24" placeholder="Private notes: likes, dislikes, best time to call…" aria-label="Notes" />
-            <Submit className="btn-d btn-sm justify-self-start">Save</Submit>
-            <p className="text-xs text-ink-2">{c._count.files} files · <Link className="text-teal-d" href={`/admin/search?q=${encodeURIComponent(c.company)}`}>search everything</Link></p>
+            <label className="text-xs font-semibold text-ink-2">{t("Loyalty points")} <input name="points" type="number" min={0} defaultValue={c.points} className="input mt-1" /></label>
+            <textarea name="notes" defaultValue={c.notes ?? ""} className="input min-h-24" placeholder={t("Private notes: likes, dislikes, best time to call…")} aria-label={t("Notes")} />
+            <Submit className="btn-d btn-sm justify-self-start">{t("Save")}</Submit>
+            <p className="text-xs text-ink-2">{t("{n} files", { n: c._count.files })} · <Link className="text-teal-d" href={`/admin/search?q=${encodeURIComponent(c.company)}`}>{t("search everything")}</Link></p>
           </form>
         </div>
       </div>

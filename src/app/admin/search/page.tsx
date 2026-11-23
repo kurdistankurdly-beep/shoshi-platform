@@ -4,7 +4,9 @@ import { requireStaff, ADMIN_ROLES } from "@/lib/auth";
 import { PageHead, Empty } from "@/components/app/Shell";
 import { Icon } from "@/components/app/Icon";
 import { PROJECT_STATUS_LABEL, TASK_STATUS_LABEL } from "@/lib/constants";
-import { day, usd } from "@/lib/format";
+import { usd } from "@/lib/format";
+import { getAdminT } from "@/lib/admin-i18n";
+import { INVOICE_STATUS_LABEL } from "@/lib/constants";
 
 export const metadata = { title: "Search" };
 
@@ -12,6 +14,8 @@ type Hit = { href: string; title: string; sub: string; icon: string };
 
 export default async function Search({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const me = await requireStaff();
+  const L = await getAdminT();
+  const { t } = L;
   const admin = ADMIN_ROLES.includes(me.role);
   const q = ((await searchParams).q ?? "").trim().slice(0, 80);
   const groups: [string, Hit[]][] = [];
@@ -26,23 +30,23 @@ export default async function Search({ searchParams }: { searchParams: Promise<{
       admin ? db.lead.findMany({ where: { OR: [{ name: has }, { phone: has }, { company: has }] }, take: 8 }) : [],
     ]);
     groups.push(
-      ["Projects", projects.map((p) => ({ href: `/admin/projects/${p.id}`, title: `${p.code} · ${p.title}`, sub: `${p.client.company} · ${PROJECT_STATUS_LABEL[p.status]}`, icon: "projects" }))],
-      ["Tasks", tasks.map((t) => ({ href: t.projectId ? `/admin/projects/${t.projectId}` : "/admin/tasks", title: t.title, sub: `${TASK_STATUS_LABEL[t.status]}${t.project ? ` · ${t.project.title}` : ""}${t.dueAt ? ` · due ${day(t.dueAt)}` : ""}`, icon: "tasks" }))],
-      ["Files", files.map((f) => ({ href: `/admin/projects/${f.projectId}`, title: f.name, sub: f.project?.title ?? "", icon: "files" }))],
-      ["Clients", clients.map((c) => ({ href: `/admin/clients/${c.id}`, title: c.company, sub: [c.contact, c.phone].filter(Boolean).join(" · "), icon: "clients" }))],
-      ["Invoices", invoices.map((i) => ({ href: `/invoice/${i.id}`, title: `${i.number} · ${usd(i.totalUsd)}`, sub: `${i.client.company} · ${i.status.toLowerCase()}`, icon: "invoices" }))],
-      ["Sales leads", leads.map((l) => ({ href: "/admin/strategy", title: l.name, sub: [l.phone, l.service].filter(Boolean).join(" · "), icon: "strategy" }))],
+      [t("Projects"), projects.map((p) => ({ href: `/admin/projects/${p.id}`, title: `${p.code} · ${p.title}`, sub: `${p.client.company} · ${t(PROJECT_STATUS_LABEL[p.status])}`, icon: "projects" }))],
+      [t("Tasks"), tasks.map((x) => ({ href: x.projectId ? `/admin/projects/${x.projectId}` : "/admin/tasks", title: x.title, sub: `${t(TASK_STATUS_LABEL[x.status])}${x.project ? ` · ${x.project.title}` : ""}${x.dueAt ? ` · ${t("due {d}", { d: L.day(x.dueAt) })}` : ""}`, icon: "tasks" }))],
+      [t("Files"), files.map((f) => ({ href: `/admin/projects/${f.projectId}`, title: f.name, sub: f.project?.title ?? "", icon: "files" }))],
+      [t("Clients"), clients.map((c) => ({ href: `/admin/clients/${c.id}`, title: c.company, sub: [c.contact, c.phone].filter(Boolean).join(" · "), icon: "clients" }))],
+      [t("Invoices"), invoices.map((i) => ({ href: `/invoice/${i.id}`, title: `${i.number} · ${usd(i.totalUsd)}`, sub: `${i.client.company} · ${t(INVOICE_STATUS_LABEL[i.status])}`, icon: "invoices" }))],
+      [t("Sales leads"), leads.map((l) => ({ href: "/admin/strategy", title: l.name, sub: [l.phone, l.service].filter(Boolean).join(" · "), icon: "strategy" }))],
     );
   }
   const found = groups.filter(([, h]) => h.length);
   return (
     <>
-      <PageHead title="Search" />
+      <PageHead title={t("Search")} />
       <form className="mb-5 flex gap-2">
-        <input name="q" defaultValue={q} autoFocus placeholder="Project, client, task, file, invoice number, phone…" className="input max-w-xl" aria-label="Search" />
-        <button className="btn-d">Search</button>
+        <input name="q" defaultValue={q} autoFocus placeholder={t("Project, client, task, file, invoice number, phone…")} className="input max-w-xl" aria-label={t("Search")} />
+        <button className="btn-d">{t("Search")}</button>
       </form>
-      {q.length >= 2 && !found.length && <Empty>Nothing found for “{q}”.</Empty>}
+      {q.length >= 2 && !found.length && <Empty>{t("Nothing found for “{q}”.", { q })}</Empty>}
       <div className="grid gap-5 lg:grid-cols-2">
         {found.map(([name, hits]) => (
           <section key={name} className="card">

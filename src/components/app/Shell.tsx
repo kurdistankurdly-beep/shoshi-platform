@@ -7,7 +7,7 @@ import { InstallButton } from "./InstallButton";
 import { Icon } from "./Icon";
 import { LangSwitch } from "@/components/LangSwitch";
 
-export type ShellText = { notifications: string; profile: string; website: string; install: string; logout: string; more: string };
+export type ShellText = { notifications: string; profile: string; website: string; install: string; logout: string; more: string; search?: string };
 const EN: ShellText = { notifications: "Notifications", profile: "My profile", website: "Website", install: "Install the app", logout: "Log out", more: "More" };
 
 export type NavItem = { href: string; label: string; section?: string; icon?: string; short?: string };
@@ -40,7 +40,7 @@ export function Shell({
           <form action={search} className="mb-3">
             <label className="flex items-center gap-2 rounded-xl bg-ink-3 px-3 py-2 text-sm text-[#9aa6ad]">
               <Icon name="search" size={16} />
-              <input name="q" placeholder="Search…" className="w-full bg-transparent text-white outline-none placeholder:text-[#7d8a92]" aria-label="Search" />
+              <input name="q" placeholder={text.search ?? "Search…"} className="w-full bg-transparent text-white outline-none placeholder:text-[#7d8a92]" aria-label={text.search ?? "Search"} />
             </label>
           </form>
         )}
@@ -67,7 +67,7 @@ export function Shell({
       <header className="sticky top-0 z-30 flex items-center gap-3 bg-ink px-4 py-2.5 text-white md:hidden">
         <Logo white h={30} href={home} />
         <span className="min-w-0 flex-1 truncate text-sm font-semibold text-[#cfd6da]">{who}</span>
-        {search && <Link href={search} className="rounded-full p-2 hover:bg-ink-3" aria-label="Search"><Icon name="search" /></Link>}
+        {search && <Link href={search} className="rounded-full p-2 hover:bg-ink-3" aria-label={text.search ?? "Search"}><Icon name="search" /></Link>}
         <Link href={`${home}/notifications`} className="relative rounded-full p-2 hover:bg-ink-3" aria-label={`${text.notifications}${unread ? `, ${unread} new` : ""}`}>
           <Icon name="bell" />
           {unread > 0 && <span className="absolute -end-0.5 -top-0.5 min-w-5 rounded-full bg-orange px-1 text-center text-[11px] font-bold">{unread}</span>}

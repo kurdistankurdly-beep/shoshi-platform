@@ -2,7 +2,7 @@
 import { useActionState } from "react";
 import { changePassword, updateProfile } from "@/app/actions/account";
 
-export type ProfileText = { details: string; name: string; email: string; phone: string; save: string; pw: string; current: string; next: string; again: string };
+export type ProfileText = { details: string; name: string; email: string; phone: string; save: string; pw: string; current: string; next: string; again: string; jobTitle?: string; bio?: string };
 const EN: ProfileText = { details: "My details", name: "Name", email: "Email (used to log in)", phone: "Phone or WhatsApp", save: "Save", pw: "Change password", current: "Current password", next: "New password (8+ characters)", again: "New password again" };
 
 type U = { name: string; email: string; phone: string | null; jobTitle: string | null; bio: string | null };
@@ -24,8 +24,8 @@ export function ProfileForms({ user, staff, t = EN }: { user: U; staff: boolean;
         <label><span className="label">{t.phone}</span><input name="phone" defaultValue={user.phone ?? ""} className="input" dir="ltr" inputMode="tel" /></label>
         {staff && (
           <>
-            <label><span className="label">Job title on the website</span><input name="jobTitle" defaultValue={user.jobTitle ?? ""} className="input" maxLength={60} /></label>
-            <label><span className="label">Short bio on the website</span><textarea name="bio" defaultValue={user.bio ?? ""} className="input min-h-20" maxLength={300} /></label>
+            <label><span className="label">{t.jobTitle ?? "Job title on the website"}</span><input name="jobTitle" defaultValue={user.jobTitle ?? ""} className="input" maxLength={60} /></label>
+            <label><span className="label">{t.bio ?? "Short bio on the website"}</span><textarea name="bio" defaultValue={user.bio ?? ""} className="input min-h-20" maxLength={300} /></label>
           </>
         )}
         <Msg s={ps} />

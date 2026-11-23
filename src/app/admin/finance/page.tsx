@@ -7,18 +7,21 @@ import { Submit } from "@/components/app/Submit";
 import { addTransaction, createInvoice, deleteTransaction, setInvoiceStatus } from "@/app/actions/admin";
 import { costBreakdown, monthly, projectProfits, type SideFilter } from "@/lib/finance";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, INVOICE_STATUS_LABEL, PAYMENT_METHODS, SIDE_LABEL } from "@/lib/constants";
-import { day, hours, iqd, usd } from "@/lib/format";
+import { iqd, usd } from "@/lib/format";
+import { getAdminT } from "@/lib/admin-i18n";
 
 export const metadata = { title: "Money and profit" };
 const PILL: Record<string, string> = { PAID: "pill-g", OVERDUE: "pill-r", SENT: "pill-y", DRAFT: "pill-k", CANCELLED: "pill-k" };
 
 export default async function Finance({ searchParams }: { searchParams: Promise<{ side?: string; cur?: string }> }) {
   const me = await requireAdmin();
+  const A = await getAdminT();
+  const { t, day, hours } = A;
   const sp = await searchParams;
   const side: SideFilter = sp.side === "prod" ? "PRODUCTION" : sp.side === "dev" ? "DEV" : "ALL";
   const showIqd = sp.cur === "iqd";
   const m = (v: number) => (showIqd ? iqd(v) : usd(v));
-  const [rows, costs, profits, invoices, recent, clients, projects] = await Promise.all([
+  const [raw, costs, profits, invoices, recent, clients, projects] = await Promise.all([
     monthly(6, side),
     costBreakdown(side),
     projectProfits(side === "ALL" ? {} : { side }),
@@ -27,8 +30,9 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
     db.client.findMany({ orderBy: { company: "asc" } }),
     db.project.findMany({ where: { status: { not: "CANCELLED" } }, orderBy: { createdAt: "desc" } }),
   ]);
+  const rows = raw.map((r) => { const [y, mo] = r.key.split("-").map(Number); return { ...r, label: A.month(new Date(y, mo, 1), "short", false) }; });
   const L = rows.length - 1, cur = rows[L], prev = rows[L - 1];
-  const delta = (a: number, b: number) => (b ? `${a >= b ? "+" : ""}${Math.round((a / b - 1) * 100)}% vs last month` : "");
+  const delta = (a: number, b: number) => (b ? t("{p}% vs last month", { p: `${a >= b ? "+" : ""}${Math.round((a / b - 1) * 100)}` }) : "");
   const margin = cur.income ? Math.round((cur.profit / cur.income) * 100) : 0;
   const toCollect = invoices.filter((i) => i.status === "SENT" || i.status === "OVERDUE");
   const maxCost = Math.max(1, ...costs.map((c) => c.amount));
@@ -40,45 +44,45 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
 
   return (
     <>
-      <PageHead title="Money and profit" sub={`${new Date().toLocaleDateString("en-GB", { month: "long", year: "numeric" })} · ${side === "ALL" ? "all of Shoshi" : SIDE_LABEL[side]}`}>
+      <PageHead title={t("Money and profit")} sub={`${A.month(new Date())} · ${side === "ALL" ? t("all of Shoshi") : t(SIDE_LABEL[side])}`}>
         <div className="inline-flex rounded-full border-2 border-ink bg-white p-1">
           <Link className={toggle(!showIqd)} href={q({ cur: undefined })}>USD</Link>
           <Link className={toggle(showIqd)} href={q({ cur: "iqd" })}>IQD</Link>
         </div>
         <div className="inline-flex rounded-full border-2 border-ink bg-white p-1">
-          <Link className={toggle(side === "ALL")} href={q({ side: undefined })}>All</Link>
-          <Link className={toggle(side === "PRODUCTION")} href={q({ side: "prod" })}>Production</Link>
-          <Link className={toggle(side === "DEV")} href={q({ side: "dev" })}>Dev</Link>
+          <Link className={toggle(side === "ALL")} href={q({ side: undefined })}>{t("All")}</Link>
+          <Link className={toggle(side === "PRODUCTION")} href={q({ side: "prod" })}>{t("Production")}</Link>
+          <Link className={toggle(side === "DEV")} href={q({ side: "dev" })}>{t("Dev")}</Link>
         </div>
         <details className="relative">
-          <summary className="btn-ghost btn-sm cursor-pointer list-none">Export CSV</summary>
+          <summary className="btn-ghost btn-sm cursor-pointer list-none">{t("Export CSV")}</summary>
           <div className="absolute end-0 z-20 mt-1 grid w-56 gap-1 rounded-2xl border border-line bg-white p-2 text-sm shadow-xl">
-            <a className="rounded-lg px-3 py-2 hover:bg-panel" href="/admin/finance/export?type=transactions">Income and expenses</a>
-            <a className="rounded-lg px-3 py-2 hover:bg-panel" href="/admin/finance/export?type=invoices">Invoices</a>
-            <a className="rounded-lg px-3 py-2 hover:bg-panel" href="/admin/finance/export?type=projects">Profit per project</a>
+            <a className="rounded-lg px-3 py-2 hover:bg-panel" href="/admin/finance/export?type=transactions">{t("Income and expenses")}</a>
+            <a className="rounded-lg px-3 py-2 hover:bg-panel" href="/admin/finance/export?type=invoices">{t("Invoices")}</a>
+            <a className="rounded-lg px-3 py-2 hover:bg-panel" href="/admin/finance/export?type=projects">{t("Profit per project")}</a>
           </div>
         </details>
       </PageHead>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Kpi label="Income this month" value={m(cur.income)} delta={delta(cur.income, prev.income)} good={cur.income >= prev.income} />
-        <Kpi label="Costs this month" value={m(cur.cost)} delta={delta(cur.cost, prev.cost)} good={cur.cost <= prev.cost} accent="border-t-orange" />
-        <Kpi label="Profit this month" value={m(cur.profit)} delta={delta(cur.profit, prev.profit)} good={cur.profit >= prev.profit} accent="border-t-yellow" />
-        <Kpi label="Profit margin" value={`${margin}%`} delta="Target 40%" good={margin >= 40} accent="border-t-ink" />
+        <Kpi label={t("Income this month")} value={m(cur.income)} delta={delta(cur.income, prev.income)} good={cur.income >= prev.income} />
+        <Kpi label={t("Costs this month")} value={m(cur.cost)} delta={delta(cur.cost, prev.cost)} good={cur.cost <= prev.cost} accent="border-t-orange" />
+        <Kpi label={t("Profit this month")} value={m(cur.profit)} delta={delta(cur.profit, prev.profit)} good={cur.profit >= prev.profit} accent="border-t-yellow" />
+        <Kpi label={t("Profit margin")} value={`${margin}%`} delta={t("Target {p}%", { p: 40 })} good={margin >= 40} accent="border-t-ink" />
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[2fr_1fr]">
         <div className="card">
-          <div className="card-title">Income and costs, last 6 months
-            <span className="text-xs font-semibold text-ink-2"><span className="text-teal">■</span> Income <span className="text-orange">■</span> Costs <span>●</span> Profit</span>
+          <div className="card-title">{t("Income and costs, last 6 months")}
+            <span className="text-xs font-semibold text-ink-2"><span className="text-teal">■</span> {t("Income")} <span className="text-orange">■</span> {t("Costs")} <span>●</span> {t("Profit")}</span>
           </div>
-          <MoneyChart rows={rows} />
+          <MoneyChart rows={rows} labels={{ income: t("Income"), costs: t("Costs"), profit: t("Profit"), aria: t("Income and costs, last 6 months") }} />
         </div>
         <div className="card">
-          <div className="card-title">Where costs go this month</div>
+          <div className="card-title">{t("Where costs go this month")}</div>
           {costs.map((c, i) => (
             <div key={c.category} className="mb-3">
-              <div className="flex justify-between text-sm font-semibold capitalize"><span>{c.category}</span><span className="num">{m(c.amount)}</span></div>
+              <div className="flex justify-between text-sm font-semibold capitalize"><span>{t(c.category)}</span><span className="num">{m(c.amount)}</span></div>
               <div className={`bar ${i % 2 ? "o" : ""}`}><i style={{ width: `${(c.amount / maxCost) * 100}%` }} /></div>
             </div>
           ))}
@@ -86,19 +90,19 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
       </div>
 
       <div className="card mt-5 overflow-x-auto">
-        <div className="card-title">Profit per project {profits.some((p) => p.overBudget) && <span className="pill-r">{profits.filter((p) => p.overBudget).length} over budget</span>}</div>
+        <div className="card-title">{t("Profit per project")} {profits.some((p) => p.overBudget) && <span className="pill-r">{t("{n} over budget", { n: profits.filter((p) => p.overBudget).length })}</span>}</div>
         <table className="tbl">
-          <thead><tr><th>Project</th><th>Client</th><th>Side</th><th>Hours</th><th className="text-end">Price</th><th className="text-end">Cost (hours + extras)</th><th className="text-end">Profit</th></tr></thead>
+          <thead><tr><th>{t("Project")}</th><th>{t("Client")}</th><th>{t("Side")}</th><th>{t("Hours")}</th><th className="text-end">{t("Price")}</th><th className="text-end">{t("Cost (hours + extras)")}</th><th className="text-end">{t("Profit")}</th></tr></thead>
           <tbody>
             {profits.map((p) => (
               <tr key={p.id}>
                 <td><Link href={`/admin/projects/${p.id}`} className="font-semibold hover:text-orange">{p.title}</Link></td>
                 <td>{p.client}</td>
-                <td><span className={p.side === "DEV" ? "pill-o" : "pill-t"}>{SIDE_LABEL[p.side]}</span></td>
-                <td className={p.budgetHours && p.hoursUsed > p.budgetHours ? "font-bold text-bad" : ""}>{hours(p.hoursUsed * 60)}{p.budgetHours ? ` / ${p.budgetHours} h` : ""}</td>
+                <td><span className={p.side === "DEV" ? "pill-o" : "pill-t"}>{t(SIDE_LABEL[p.side])}</span></td>
+                <td className={p.budgetHours && p.hoursUsed > p.budgetHours ? "font-bold text-bad" : ""}>{p.budgetHours ? t("{a} of {b} h", { a: p.hoursUsed.toFixed(1), b: p.budgetHours }) : hours(p.hoursUsed * 60)}</td>
                 <td className="num text-end">{m(p.price)}</td>
                 <td className="num text-end">{m(p.cost)}</td>
-                <td className={`num text-end font-extrabold ${p.price === 0 ? "text-ink-2" : p.profit < 0 ? "text-bad" : "text-good"}`}>{p.price === 0 ? <span className="text-xs font-semibold">In monthly package</span> : <>{m(p.profit)}{p.margin != null && <span className="ms-1 text-xs font-semibold text-ink-2">{p.margin}%</span>}</>}</td>
+                <td className={`num text-end font-extrabold ${p.price === 0 ? "text-ink-2" : p.profit < 0 ? "text-bad" : "text-good"}`}>{p.price === 0 ? <span className="text-xs font-semibold">{t("In monthly package")}</span> : <>{m(p.profit)}{p.margin != null && <span className="ms-1.5 text-xs font-semibold text-ink-2">({p.margin}%)</span>}</>}</td>
               </tr>
             ))}
           </tbody>
@@ -107,29 +111,29 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[2fr_1fr]">
         <div className="card overflow-x-auto">
-          <div className="card-title">Invoices <span className="text-xs font-semibold text-ink-2">To collect: <b className="num text-ink">{m(toCollect.reduce((a, i) => a + i.totalUsd, 0))}</b></span></div>
+          <div className="card-title">{t("Invoices")} <span className="text-xs font-semibold text-ink-2">{t("To collect:")} <b className="num text-ink">{m(toCollect.reduce((a, i) => a + i.totalUsd, 0))}</b></span></div>
           <table className="tbl">
-            <thead><tr><th>Number</th><th>Client</th><th>Due</th><th className="text-end">Amount</th><th>Status</th><th></th></tr></thead>
+            <thead><tr><th>{t("Number")}</th><th>{t("Client")}</th><th>{t("Due")}</th><th className="text-end">{t("Amount")}</th><th>{t("Status")}</th><th></th></tr></thead>
             <tbody>
               {invoices.map((i) => {
                 const late = i.status === "SENT" && i.dueAt < new Date();
                 return (
                   <tr key={i.id}>
                     <td className="font-semibold"><a href={`/invoice/${i.id}`} target="_blank" className="hover:text-orange-d hover:underline">{i.number}</a></td>
-                    <td>{i.client.company}{i.method && i.status !== "PAID" && <span className="block text-xs text-orange-d">Client says paid by {i.method}</span>}</td>
+                    <td>{i.client.company}{i.method && i.status !== "PAID" && <span className="block text-xs text-orange-d">{t("Client says paid by {m}", { m: t(i.method) })}</span>}</td>
                     <td>{day(i.dueAt)}</td>
                     <td className="num text-end">{m(i.totalUsd)}</td>
-                    <td><span className={late ? "pill-r" : PILL[i.status]}>{late ? "Late" : INVOICE_STATUS_LABEL[i.status]}</span></td>
+                    <td><span className={late ? "pill-r" : PILL[i.status]}>{late ? t("Late") : t(INVOICE_STATUS_LABEL[i.status])}</span></td>
                     <td>
                       {i.status !== "PAID" && (
                         <form action={setInvoiceStatus} className="flex gap-1">
                           <input type="hidden" name="id" value={i.id} /><input type="hidden" name="status" value="PAID" />
-                          <select name="method" defaultValue={i.method ?? "Cash"} className="input w-auto px-2 py-1 text-xs" aria-label="Method">{PAYMENT_METHODS.map((x) => <option key={x}>{x}</option>)}</select>
-                          <Submit className="btn-t btn-sm">Paid</Submit>
+                          <select name="method" defaultValue={i.method ?? "Cash"} className="input w-auto px-2 py-1 text-xs" aria-label={t("Payment method")}>{PAYMENT_METHODS.map((x) => <option key={x} value={x}>{t(x)}</option>)}</select>
+                          <Submit className="btn-t btn-sm">{t("Paid")}</Submit>
                         </form>
                       )}
                       {i.status !== "PAID" && i.client.phone && (
-                        <a className="text-xs font-bold text-good" target="_blank" href={`https://wa.me/${i.client.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Hello ${i.client.contact}, a friendly reminder from Shoshi: invoice ${i.number} for $${i.totalUsd} was due on ${day(i.dueAt)}. Thank you!`)}`}>WhatsApp reminder</a>
+                        <a className="text-xs font-bold text-good" target="_blank" href={`https://wa.me/${i.client.phone.replace(/\D/g, "")}?text=${encodeURIComponent(t("Hello {name}, a friendly reminder from Shoshi: invoice {no} for ${amount} was due on {d}. Thank you!", { name: i.client.contact, no: i.number, amount: i.totalUsd, d: day(i.dueAt) }))}`}>{t("WhatsApp reminder")}</a>
                       )}
                     </td>
                   </tr>
@@ -140,46 +144,46 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
         </div>
         <div className="grid content-start gap-5">
           <form action={createInvoice} className="card">
-            <div className="card-title">New invoice</div>
-            <select name="clientId" className="input" required aria-label="Client"><option value="">Choose client</option>{clients.map((c) => <option key={c.id} value={c.id}>{c.company}</option>)}</select>
-            <select name="projectId" className="input mt-2" aria-label="Project"><option value="">No project</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.code} {p.title}</option>)}</select>
-            <label className="label" htmlFor="items">Lines (one per line, price at the end)</label>
-            <textarea id="items" name="items" className="input min-h-20" placeholder={"Brand Boost, December 1200\nExtra drone day 150"} required />
-            <label className="label" htmlFor="dueAt">Due date</label>
+            <div className="card-title">{t("New invoice")}</div>
+            <select name="clientId" className="input" required aria-label={t("Client")}><option value="">{t("Choose client")}</option>{clients.map((c) => <option key={c.id} value={c.id}>{c.company}</option>)}</select>
+            <select name="projectId" className="input mt-2" aria-label={t("Project")}><option value="">{t("No project")}</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.code} {p.title}</option>)}</select>
+            <label className="label" htmlFor="items">{t("Lines (one per line, price at the end)")}</label>
+            <textarea id="items" name="items" className="input min-h-20" placeholder={t("Brand Boost, December 1200\nExtra drone day 150")} required />
+            <label className="label" htmlFor="dueAt">{t("Due date")}</label>
             <input id="dueAt" name="dueAt" type="date" className="input" />
-            <div className="mt-3"><Submit>Create and send</Submit></div>
+            <div className="mt-3"><Submit>{t("Create and send")}</Submit></div>
           </form>
           <form action={addTransaction} className="card">
-            <div className="card-title">Add income or expense</div>
+            <div className="card-title">{t("Add income or expense")}</div>
             <div className="grid grid-cols-2 gap-2">
-              <select name="type" className="input" aria-label="Type"><option value="EXPENSE">Expense</option><option value="INCOME">Income</option></select>
-              <select name="side" className="input" aria-label="Side"><option value="BOTH">Shared</option><option value="PRODUCTION">Production</option><option value="DEV">Dev</option></select>
-              <select name="category" className="input" aria-label="Category">
-                <optgroup label="Expense">{EXPENSE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}</optgroup>
-                <optgroup label="Income">{INCOME_CATEGORIES.map((c) => <option key={"i" + c} value={c}>{c}</option>)}</optgroup>
+              <select name="type" className="input" aria-label={t("Type")}><option value="EXPENSE">{t("Expense")}</option><option value="INCOME">{t("Income")}</option></select>
+              <select name="side" className="input" aria-label={t("Side")}><option value="BOTH">{t("Shared")}</option><option value="PRODUCTION">{t("Production")}</option><option value="DEV">{t("Dev")}</option></select>
+              <select name="category" className="input" aria-label={t("Category")}>
+                <optgroup label={t("Expense")}>{EXPENSE_CATEGORIES.map((c) => <option key={c} value={c}>{t(c)}</option>)}</optgroup>
+                <optgroup label={t("Income")}>{INCOME_CATEGORIES.map((c) => <option key={"i" + c} value={c}>{t(c)}</option>)}</optgroup>
               </select>
-              <input name="amountUsd" type="number" min="1" className="input" placeholder="USD" aria-label="Amount in USD" required />
+              <input name="amountUsd" type="number" min="1" className="input" placeholder="USD" aria-label={t("Amount in USD")} required />
             </div>
-            <input name="note" className="input mt-2" placeholder="Note (optional)" aria-label="Note" />
-            <input name="date" type="date" className="input mt-2" aria-label="Date" />
-            <div className="mt-3"><Submit>Add</Submit></div>
+            <input name="note" className="input mt-2" placeholder={t("Note (optional)")} aria-label={t("Note")} />
+            <input name="date" type="date" className="input mt-2" aria-label={t("Date")} />
+            <div className="mt-3"><Submit>{t("Add")}</Submit></div>
           </form>
         </div>
       </div>
 
       <div className="card mt-5 overflow-x-auto">
-        <div className="card-title">Latest money movements</div>
+        <div className="card-title">{t("Latest money movements")}</div>
         <table className="tbl">
           <tbody>
-            {recent.map((t) => (
-              <tr key={t.id}>
-                <td>{day(t.date)}</td>
-                <td><span className={t.type === "INCOME" ? "pill-g" : "pill-r"}>{t.type === "INCOME" ? "In" : "Out"}</span></td>
-                <td className="capitalize">{t.category}</td>
-                <td className="text-ink-2">{t.note ?? t.project?.title ?? ""}</td>
-                <td>{SIDE_LABEL[t.side]}</td>
-                <td className={`num text-end font-bold ${t.type === "INCOME" ? "text-good" : "text-bad"}`}>{t.type === "INCOME" ? "+" : "−"}{m(t.amountUsd)}</td>
-                <td>{me.role === "OWNER" && !t.invoiceId && <form action={deleteTransaction}><input type="hidden" name="id" value={t.id} /><button className="text-xs text-ink-2 hover:text-bad">Delete</button></form>}</td>
+            {recent.map((x) => (
+              <tr key={x.id}>
+                <td>{day(x.date)}</td>
+                <td><span className={x.type === "INCOME" ? "pill-g" : "pill-r"}>{x.type === "INCOME" ? t("In") : t("Out")}</span></td>
+                <td className="capitalize">{t(x.category)}</td>
+                <td className="text-ink-2">{x.note ?? x.project?.title ?? ""}</td>
+                <td>{t(SIDE_LABEL[x.side])}</td>
+                <td className={`num text-end font-bold ${x.type === "INCOME" ? "text-good" : "text-bad"}`}>{x.type === "INCOME" ? "+" : "−"}{m(x.amountUsd)}</td>
+                <td>{me.role === "OWNER" && !x.invoiceId && <form action={deleteTransaction}><input type="hidden" name="id" value={x.id} /><button className="text-xs text-ink-2 hover:text-bad">{t("Delete")}</button></form>}</td>
               </tr>
             ))}
           </tbody>

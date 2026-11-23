@@ -1,7 +1,11 @@
 "use client";
 import { useFormStatus } from "react-dom";
 
-export function Submit({ children, className = "btn-o btn-sm", pending = "Saving…" }: { children: React.ReactNode; className?: string; pending?: string }) {
+const SAVING: Record<string, string> = { en: "Saving…", ku: "پاشەکەوت دەکرێت…", ar: "جارٍ الحفظ…" };
+const lang = () => (typeof document !== "undefined" && document.cookie.match(/(?:^|; )lang=(en|ku|ar)/)?.[1]) || "en";
+
+export function Submit({ children, className = "btn-o btn-sm", pending }: { children: React.ReactNode; className?: string; pending?: string }) {
   const { pending: p } = useFormStatus();
-  return <button className={className} disabled={p}>{p ? pending : children}</button>;
+  // The "saving" text only shows after a click, so reading the cookie here cannot cause a hydration mismatch.
+  return <button className={className} disabled={p}>{p ? pending ?? SAVING[lang()] : children}</button>;
 }

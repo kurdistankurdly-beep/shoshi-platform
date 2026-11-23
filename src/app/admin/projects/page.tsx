@@ -6,12 +6,16 @@ import { Stages } from "@/components/app/Stages";
 import { Submit } from "@/components/app/Submit";
 import { createProject } from "@/app/actions/admin";
 import { SERVICES, SIDE_LABEL, ROLE_LABEL } from "@/lib/constants";
-import { day } from "@/lib/format";
+import { getAdminT } from "@/lib/admin-i18n";
+import { getPortalDict } from "@/lib/portal-i18n";
 
 export const metadata = { title: "Projects" };
 
 export default async function Projects({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
   const user = await requireStaff();
+  const L = await getAdminT();
+  const { t } = L;
+  const { p: pd } = await getPortalDict();
   const show = (await searchParams).show;
   const admin = ADMIN_ROLES.includes(user.role);
   const [projects, clients, packages, staff] = await Promise.all([
@@ -26,9 +30,9 @@ export default async function Projects({ searchParams }: { searchParams: Promise
   ]);
   return (
     <>
-      <PageHead title="Projects" sub={`${projects.length} ${show === "done" ? "delivered" : "active"}`}>
-        <Link href="/admin/projects" className={show ? "btn-k btn-sm" : "btn-d btn-sm"}>Active</Link>
-        <Link href="/admin/projects?show=done" className={show ? "btn-d btn-sm" : "btn-k btn-sm"}>Delivered</Link>
+      <PageHead title={t("Projects")} sub={show === "done" ? t("{n} delivered", { n: projects.length }) : t("{n} active", { n: projects.length })}>
+        <Link href="/admin/projects" className={show ? "btn-k btn-sm" : "btn-d btn-sm"}>{t("Active")}</Link>
+        <Link href="/admin/projects?show=done" className={show ? "btn-d btn-sm" : "btn-k btn-sm"}>{t("Delivered")}</Link>
       </PageHead>
       <div className="grid gap-5 lg:grid-cols-[2fr_1fr]">
         <div className="grid content-start gap-3">
@@ -36,30 +40,30 @@ export default async function Projects({ searchParams }: { searchParams: Promise
             <Link key={p.id} href={`/admin/projects/${p.id}`} className="card block hover:border-teal">
               <div className="card-title">
                 <span>{p.title} <span className="text-sm font-semibold text-ink-2">· {p.client.company}</span></span>
-                <span className="flex gap-1.5"><span className={p.side === "DEV" ? "pill-o" : "pill-t"}>{SIDE_LABEL[p.side]}</span>{p.status === "REVIEW" && <span className="pill-y">Client review</span>}</span>
+                <span className="flex gap-1.5"><span className={p.side === "DEV" ? "pill-o" : "pill-t"}>{t(SIDE_LABEL[p.side])}</span>{p.status === "REVIEW" && <span className="pill-y">{t("Client review")}</span>}</span>
               </div>
-              <Stages side={p.side} stage={p.stage} />
-              <p className="mt-2 text-xs text-ink-2">{p.code} · due {day(p.dueDate)} · {p.tasks.length} open tasks · {p.manager?.name ?? "No manager"}</p>
+              <Stages side={p.side} stage={p.stage} labels={pd.stages[p.side]} />
+              <p className="mt-2 text-xs text-ink-2">{p.code} · {t("due {d}", { d: L.day(p.dueDate) })} · {t("{n} open tasks", { n: p.tasks.length })} · {p.manager?.name ?? t("No manager")}</p>
             </Link>
           ))}
         </div>
         {admin && (
           <form action={createProject} className="card self-start">
-            <div className="card-title">New project</div>
-            <input name="title" className="input" placeholder="Project title" aria-label="Title" required />
-            <select name="clientId" className="input mt-2" required aria-label="Client"><option value="">Choose client</option>{clients.map((c) => <option key={c.id} value={c.id}>{c.company}</option>)}</select>
+            <div className="card-title">{t("New project")}</div>
+            <input name="title" className="input" placeholder={t("Project title")} aria-label={t("Title")} required />
+            <select name="clientId" className="input mt-2" required aria-label={t("Client")}><option value="">{t("Choose client")}</option>{clients.map((c) => <option key={c.id} value={c.id}>{c.company}</option>)}</select>
             <div className="mt-2 grid grid-cols-2 gap-2">
-              <select name="side" className="input" aria-label="Side"><option value="PRODUCTION">Production</option><option value="DEV">Dev</option><option value="BOTH">Both</option></select>
-              <select name="service" className="input" aria-label="Service">{SERVICES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}</select>
-              <input name="priceUsd" type="number" className="input" placeholder="Price USD" aria-label="Price" />
-              <input name="budgetHours" type="number" className="input" placeholder="Hour budget" aria-label="Hour budget" />
+              <select name="side" className="input" aria-label={t("Side")}><option value="PRODUCTION">{t("Production")}</option><option value="DEV">{t("Dev")}</option><option value="BOTH">{t("Both")}</option></select>
+              <select name="service" className="input" aria-label={t("Service")}>{SERVICES.map((s) => <option key={s.key} value={s.key}>{t(s.label)}</option>)}</select>
+              <input name="priceUsd" type="number" className="input" placeholder={t("Price USD")} aria-label={t("Price")} />
+              <input name="budgetHours" type="number" className="input" placeholder={t("Hour budget")} aria-label={t("Hour budget")} />
             </div>
-            <select name="packageId" className="input mt-2" aria-label="Package"><option value="">No package</option>{packages.map((p) => <option key={p.id} value={p.id}>{p.nameEn}</option>)}</select>
-            <select name="managerId" className="input mt-2" aria-label="Manager"><option value="">Me as manager</option>{staff.map((s) => <option key={s.id} value={s.id}>{s.name} ({ROLE_LABEL[s.role]})</option>)}</select>
-            <label className="label" htmlFor="dueDate">Due date</label>
+            <select name="packageId" className="input mt-2" aria-label={t("Package")}><option value="">{t("No package")}</option>{packages.map((p) => <option key={p.id} value={p.id}>{p.nameEn}</option>)}</select>
+            <select name="managerId" className="input mt-2" aria-label={t("Manager")}><option value="">{t("Me as manager")}</option>{staff.map((s) => <option key={s.id} value={s.id}>{s.name} ({t(ROLE_LABEL[s.role])})</option>)}</select>
+            <label className="label" htmlFor="dueDate">{t("Due date")}</label>
             <input id="dueDate" name="dueDate" type="date" className="input" />
-            <textarea name="brief" className="input mt-2 min-h-20" placeholder="Brief" aria-label="Brief" />
-            <div className="mt-3"><Submit>Create project</Submit></div>
+            <textarea name="brief" className="input mt-2 min-h-20" placeholder={t("Brief")} aria-label={t("Brief")} />
+            <div className="mt-3"><Submit>{t("Create project")}</Submit></div>
           </form>
         )}
       </div>

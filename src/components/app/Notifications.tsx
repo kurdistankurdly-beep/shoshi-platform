@@ -1,11 +1,13 @@
 import Link from "next/link";
+import type { Locale } from "@/lib/i18n";
+import { dateIn } from "@/lib/portal-i18n";
 import { db } from "@/lib/db";
 import { PageHead, Empty } from "./Shell";
 import { Submit } from "./Submit";
 import { readAllNotifications } from "@/app/actions/portal";
-import { dateTime } from "@/lib/format";
 
-export async function NotificationsPage({ userId, text = { title: "Notifications", readAll: "Mark all as read", empty: "No notifications." } }: { userId: string; text?: { title: string; readAll: string; empty: string } }) {
+
+export async function NotificationsPage({ userId, text = { title: "Notifications", readAll: "Mark all as read", empty: "No notifications." }, locale = "en" }: { userId: string; text?: { title: string; readAll: string; empty: string }; locale?: Locale }) {
   const list = await db.notification.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 100 });
   return (
     <>
@@ -18,7 +20,7 @@ export async function NotificationsPage({ userId, text = { title: "Notifications
             <Link key={n.id} href={n.href ?? "#"} className={`flex items-start gap-3 px-5 py-3 hover:bg-panel ${n.read ? "" : "bg-yellow-l/50"}`}>
               <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${n.read ? "bg-line" : "bg-orange"}`} />
               <span className="flex-1"><b className="text-sm">{n.title}</b>{n.body && <span className="block text-sm text-ink-2">{n.body}</span>}</span>
-              <span className="text-xs text-ink-2">{dateTime(n.createdAt)}</span>
+              <span className="text-xs text-ink-2">{dateIn(locale, n.createdAt, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
             </Link>
           ))}
         </div>

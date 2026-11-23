@@ -9,10 +9,13 @@ import { Submit } from "@/components/app/Submit";
 import { logTime } from "@/app/actions/admin";
 import { monthly, projectProfits } from "@/lib/finance";
 import { DAILY_CHECKLIST, ROLE_LABEL } from "@/lib/constants";
-import { dateTime, day, hours, usd } from "@/lib/format";
+import { usd } from "@/lib/format";
+import { getAdminT } from "@/lib/admin-i18n";
 
 export default async function AdminHome() {
   const user = await requireStaff();
+  const L = await getAdminT();
+  const { t, hours } = L;
   const today = new Date(); today.setHours(23, 59, 59);
   const admin = ADMIN_ROLES.includes(user.role);
   const [myTasks, held, myGoals, weekLogs] = await Promise.all([
@@ -43,32 +46,32 @@ export default async function AdminHome() {
       db.contentPost.findMany({ where: { status: { in: ["PLANNED", "IN_DESIGN"] }, date: { gte: now, lt: in2 } }, include: { client: true }, orderBy: { date: "asc" } }),
       db.equipment.findMany({ where: { status: "CHECKED_OUT", returnBy: { lt: now } }, include: { holder: true } }),
     ]);
-    const when = (d: Date) => `${d.toDateString() === now.toDateString() ? "Today" : d.toLocaleDateString("en-GB", { weekday: "short" })} ${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+    const when = (d: Date) => `${d.toDateString() === now.toDateString() ? t("Today") : L.weekday(d)} ${L.time(d)}`;
     const [prev, cur] = rows;
     const over = profits.filter((p) => p.overBudget && p.status !== "DELIVERED");
     overview = (
       <>
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <Kpi label="Income this month" value={usd(cur.income)} delta={prev.income ? `${cur.income >= prev.income ? "+" : ""}${Math.round((cur.income / prev.income - 1) * 100)}% vs last month` : undefined} good={cur.income >= prev.income} />
-          <Kpi label="Profit this month" value={usd(cur.profit)} accent="border-t-yellow" delta={cur.income ? `${Math.round((cur.profit / cur.income) * 100)}% margin` : undefined} good={cur.profit > 0} />
-          <Kpi label="Money to collect" value={usd(overdue.reduce((a, i) => a + i.totalUsd, 0))} accent="border-t-orange" delta={`${overdue.length} late invoice${overdue.length === 1 ? "" : "s"}`} good={!overdue.length} />
-          <Kpi label="New ideas and leads" value={String(newIdeas + newLeads)} accent="border-t-ink" delta={`${newIdeas} ideas, ${newLeads} leads`} good />
+          <Kpi label={t("Income this month")} value={usd(cur.income)} delta={prev.income ? t("{p}% vs last month", { p: `${cur.income >= prev.income ? "+" : ""}${Math.round((cur.income / prev.income - 1) * 100)}` }) : undefined} good={cur.income >= prev.income} />
+          <Kpi label={t("Profit this month")} value={usd(cur.profit)} accent="border-t-yellow" delta={cur.income ? t("{p}% margin", { p: Math.round((cur.profit / cur.income) * 100) }) : undefined} good={cur.profit > 0} />
+          <Kpi label={t("Money to collect")} value={usd(overdue.reduce((a, i) => a + i.totalUsd, 0))} accent="border-t-orange" delta={t("Late invoices: {n}", { n: overdue.length })} good={!overdue.length} />
+          <Kpi label={t("New ideas and leads")} value={String(newIdeas + newLeads)} accent="border-t-ink" delta={t("{a} ideas, {b} leads", { a: newIdeas, b: newLeads })} good />
         </div>
         <div className="mt-5 grid gap-5 lg:grid-cols-3">
           <div className="card lg:col-span-2">
-            <div className="card-title">Next 3 days <Link href="/admin/calendar?who=all" className="text-xs font-bold text-orange">Calendar</Link></div>
-            {!soon.length && !deadlines.length ? <p className="text-sm text-ink-2">No shoots or deadlines in the next 3 days.</p> : (
+            <div className="card-title">{t("Next 3 days")} <Link href="/admin/calendar?who=all" className="text-xs font-bold text-orange">{t("Calendar")}</Link></div>
+            {!soon.length && !deadlines.length ? <p className="text-sm text-ink-2">{t("No shoots or deadlines in the next 3 days.")}</p> : (
               <ul className="divide-y divide-line text-sm">
-                {soon.map((t) => (
-                  <li key={t.id} className="flex flex-wrap items-center gap-2 py-2">
-                    <span className="pill-o">Shoot</span><b className="num">{when(t.dueAt!)}</b><span>{t.title}</span>
-                    <span className="text-ink-2">{[t.assignee?.name, t.location].filter(Boolean).join(" · ")}</span>
-                    {t.bookings.length > 0 ? <span className="pill-g">{t.bookings.length} gear booked</span> : <Link href="/admin/equipment" className="pill-y">No gear booked</Link>}
+                {soon.map((s) => (
+                  <li key={s.id} className="flex flex-wrap items-center gap-2 py-2">
+                    <span className="pill-o">{t("Shoot")}</span><b className="num">{when(s.dueAt!)}</b><span>{s.title}</span>
+                    <span className="text-ink-2">{[s.assignee?.name, s.location].filter(Boolean).join(" · ")}</span>
+                    {s.bookings.length > 0 ? <span className="pill-g">{t("Gear booked: {n}", { n: s.bookings.length })}</span> : <Link href="/admin/equipment" className="pill-y">{t("No gear booked")}</Link>}
                   </li>
                 ))}
                 {deadlines.map((p) => (
                   <li key={p.id} className="flex flex-wrap items-center gap-2 py-2">
-                    <span className="pill-k">Deadline</span><b className="num">{when(p.dueDate!)}</b>
+                    <span className="pill-k">{t("Deadline")}</span><b className="num">{when(p.dueDate!)}</b>
                     <Link href={`/admin/projects/${p.id}`} className="hover:text-orange">{p.code} {p.title}</Link><span className="text-ink-2">{p.client.company}</span>
                   </li>
                 ))}
@@ -76,81 +79,81 @@ export default async function AdminHome() {
             )}
           </div>
           <Link href="/admin/content" className="card block hover:border-teal">
-            <div className="card-title">Content plan</div>
+            <div className="card-title">{t("Content plan")}</div>
             <div className="num text-4xl font-black">{postsWaiting}</div>
-            <p className="text-sm text-ink-2">post{postsWaiting === 1 ? "" : "s"} waiting for the client&apos;s OK</p>
-            {postsAtRisk.length > 0 && <p className="mt-2 text-sm font-semibold text-orange-d">{postsAtRisk.length} due in 3 days and not ready</p>}
+            <p className="text-sm text-ink-2">{t("posts waiting for the client's OK")}</p>
+            {postsAtRisk.length > 0 && <p className="mt-2 text-sm font-semibold text-orange-d">{t("{n} due in 3 days and not ready", { n: postsAtRisk.length })}</p>}
           </Link>
           <div className="card">
-            <div className="card-title">Needs attention</div>
+            <div className="card-title">{t("Needs attention")}</div>
             <ul className="space-y-2 text-sm">
-              {over.map((p) => <li key={p.id}><span className="pill-r me-2">Over budget</span><Link className="font-semibold hover:text-orange" href={`/admin/projects/${p.id}`}>{p.title}</Link> <span className="text-ink-2">{hours(p.hoursUsed * 60)} of {p.budgetHours} h</span></li>)}
-              {overdue.map((i) => <li key={i.id}><span className="pill-r me-2">Late payment</span>{i.client.company} · {usd(i.totalUsd)} · due {day(i.dueAt)}</li>)}
-              {lateGear.map((e) => <li key={e.id}><span className="pill-r me-2">Gear not back</span>{e.name} · {e.holder?.name}</li>)}
-              {postsAtRisk.map((p) => <li key={p.id}><span className="pill-y me-2">Post not ready</span><Link className="hover:text-orange" href={`/admin/content?client=${p.clientId}`}>{p.client.company}: {p.title}</Link> · {when(p.date)}</li>)}
-              {lateTasks.slice(0, 5).map((t) => <li key={t.id}><span className="pill-o me-2">Late task</span>{t.title} · {t.assignee?.name}</li>)}
-              {!over.length && !overdue.length && !lateTasks.length && !lateGear.length && !postsAtRisk.length && <li className="text-ink-2">Nothing urgent. Good day.</li>}
+              {over.map((p) => <li key={p.id}><span className="pill-r me-2">{t("Over budget")}</span><Link className="font-semibold hover:text-orange" href={`/admin/projects/${p.id}`}>{p.title}</Link> <span className="text-ink-2">{t("{a} of {b} h", { a: p.hoursUsed.toFixed(1), b: p.budgetHours })}</span></li>)}
+              {overdue.map((i) => <li key={i.id}><span className="pill-r me-2">{t("Late payment")}</span>{i.client.company} · {usd(i.totalUsd)} · {t("due {d}", { d: L.day(i.dueAt) })}</li>)}
+              {lateGear.map((e) => <li key={e.id}><span className="pill-r me-2">{t("Gear not back")}</span>{e.name} · {e.holder?.name}</li>)}
+              {postsAtRisk.map((p) => <li key={p.id}><span className="pill-y me-2">{t("Post not ready")}</span><Link className="hover:text-orange" href={`/admin/content?client=${p.clientId}`}>{p.client.company}: {p.title}</Link> · {when(p.date)}</li>)}
+              {lateTasks.slice(0, 5).map((x) => <li key={x.id}><span className="pill-o me-2">{t("Late task")}</span>{x.title} · {x.assignee?.name}</li>)}
+              {!over.length && !overdue.length && !lateTasks.length && !lateGear.length && !postsAtRisk.length && <li className="text-ink-2">{t("Nothing urgent. Good day.")}</li>}
             </ul>
           </div>
           <div className="card lg:col-span-2">
-            <div className="card-title">Team load <Link href="/admin/tasks?who=all" className="text-xs font-bold text-orange">All tasks</Link></div>
+            <div className="card-title">{t("Team load")} <Link href="/admin/tasks?who=all" className="text-xs font-bold text-orange">{t("All tasks")}</Link></div>
             <div className="grid gap-3 sm:grid-cols-2">
               {team.map((m) => {
-                const late = m.tasks.filter((t) => t.dueAt && t.dueAt < new Date()).length;
+                const late = m.tasks.filter((x) => x.dueAt && x.dueAt < new Date()).length;
                 return (
                   <Link key={m.id} href={`/admin/tasks?who=${m.id}`} className="rounded-xl bg-panel p-3 hover:bg-grid">
-                    <div className="flex justify-between text-sm"><b>{m.name}</b><span className="text-ink-2">{ROLE_LABEL[m.role]}</span></div>
+                    <div className="flex justify-between text-sm"><b>{m.name}</b><span className="text-ink-2">{t(ROLE_LABEL[m.role])}</span></div>
                     <div className="bar mt-2"><i style={{ width: `${Math.min(100, m.tasks.length * 20)}%` }} /></div>
-                    <div className="mt-1 text-xs text-ink-2">{m.tasks.length} open tasks{late ? <span className="font-bold text-bad"> · {late} late</span> : null}</div>
+                    <div className="mt-1 text-xs text-ink-2">{t("{n} open tasks", { n: m.tasks.length })}{late ? <span className="font-bold text-bad"> · {t("{n} late", { n: late })}</span> : null}</div>
                   </Link>
                 );
               })}
             </div>
           </div>
         </div>
-        <h2 className="mb-3 mt-8 text-xl font-black">My tasks</h2>
+        <h2 className="mb-3 mt-8 text-xl font-black">{t("My tasks")}</h2>
       </>
     );
   }
 
-  const checklist = DAILY_CHECKLIST[user.role] ?? [];
+  const checklist = (DAILY_CHECKLIST[user.role] ?? []).map((c) => t(c));
   const weekMin = weekLogs.reduce((a, l) => a + l.minutes, 0);
   return (
     <>
-      <PageHead title={admin ? `Overview` : `Good day, ${user.name}`} sub={`${today.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })} · ${ROLE_LABEL[user.role]}`}>
-        <Link href="/admin/tasks" className="btn-o btn-sm">Open task board</Link>
+      <PageHead title={admin ? t("Overview") : t("Good day, {name}", { name: user.name })} sub={`${L.longDay(today)} · ${user.jobTitle ?? t(ROLE_LABEL[user.role])}`}>
+        <Link href="/admin/tasks" className="btn-o btn-sm">{t("Open task board")}</Link>
       </PageHead>
       {overview}
       <div className="grid gap-5 lg:grid-cols-[2fr_1fr]">
         <div className="grid content-start gap-3">
-          {!admin && <h2 className="text-lg font-black">Today</h2>}
-          {todayTasks.length === 0 ? <Empty>No tasks for today.</Empty> : todayTasks.map((t) => <TaskCard key={t.id} t={t} />)}
-          {later.length > 0 && <h2 className="mt-3 text-lg font-black">Coming up</h2>}
-          {later.map((t) => <TaskCard key={t.id} t={t} />)}
+          {!admin && <h2 className="text-lg font-black">{t("Today")}</h2>}
+          {todayTasks.length === 0 ? <Empty>{t("No tasks for today.")}</Empty> : todayTasks.map((x) => <TaskCard key={x.id} t={x} />)}
+          {later.length > 0 && <h2 className="mt-3 text-lg font-black">{t("Coming up")}</h2>}
+          {later.map((x) => <TaskCard key={x.id} t={x} />)}
         </div>
         <div className="grid content-start gap-4">
-          {checklist.length > 0 && <div className="card"><div className="card-title">Daily checklist</div><DailyChecklist items={checklist} userId={user.id} /></div>}
+          {checklist.length > 0 && <div className="card"><div className="card-title">{t("Daily checklist")}</div><DailyChecklist items={checklist} userId={user.id} allDone={t("All done for today. Nice work.")} progress={t("{a} of {b} done")} /></div>}
           <form action={logTime} className="card">
-            <div className="card-title">Log hours <span className="text-xs font-semibold text-ink-2">{hours(weekMin)} this week</span></div>
-            <select name="taskId" className="input" aria-label="Task">
-              <option value="">General work</option>
-              {myTasks.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+            <div className="card-title">{t("Log hours")} <span className="text-xs font-semibold text-ink-2">{t("{h} this week", { h: hours(weekMin) })}</span></div>
+            <select name="taskId" className="input" aria-label={t("Task")}>
+              <option value="">{t("General work")}</option>
+              {myTasks.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}
             </select>
             <div className="mt-2 flex gap-2">
-              <input name="hours" type="number" step="0.25" min="0.25" max="16" className="input" placeholder="Hours" aria-label="Hours" required />
-              <Submit>Log</Submit>
+              <input name="hours" type="number" step="0.25" min="0.25" max="16" className="input" placeholder={t("Hours")} aria-label={t("Hours")} required />
+              <Submit>{t("Log")}</Submit>
             </div>
-            <p className="mt-2 text-xs text-ink-2">Hours feed each project&apos;s real profit.</p>
+            <p className="mt-2 text-xs text-ink-2">{t("Hours feed each project's real profit.")}</p>
           </form>
           {held.length > 0 && (
             <div className="card">
-              <div className="card-title">Gear with you</div>
-              {held.map((e) => <div key={e.id} className="flex justify-between py-1 text-sm"><span>{e.name}</span><span className="text-xs text-ink-2">{e.returnBy ? `Return ${dateTime(e.returnBy)}` : ""}</span></div>)}
+              <div className="card-title">{t("Gear with you")}</div>
+              {held.map((e) => <div key={e.id} className="flex justify-between py-1 text-sm"><span>{e.name}</span><span className="text-xs text-ink-2">{e.returnBy ? t("Return {d}", { d: L.dateTime(e.returnBy) }) : ""}</span></div>)}
             </div>
           )}
           {myGoals.length > 0 && (
             <div className="card">
-              <div className="card-title">My goals</div>
+              <div className="card-title">{t("My goals")}</div>
               {myGoals.map((g) => (
                 <div key={g.id} className="py-1.5">
                   <div className="flex justify-between text-sm"><span>{g.title}</span><span className="num font-bold">{g.current}/{g.target}{g.unit === "%" ? "%" : ""}</span></div>

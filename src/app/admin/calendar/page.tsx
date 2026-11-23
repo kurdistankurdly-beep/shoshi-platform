@@ -2,6 +2,8 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireStaff, ADMIN_ROLES } from "@/lib/auth";
 import { PageHead } from "@/components/app/Shell";
+import { getAdminT } from "@/lib/admin-i18n";
+import { k } from "@/lib/admin-dict";
 
 export const metadata = { title: "Calendar" };
 
@@ -9,20 +11,24 @@ type Kind = "shoot" | "task" | "deadline" | "post" | "gear" | "plan";
 type Ev = { at: Date; kind: Kind; title: string; sub?: string; href: string; done?: boolean };
 
 const KIND: Record<Kind, { label: string; cls: string; dot: string }> = {
-  shoot: { label: "Shoot", cls: "bg-orange text-white", dot: "bg-orange" },
-  task: { label: "Task", cls: "bg-teal-l text-teal-d", dot: "bg-teal" },
-  deadline: { label: "Deadline", cls: "bg-ink text-white", dot: "bg-ink" },
-  post: { label: "Post", cls: "bg-yellow-l text-[#8a6a0a]", dot: "bg-yellow" },
-  gear: { label: "Gear booked", cls: "bg-[#e6e9eb] text-ink-2", dot: "bg-[#9aa6ad]" },
-  plan: { label: "Campaign", cls: "bg-good-l text-good", dot: "bg-good" },
+  shoot: { label: k("Shoot"), cls: "bg-orange text-white", dot: "bg-orange" },
+  task: { label: k("Task"), cls: "bg-teal-l text-teal-d", dot: "bg-teal" },
+  deadline: { label: k("Deadline"), cls: "bg-ink text-white", dot: "bg-ink" },
+  post: { label: k("Post"), cls: "bg-yellow-l text-[#8a6a0a]", dot: "bg-yellow" },
+  gear: { label: k("Gear booked"), cls: "bg-[#e6e9eb] text-ink-2", dot: "bg-[#9aa6ad]" },
+  plan: { label: k("Campaign"), cls: "bg-good-l text-good", dot: "bg-good" },
 };
 // Week starts on Saturday, as in Iraq and Kurdistan.
-const WEEK = ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"];
 const key = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-const time = (d: Date) => (d.getHours() || d.getMinutes() ? d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "");
 
 export default async function Calendar({ searchParams }: { searchParams: Promise<{ m?: string; who?: string }> }) {
   const me = await requireStaff();
+  const L = await getAdminT();
+  const { t } = L;
+  const time = (d: Date) => (d.getHours() || d.getMinutes() ? L.time(d) : "");
+  // Saturday 2000-01-01 starts the week row.
+  const WEEK = Array.from({ length: 7 }, (_, i) => L.weekday(new Date(2000, 0, 1 + i)));
+  const [prevA, nextA] = L.dir === "rtl" ? ["→", "←"] : ["←", "→"];
   const admin = ADMIN_ROLES.includes(me.role);
   const sp = await searchParams;
   const mine = sp.who ? sp.who === "me" : !admin;
@@ -62,27 +68,27 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
   const today = key(now);
 
   const chip = (e: Ev, i: number) => (
-    <Link key={i} href={e.href} title={`${KIND[e.kind].label}: ${e.title}${e.sub ? ` (${e.sub})` : ""}`} className={`block truncate rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${KIND[e.kind].cls} ${e.done ? "line-through opacity-60" : ""}`}>
+    <Link key={i} href={e.href} title={`${t(KIND[e.kind].label)}: ${e.title}${e.sub ? ` (${e.sub})` : ""}`} className={`block truncate rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${KIND[e.kind].cls} ${e.done ? "line-through opacity-60" : ""}`}>
       {time(e.at) && <span className="num me-1 opacity-80">{time(e.at)}</span>}{e.title}
     </Link>
   );
 
   return (
     <>
-      <PageHead title="Calendar" sub="Shoots, deadlines, posts and gear, day by day.">
+      <PageHead title={t("Calendar")} sub={t("Shoots, deadlines, posts and gear, day by day.")}>
         <div className="inline-flex rounded-full border-2 border-ink bg-white p-0.5 text-sm font-bold">
-          <Link href={q({ who: "me" })} className={`rounded-full px-3 py-1 ${mine ? "bg-ink text-white" : ""}`}>Only mine</Link>
-          <Link href={q({ who: "all" })} className={`rounded-full px-3 py-1 ${!mine ? "bg-ink text-white" : ""}`}>Everyone</Link>
+          <Link href={q({ who: "me" })} className={`rounded-full px-3 py-1 ${mine ? "bg-ink text-white" : ""}`}>{t("Only mine")}</Link>
+          <Link href={q({ who: "all" })} className={`rounded-full px-3 py-1 ${!mine ? "bg-ink text-white" : ""}`}>{t("Everyone")}</Link>
         </div>
       </PageHead>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Link href={q({ m: mm(new Date(y, m - 2, 1)) })} className="btn-ghost btn-sm" aria-label="Previous month">←</Link>
-        <h2 className="min-w-44 text-center text-xl font-black">{first.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</h2>
-        <Link href={q({ m: mm(new Date(y, m, 1)) })} className="btn-ghost btn-sm" aria-label="Next month">→</Link>
-        <Link href={q({ m: mm(now) })} className="btn-k btn-sm">Today</Link>
+        <Link href={q({ m: mm(new Date(y, m - 2, 1)) })} className="btn-ghost btn-sm" aria-label={t("Previous month")}>{prevA}</Link>
+        <h2 className="min-w-44 text-center text-xl font-black">{L.month(first)}</h2>
+        <Link href={q({ m: mm(new Date(y, m, 1)) })} className="btn-ghost btn-sm" aria-label={t("Next month")}>{nextA}</Link>
+        <Link href={q({ m: mm(now) })} className="btn-k btn-sm">{t("Today")}</Link>
         <div className="ms-auto flex flex-wrap gap-3 text-xs font-semibold text-ink-2">
-          {(Object.keys(KIND) as Kind[]).filter((k) => k !== "plan" || admin).map((k) => <span key={k} className="flex items-center gap-1"><i className={`h-2.5 w-2.5 rounded-sm ${KIND[k].dot}`} />{KIND[k].label}</span>)}
+          {(Object.keys(KIND) as Kind[]).filter((k) => k !== "plan" || admin).map((k) => <span key={k} className="flex items-center gap-1"><i className={`h-2.5 w-2.5 rounded-sm ${KIND[k].dot}`} />{t(KIND[k].label)}</span>)}
         </div>
       </div>
 
@@ -103,7 +109,7 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
                     <div className={`num mb-1 flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${isToday ? "bg-orange text-white" : "text-ink-2"}`}>{d.getDate()}</div>
                     <div className="space-y-0.5">
                       {list.slice(0, 4).map(chip)}
-                      {list.length > 4 && <span className="block px-1 text-[11px] font-semibold text-ink-2">+{list.length - 4} more</span>}
+                      {list.length > 4 && <span className="block px-1 text-[11px] font-semibold text-ink-2">{t("+{n} more", { n: list.length - 4 })}</span>}
                     </div>
                   </>
                 )}
@@ -119,7 +125,7 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
           const d = list[0].at;
           return (
             <section key={k} className={`card ${k === today ? "border-orange" : ""}`}>
-              <div className="card-title">{d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" })}{k === today && <span className="pill-o">Today</span>}</div>
+              <div className="card-title">{L.longDay(d)}{k === today && <span className="pill-o">{t("Today")}</span>}</div>
               <ul className="space-y-2">
                 {list.map((e, i) => (
                   <li key={i}>
@@ -127,7 +133,7 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
                       <i className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-sm ${KIND[e.kind].dot}`} />
                       <span className="min-w-0">
                         <b className={`block ${e.done ? "line-through opacity-60" : ""}`}>{e.title}</b>
-                        <span className="block text-xs text-ink-2">{[KIND[e.kind].label, time(e.at), e.sub].filter(Boolean).join(" · ")}</span>
+                        <span className="block text-xs text-ink-2">{[t(KIND[e.kind].label), time(e.at), e.sub].filter(Boolean).join(" · ")}</span>
                       </span>
                     </Link>
                   </li>
@@ -136,7 +142,7 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
             </section>
           );
         })}
-        {!events.length && <p className="rounded-xl border-2 border-dashed border-line p-6 text-center text-sm text-ink-2">Nothing this month.</p>}
+        {!events.length && <p className="rounded-xl border-2 border-dashed border-line p-6 text-center text-sm text-ink-2">{t("Nothing this month.")}</p>}
       </div>
     </>
   );
