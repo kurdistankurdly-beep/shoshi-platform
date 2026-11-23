@@ -33,9 +33,12 @@ export function Shell({
     <div dir={dir} className="grid min-h-screen md:grid-cols-[240px_1fr] print:block">
       {/* Desktop sidebar */}
       <div className="hidden bg-ink md:block print:hidden">
-      <aside className="sticky top-0 flex h-screen flex-col overflow-y-auto p-4 text-white">
-        <div className="mb-5 px-2"><Logo white h={38} href={home} /></div>
-        <div className="mb-3 px-2 text-xs text-[#9aa6ad]"><strong className="block text-sm text-white">{who}</strong>{role}</div>
+      <aside className="app-side sticky top-0 flex h-screen flex-col overflow-y-auto p-4 pt-5 text-white">
+        <div className="mb-5 px-2"><Logo h={38} href={home} /></div>
+        <div className="mb-4 flex items-center gap-3 rounded-2xl bg-ink-3/60 p-2.5">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px_10px_15px_11px] bg-orange text-lg font-black text-white" aria-hidden>{who.slice(0, 1)}</span>
+          <div className="min-w-0 text-xs text-[#9aa6ad]"><strong className="block truncate text-sm text-white">{who}</strong><span className="block truncate">{role}</span></div>
+        </div>
         {search && (
           <form action={search} className="mb-3">
             <label className="flex items-center gap-2 rounded-xl bg-ink-3 px-3 py-2 text-sm text-[#9aa6ad]">
@@ -64,8 +67,8 @@ export function Shell({
       </div>
 
       {/* Phone top bar */}
-      <header className="sticky top-0 z-30 flex items-center gap-3 bg-ink px-4 py-2.5 text-white md:hidden print:hidden">
-        <Logo white h={30} href={home} />
+      <header className="app-top sticky top-0 z-30 flex items-center gap-3 bg-ink px-4 py-2.5 text-white md:hidden print:hidden">
+        <Logo h={30} href={home} />
         <span className="min-w-0 flex-1 truncate text-sm font-semibold text-[#cfd6da]">{who}</span>
         {search && <Link href={search} className="rounded-full p-2 hover:bg-ink-3" aria-label={text.search ?? "Search"}><Icon name="search" /></Link>}
         <Link href={`${home}/notifications`} className="relative rounded-full p-2 hover:bg-ink-3" aria-label={`${text.notifications}${unread ? `, ${unread} new` : ""}`}>
@@ -74,7 +77,7 @@ export function Shell({
         </Link>
       </header>
 
-      <main className="min-w-0 bg-panel px-4 pb-28 pt-5 md:px-8 md:py-6 print:bg-white print:p-0">{children}</main>
+      <main className="app-main min-w-0 bg-panel px-4 pb-28 pt-5 md:px-8 md:py-7 print:bg-white print:p-0">{children}</main>
       <MobileTabs tabs={tabs} nav={nav} extra={extras} more={text.more} />
     </div>
   );
@@ -84,8 +87,9 @@ export function PageHead({ title, sub, children }: { title: string; sub?: React.
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h1 className="text-[24px] font-black leading-tight md:text-[28px]">{title}</h1>
-        {sub && <p className="mt-0.5 text-ink-2">{sub}</p>}
+        <h1 className="text-[24px] font-black leading-tight tracking-tight md:text-[30px]">{title}</h1>
+        <span className="ph-bar mt-2 block h-1 w-14 rounded-full" aria-hidden />
+        {sub && <p className="mt-2 text-ink-2">{sub}</p>}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>

@@ -35,7 +35,7 @@ export function MobileTabs({ tabs, nav, extra, more = "More" }: { tabs: NavItem[
         {tabs.map((t) => {
           const on = isOn(path, t.href);
           return (
-            <Link key={t.href} href={t.href} className={`flex flex-col items-center gap-1 py-2.5 ${on ? "text-yellow" : ""}`} aria-current={on ? "page" : undefined}>
+            <Link key={t.href} href={t.href} className={`app-tab relative flex flex-col items-center gap-1 py-2.5 transition ${on ? "on text-yellow" : ""}`} aria-current={on ? "page" : undefined}>
               <Icon name={t.icon ?? "more"} size={22} />
               <span className="max-w-full truncate px-1">{t.short ?? t.label}</span>
             </Link>
