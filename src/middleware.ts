@@ -15,8 +15,8 @@ export async function middleware(req: NextRequest) {
     if (!s) return NextResponse.redirect(login);
     if (!STAFF_ROLES.includes(s.role)) return NextResponse.redirect(new URL("/portal", req.url));
   }
-  if (pathname.startsWith("/files") && !s) return NextResponse.redirect(login);
+  if ((pathname.startsWith("/files") || pathname.startsWith("/invoice")) && !s) return NextResponse.redirect(login);
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/portal/:path*", "/admin/:path*", "/files/:path*"] };
+export const config = { matcher: ["/portal/:path*", "/admin/:path*", "/files/:path*", "/invoice/:path*"] };

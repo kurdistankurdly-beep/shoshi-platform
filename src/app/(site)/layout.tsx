@@ -3,6 +3,7 @@ import { Logo } from "@/components/Logo";
 import { LangSwitch } from "@/components/LangSwitch";
 import { getDict, isRtl } from "@/lib/i18n";
 import { getSession } from "@/lib/auth";
+import { InstallButton } from "@/components/app/InstallButton";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const { t, locale } = await getDict();
@@ -17,6 +18,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <Link href="/dev" className="hover:text-orange">{t.nav.dev}</Link>
             <Link href="/packages" className="hover:text-orange">{t.nav.packages}</Link>
             <Link href="/work" className="hover:text-orange">{t.nav.work}</Link>
+            <Link href="/about" className="hover:text-orange">{t.more.about}</Link>
+            <Link href="/contact" className="hover:text-orange">{t.more.contactUs}</Link>
             <Link href="/quote" className="hover:text-orange">{t.nav.quote}</Link>
           </nav>
           <div className="flex items-center gap-3">
@@ -42,8 +45,11 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           <div className="flex flex-col gap-1">
             <Link href="/packages">{t.nav.packages}</Link>
             <Link href="/work">{t.nav.work}</Link>
+            <Link href="/about">{t.more.about}</Link>
+            <Link href="/contact">{t.more.contactUs}</Link>
             <Link href="/quote">{t.nav.quote}</Link>
             <Link href="/login">{t.nav.login}</Link>
+            <InstallButton className="btn-o btn-sm mt-2" label="Install the Shoshi app" />
           </div>
         </div>
       </footer>

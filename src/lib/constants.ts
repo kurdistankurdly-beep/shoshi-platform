@@ -1,4 +1,4 @@
-import type { Role, Side, TaskStatus, LeadStage, InvoiceStatus, Priority, GoalStatus } from "@prisma/client";
+import type { Role, Side, TaskStatus, LeadStage, InvoiceStatus, Priority, GoalStatus, ProjectStatus, PostStatus } from "@prisma/client";
 
 export const ROLE_LABEL: Record<Role, string> = {
   OWNER: "Owner",
@@ -29,6 +29,11 @@ export const SERVICES: { key: string; side: Side; label: string }[] = [
   { key: "hardware", side: "DEV", label: "Hardware and IoT" },
 ];
 
+export const PROJECT_STATUS_LABEL: Record<ProjectStatus, string> = { BRIEF: "Brief", IN_PROGRESS: "In progress", REVIEW: "Client review", DELIVERED: "Delivered", CANCELLED: "Cancelled" };
+export const POST_STATUS_LABEL: Record<PostStatus, string> = { PLANNED: "Planned", IN_DESIGN: "Being made", CLIENT_REVIEW: "Waiting for client", APPROVED: "Approved", PUBLISHED: "Published" };
+export const POST_STATUS_PILL: Record<PostStatus, string> = { PLANNED: "pill-k", IN_DESIGN: "pill-t", CLIENT_REVIEW: "pill-y", APPROVED: "pill-g", PUBLISHED: "pill-o" };
+export const PLATFORMS = ["instagram", "tiktok", "facebook", "youtube", "snapchat", "linkedin"];
+export const POST_FORMATS = ["reel", "post", "carousel", "story", "video"];
 export const TASK_STATUS_LABEL: Record<TaskStatus, string> = { TODO: "To do", IN_PROGRESS: "In progress", DONE: "Done" };
 export const PRIORITY_LABEL: Record<Priority, string> = { LOW: "Low", NORMAL: "Normal", HIGH: "High", URGENT: "Urgent" };
 export const LEAD_STAGE_LABEL: Record<LeadStage, string> = {

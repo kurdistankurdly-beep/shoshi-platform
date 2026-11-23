@@ -48,7 +48,7 @@ h1, h2, h3 { text-wrap: balance; }
 @utility btn-ghost { @apply btn text-ink-2 hover:bg-panel; }
 @utility btn-sm { @apply px-3.5 py-1.5 text-xs; }
 @utility card { @apply rounded-2xl border border-line bg-white p-5; }
-@utility card-title { @apply mb-3 flex items-center justify-between gap-2 text-base font-extrabold; }
+@utility card-title { @apply mb-3 flex flex-wrap items-center justify-between gap-2 text-base font-extrabold; }
 @utility pill { @apply inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide; }
 @utility pill-t { @apply pill bg-teal-l text-teal-d; }
 @utility pill-o { @apply pill bg-orange-l text-orange-d; }
@@ -68,3 +68,8 @@ h1, h2, h3 { text-wrap: balance; }
   & > i { @apply block h-full rounded-full bg-teal; }
 }
 .bar.o > i { background: var(--color-orange); }
+
+@media print {
+  @page { size: A4; margin: 0; }
+  html, body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

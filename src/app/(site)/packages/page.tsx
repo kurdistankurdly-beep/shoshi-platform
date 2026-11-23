@@ -1,10 +1,9 @@
 import Link from "next/link";
 import type { Side } from "@prisma/client";
 import { db } from "@/lib/db";
-import { getDict } from "@/lib/i18n";
+import { getDict, sideName } from "@/lib/i18n";
 import { PackageCard } from "@/components/site/PackageCard";
 import { Offers } from "@/components/site/Offers";
-import { SIDE_LABEL } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Packages and offers" };
@@ -24,7 +23,7 @@ export default async function Packages({ searchParams }: { searchParams: Promise
         <div className="inline-flex rounded-full border-2 border-ink bg-panel p-1">
           {(["PRODUCTION", "DEV", "BOTH"] as Side[]).map((s) => (
             <Link key={s} href={`/packages?side=${s.toLowerCase()}`} className={`rounded-full px-4 py-2 text-sm font-bold ${s === side ? "bg-ink text-white" : ""}`}>
-              {SIDE_LABEL[s]}
+              {sideName(t, s)}
             </Link>
           ))}
         </div>

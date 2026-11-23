@@ -1,3 +1,4 @@
+import { FileInput } from "@/components/app/FileInput";
 import { db } from "@/lib/db";
 import { requireClient } from "@/lib/auth";
 import { PageHead, Empty } from "@/components/app/Shell";
@@ -16,7 +17,7 @@ export default async function Files() {
     <>
       <PageHead title="Files" sub="Everything we delivered, your uploads and your Studio edits.">
         <form action={uploadClientFile} className="flex items-center gap-2">
-          <input type="file" name="files" multiple className="max-w-56 text-sm" aria-label="Upload files" />
+          <FileInput name="files" multiple className="max-w-56 text-sm" aria-label="Upload files" />
           <Submit pending="Uploading…">Upload</Submit>
         </form>
       </PageHead>

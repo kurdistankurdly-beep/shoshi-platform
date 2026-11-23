@@ -1,4 +1,5 @@
 "use client";
+import { FileInput } from "@/components/app/FileInput";
 import { useActionState, useRef } from "react";
 import { submitIdea } from "@/app/actions/portal";
 
@@ -29,7 +30,7 @@ export function IdeaForm() {
       <label className="label" htmlFor="links">Links to examples (optional)</label>
       <input id="links" name="links" className="input" placeholder="Instagram or YouTube links" />
       <label className="label" htmlFor="files">Photos, voice notes or files (optional)</label>
-      <input id="files" name="files" type="file" multiple accept="image/*,audio/*,video/*,application/pdf" className="text-sm" />
+      <FileInput id="files" name="files" multiple accept="image/*,audio/*,video/*,application/pdf" />
       {state?.error && <p className="mt-3 text-sm font-semibold text-bad">{state.error}</p>}
       {state?.ok && <p className="mt-3 rounded-lg bg-good-l p-2 text-sm font-semibold text-good">{state.ok}</p>}
       <button className="btn-o mt-4" disabled={pending}>{pending ? "Sending…" : "Send idea"}</button>

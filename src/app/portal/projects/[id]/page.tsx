@@ -1,3 +1,4 @@
+import { FileInput } from "@/components/app/FileInput";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireClient } from "@/lib/auth";
@@ -67,7 +68,7 @@ export default async function ClientProject({ params }: { params: Promise<{ id: 
           </ul>
           <form action={uploadClientFile} className="mt-3 flex flex-wrap items-center gap-2">
             <input type="hidden" name="projectId" value={p.id} />
-            <input type="file" name="files" multiple className="text-sm" aria-label="Upload reference files" />
+            <FileInput name="files" multiple aria-label="Upload reference files" />
             <Submit className="btn-k btn-sm" pending="Uploading…">Upload references</Submit>
           </form>
           {p.invoices.length > 0 && (

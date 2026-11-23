@@ -136,3 +136,23 @@ export async function readAllNotifications() {
   await db.notification.updateMany({ where: { userId: user.id, read: false }, data: { read: true } });
   revalidatePath("/", "layout");
 }
+
+/* ---------------- Content calendar: client approves posts ---------------- */
+
+export async function reviewPost(form: FormData) {
+  const me = await requireClient();
+  const id = String(form.get("id") ?? "");
+  const approve = form.get("decision") === "approve";
+  const note = String(form.get("note") ?? "").trim().slice(0, 500);
+  const post = await db.contentPost.findFirst({ where: { id, clientId: me.client.id, status: "CLIENT_REVIEW" } });
+  if (!post) return;
+  await db.contentPost.update({ where: { id }, data: approve ? { status: "APPROVED", clientNote: note || null } : { status: "IN_DESIGN", clientNote: note || "Please change" } });
+  const managers = await db.user.findMany({ where: { role: { in: ["OWNER", "MANAGER"] }, active: true }, select: { id: true } });
+  await notify(
+    [post.assigneeId, ...managers.map((m) => m.id)],
+    approve ? `${me.client.company} approved: ${post.title}` : `${me.client.company} wants changes: ${post.title}`,
+    `/admin/content?client=${me.client.id}`,
+    note || undefined,
+  );
+  revalidatePath("/portal/content");
+}

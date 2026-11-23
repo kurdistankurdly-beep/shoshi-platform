@@ -50,6 +50,14 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
           <Link className={toggle(side === "PRODUCTION")} href={q({ side: "prod" })}>Production</Link>
           <Link className={toggle(side === "DEV")} href={q({ side: "dev" })}>Dev</Link>
         </div>
+        <details className="relative">
+          <summary className="btn-ghost btn-sm cursor-pointer list-none">Export CSV</summary>
+          <div className="absolute end-0 z-20 mt-1 grid w-56 gap-1 rounded-2xl border border-line bg-white p-2 text-sm shadow-xl">
+            <a className="rounded-lg px-3 py-2 hover:bg-panel" href="/admin/finance/export?type=transactions">Income and expenses</a>
+            <a className="rounded-lg px-3 py-2 hover:bg-panel" href="/admin/finance/export?type=invoices">Invoices</a>
+            <a className="rounded-lg px-3 py-2 hover:bg-panel" href="/admin/finance/export?type=projects">Profit per project</a>
+          </div>
+        </details>
       </PageHead>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -107,7 +115,7 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
                 const late = i.status === "SENT" && i.dueAt < new Date();
                 return (
                   <tr key={i.id}>
-                    <td className="font-semibold">{i.number}</td>
+                    <td className="font-semibold"><a href={`/invoice/${i.id}`} target="_blank" className="hover:text-orange-d hover:underline">{i.number}</a></td>
                     <td>{i.client.company}{i.method && i.status !== "PAID" && <span className="block text-xs text-orange-d">Client says paid by {i.method}</span>}</td>
                     <td>{day(i.dueAt)}</td>
                     <td className="num text-end">{m(i.totalUsd)}</td>

@@ -43,6 +43,7 @@ export default async function Team() {
                             <label>$/h <input name="hourlyCost" type="number" defaultValue={u.hourlyCost} className="input w-16 px-2 py-1 text-xs" /></label>
                             <label>Salary <input name="monthlySalary" type="number" defaultValue={u.monthlySalary} className="input w-20 px-2 py-1 text-xs" /></label>
                             <label className="flex items-center gap-1"><input type="checkbox" name="active" defaultChecked={u.active} /> Active</label>
+                            <label className="flex items-center gap-1"><input type="checkbox" name="showOnSite" defaultChecked={u.showOnSite} /> On website</label>
                             <Submit className="btn-k btn-sm">Save</Submit>
                           </form>
                         )}

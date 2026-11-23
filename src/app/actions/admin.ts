@@ -1,12 +1,13 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import type { Role, Side, TaskStatus, LeadStage, Priority, GoalStatus, InvoiceStatus } from "@prisma/client";
+import type { Role, Side, TaskStatus, LeadStage, Priority, GoalStatus, InvoiceStatus, PostStatus } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requireStaff, requireAdmin, requireUser, hashPassword, ADMIN_ROLES } from "@/lib/auth";
 import { notify } from "@/lib/notify";
 import { saveUpload } from "@/lib/storage";
 import { STAGES } from "@/lib/constants";
+import type { FormState } from "./auth";
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const n = (f: FormData, k: string) => Number(f.get(k) || 0);
@@ -136,9 +137,32 @@ export async function logTime(form: FormData) {
   if (minutes <= 0) return;
   const taskId = opt(form, "taskId");
   const task = taskId ? await db.task.findUnique({ where: { id: taskId } }) : null;
-  await db.timeLog.create({ data: { userId: me.id, minutes, taskId, projectId: opt(form, "projectId") ?? task?.projectId ?? null, note: opt(form, "note") } });
+  const projectId = opt(form, "projectId") ?? task?.projectId ?? null;
+  await db.timeLog.create({ data: { userId: me.id, minutes, taskId, projectId, note: opt(form, "note") } });
+  if (projectId) await budgetAlert(projectId, minutes);
   revalidatePath("/admin/tasks");
   revalidatePath("/admin");
+}
+
+/** Warns owner and managers once when a project's logged hours pass 80% and again at 100% of its budget. */
+async function budgetAlert(projectId: string, added: number) {
+  const p = await db.project.findUnique({ where: { id: projectId }, select: { id: true, code: true, title: true, budgetHours: true } });
+  if (!p || p.budgetHours <= 0) return;
+  const total = (await db.timeLog.aggregate({ where: { projectId }, _sum: { minutes: true } }))._sum.minutes ?? 0;
+  const budget = p.budgetHours * 60;
+  const before = total - added;
+  for (const level of [1, 0.8]) {
+    if (before < budget * level && total >= budget * level) {
+      const managers = await db.user.findMany({ where: { role: { in: ["OWNER", "MANAGER"] }, active: true }, select: { id: true } });
+      await notify(
+        managers.map((m) => m.id),
+        level === 1 ? `${p.code} is over its hour budget` : `${p.code} has used 80% of its hours`,
+        `/admin/projects/${p.id}`,
+        `${p.title}: ${(total / 60).toFixed(1)} of ${p.budgetHours} hours used. Check the price or the plan.`,
+      );
+      break;
+    }
+  }
 }
 
 /* ---------------- Finance ---------------- */
@@ -316,8 +340,9 @@ export async function createStaff(form: FormData) {
 export async function updateStaff(form: FormData) {
   await requireUser(["OWNER"]);
   const id = s(form, "id");
-  await db.user.update({ where: { id }, data: { hourlyCost: n(form, "hourlyCost"), monthlySalary: n(form, "monthlySalary"), active: form.get("active") === "on" } });
+  await db.user.update({ where: { id }, data: { hourlyCost: n(form, "hourlyCost"), monthlySalary: n(form, "monthlySalary"), active: form.get("active") === "on", showOnSite: form.get("showOnSite") === "on" } });
   revalidatePath("/admin/team");
+  revalidatePath("/about");
 }
 
 /* ---------------- Catalog: packages, offers, portfolio ---------------- */
@@ -325,7 +350,8 @@ export async function updateStaff(form: FormData) {
 export async function savePackage(form: FormData) {
   await requireAdmin();
   const id = opt(form, "id");
-  const features = { en: s(form, "features").split("\n").map((x) => x.trim()).filter(Boolean) };
+  const lines = (k: string) => s(form, k).split("\n").map((x) => x.trim()).filter(Boolean);
+  const features = { en: lines("features"), ku: lines("featuresKu"), ar: lines("featuresAr") };
   const data = {
     side: side(form), nameEn: s(form, "nameEn"), nameKu: opt(form, "nameKu"), nameAr: opt(form, "nameAr"),
     priceUsd: s(form, "priceUsd") ? n(form, "priceUsd") : null, priceUnit: s(form, "priceUnit") || "month", features, popular: form.get("popular") === "on", active: form.get("active") === "on",
@@ -340,19 +366,138 @@ export async function savePackage(form: FormData) {
 export async function saveOffer(form: FormData) {
   await requireAdmin();
   const id = opt(form, "id");
-  const data = { side: side(form), titleEn: s(form, "titleEn"), titleKu: opt(form, "titleKu"), titleAr: opt(form, "titleAr"), bodyEn: s(form, "bodyEn"), badge: opt(form, "badge"), endsAt: date(form, "endsAt"), active: form.get("active") === "on" };
+  const data = { side: side(form), titleEn: s(form, "titleEn"), titleKu: opt(form, "titleKu"), titleAr: opt(form, "titleAr"), bodyEn: s(form, "bodyEn"), bodyKu: opt(form, "bodyKu"), bodyAr: opt(form, "bodyAr"), badge: opt(form, "badge"), endsAt: date(form, "endsAt"), active: form.get("active") === "on" };
   if (id) await db.offer.update({ where: { id }, data }); else await db.offer.create({ data });
   revalidatePath("/admin/catalog");
 }
 
+const slugify = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "work";
+
 export async function savePortfolio(form: FormData) {
   await requireAdmin();
-  await db.portfolioItem.create({ data: { side: side(form), title: s(form, "title"), category: s(form, "category") || "reel", client: opt(form, "client"), summary: opt(form, "summary"), color: s(form, "color") || "teal", featured: form.get("featured") === "on" } });
+  const id = opt(form, "id");
+  const title = s(form, "title");
+  const data = {
+    side: side(form), title, category: s(form, "category") || "reel", client: opt(form, "client"), summary: opt(form, "summary"), color: s(form, "color") || "teal",
+    featured: form.get("featured") === "on", challenge: opt(form, "challenge"), solution: opt(form, "solution"), results: opt(form, "results"),
+    year: s(form, "year") ? n(form, "year") : null,
+  };
+  if (id) await db.portfolioItem.update({ where: { id }, data });
+  else {
+    let slug = slugify(title);
+    if (await db.portfolioItem.findUnique({ where: { slug } })) slug = `${slug}-${Date.now().toString(36)}`;
+    await db.portfolioItem.create({ data: { ...data, slug } });
+  }
   revalidatePath("/admin/catalog");
+  revalidatePath("/work");
 }
 
 export async function deletePortfolio(form: FormData) {
   await requireAdmin();
   await db.portfolioItem.delete({ where: { id: s(form, "id") } });
   revalidatePath("/admin/catalog");
+}
+
+/* ---------------- Content calendar (monthly clients) ---------------- */
+
+const POST_STATUSES: PostStatus[] = ["PLANNED", "IN_DESIGN", "CLIENT_REVIEW", "APPROVED", "PUBLISHED"];
+async function requireContentStaff() {
+  const me = await requireStaff();
+  if (!ADMIN_ROLES.includes(me.role) && me.role !== "DESIGNER" && me.role !== "EDITOR") redirect("/admin");
+  return me;
+}
+
+export async function saveContentPost(form: FormData) {
+  const me = await requireContentStaff();
+  const id = opt(form, "id");
+  const data = {
+    date: date(form, "date") ?? new Date(), platform: s(form, "platform") || "instagram", format: s(form, "format") || "post",
+    title: s(form, "title"), caption: opt(form, "caption"), assigneeId: opt(form, "assigneeId"),
+  };
+  if (!data.title) return;
+  const f = form.get("file");
+  let fileId: string | undefined;
+  const clientId = id ? (await db.contentPost.findUniqueOrThrow({ where: { id } })).clientId : s(form, "clientId");
+  if (f instanceof File && f.size > 0) {
+    const path = await saveUpload(f);
+    fileId = (await db.fileAsset.create({ data: { name: f.name, mime: f.type || "application/octet-stream", size: f.size, path, kind: "draft", clientId, uploaderId: me.id } })).id;
+  }
+  if (id) await db.contentPost.update({ where: { id }, data: { ...data, ...(fileId ? { fileId } : {}) } });
+  else await db.contentPost.create({ data: { ...data, clientId, fileId } });
+  if (data.assigneeId && data.assigneeId !== me.id && !id) await notify([data.assigneeId], `New post to make: ${data.title}`, `/admin/content?client=${clientId}`);
+  revalidatePath("/admin/content");
+}
+
+export async function setPostStatus(form: FormData) {
+  await requireContentStaff();
+  const id = s(form, "id");
+  const status = s(form, "status") as PostStatus;
+  if (!POST_STATUSES.includes(status)) return;
+  const p = await db.contentPost.update({ where: { id }, data: { status }, include: { client: true } });
+  if (status === "CLIENT_REVIEW") await notify([p.client.userId], `Post ready for your OK: ${p.title}`, "/portal/content");
+  revalidatePath("/admin/content");
+  revalidatePath("/portal/content");
+}
+
+export async function deleteContentPost(form: FormData) {
+  await requireContentStaff();
+  await db.contentPost.delete({ where: { id: s(form, "id") } });
+  revalidatePath("/admin/content");
+}
+
+/** Copies last month's plan (same weekdays) into the next month as PLANNED posts. */
+export async function copyContentMonth(form: FormData) {
+  await requireContentStaff();
+  const clientId = s(form, "clientId");
+  const [y, m] = s(form, "month").split("-").map(Number); // target month
+  const prevStart = new Date(y, m - 2, 1);
+  const prevEnd = new Date(y, m - 1, 0, 23, 59);
+  const prev = await db.contentPost.findMany({ where: { clientId, date: { gte: prevStart, lte: prevEnd } } });
+  const days = new Date(y, m, 0).getDate();
+  await db.contentPost.createMany({
+    data: prev.map((p) => {
+      const d = new Date(p.date);
+      return { clientId, title: p.title, platform: p.platform, format: p.format, assigneeId: p.assigneeId, status: "PLANNED" as PostStatus, date: new Date(y, m - 1, Math.min(d.getDate(), days), d.getHours(), d.getMinutes()) };
+    }),
+  });
+  revalidatePath("/admin/content");
+}
+
+/* ---------------- Gear booking ---------------- */
+
+const fmtSlot = (d: Date) => d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+/** Books one or more items for a time slot. Refuses if any item is already booked, out past the start, or in repair. */
+export async function bookEquipment(_: FormState, form: FormData): Promise<FormState> {
+  const me = await requireStaff();
+  const ids = form.getAll("equipmentId").map(String).filter(Boolean);
+  const start = date(form, "start");
+  const end = date(form, "end");
+  if (!ids.length) return { error: "Pick at least one item." };
+  if (!start || !end || end <= start) return { error: "Pick a start and an end time (end after start)." };
+  const [items, clashes] = await Promise.all([
+    db.equipment.findMany({ where: { id: { in: ids } }, include: { holder: true } }),
+    db.equipmentBooking.findMany({ where: { equipmentId: { in: ids }, start: { lt: end }, end: { gt: start } }, include: { equipment: true, user: true } }),
+  ]);
+  const problems = [
+    ...clashes.map((c) => `${c.equipment.name} is booked by ${c.user.name} (${fmtSlot(c.start)} to ${fmtSlot(c.end)})`),
+    ...items.filter((e) => e.status === "REPAIR").map((e) => `${e.name} is in repair`),
+    ...items.filter((e) => e.status === "CHECKED_OUT" && (!e.returnBy || e.returnBy > start)).map((e) => `${e.name} is out with ${e.holder?.name ?? "someone"}${e.returnBy ? ` until ${fmtSlot(e.returnBy)}` : ""}`),
+  ];
+  if (problems.length) return { error: `Clash: ${problems.join("; ")}.` };
+  const userId = opt(form, "userId") ?? me.id;
+  await db.equipmentBooking.createMany({ data: ids.map((equipmentId) => ({ equipmentId, userId, start, end, note: opt(form, "note"), taskId: opt(form, "taskId") })) });
+  if (userId !== me.id) await notify([userId], `${me.name} booked gear for you on ${fmtSlot(start)}`, "/admin/equipment");
+  revalidatePath("/admin/equipment");
+  revalidatePath("/admin/calendar");
+  return { ok: `Booked ${ids.length} item${ids.length > 1 ? "s" : ""}.` };
+}
+
+export async function cancelBooking(form: FormData) {
+  const me = await requireStaff();
+  const b = await db.equipmentBooking.findUnique({ where: { id: s(form, "id") } });
+  if (!b || (b.userId !== me.id && !ADMIN_ROLES.includes(me.role))) return;
+  await db.equipmentBooking.delete({ where: { id: b.id } });
+  revalidatePath("/admin/equipment");
+  revalidatePath("/admin/calendar");
 }

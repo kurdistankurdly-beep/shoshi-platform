@@ -5,6 +5,7 @@ import { PrismaClient, type Role, type Side } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { mkdir, copyFile, stat } from "node:fs/promises";
 import path from "node:path";
+import { featuresI18n, OFFER_BODY } from "./seed-i18n";
 
 const db = new PrismaClient();
 const now = new Date();
@@ -19,13 +20,14 @@ const monthsAgo = (m: number, day = 5) => new Date(now.getFullYear(), now.getMon
 async function main() {
   const hash = await bcrypt.hash("shoshi123", 10);
 
-  const staff: { email: string; name: string; role: Role; hourlyCost: number; monthlySalary: number }[] = [
-    { email: "owner@shoshi.local", name: "Hassan", role: "OWNER", hourlyCost: 0, monthlySalary: 0 },
-    { email: "manager@shoshi.local", name: "Dilan", role: "MANAGER", hourlyCost: 8, monthlySalary: 1100 },
-    { email: "aram@shoshi.local", name: "Aram", role: "VIDEOGRAPHER", hourlyCost: 7, monthlySalary: 950 },
-    { email: "shilan@shoshi.local", name: "Shilan", role: "EDITOR", hourlyCost: 7, monthlySalary: 900 },
-    { email: "rebaz@shoshi.local", name: "Rebaz", role: "DESIGNER", hourlyCost: 6, monthlySalary: 800 },
-    { email: "karwan@shoshi.local", name: "Karwan", role: "DEVELOPER", hourlyCost: 9, monthlySalary: 1200 },
+  type StaffSeed = { email: string; name: string; role: Role; hourlyCost: number; monthlySalary: number; jobTitle: string; bio: string; showOnSite: boolean };
+  const staff: StaffSeed[] = [
+    { email: "owner@shoshi.local", name: "Hassan", role: "OWNER", hourlyCost: 0, monthlySalary: 0, jobTitle: "Founder", bio: "Started Shoshi to make brands in Kurdistan look world class, then added Shoshi Dev to build the systems behind them.", showOnSite: true },
+    { email: "manager@shoshi.local", name: "Dilan", role: "MANAGER", hourlyCost: 8, monthlySalary: 1100, jobTitle: "Project manager", bio: "Keeps every shoot, edit and launch on time and every client in the loop.", showOnSite: true },
+    { email: "aram@shoshi.local", name: "Aram", role: "VIDEOGRAPHER", hourlyCost: 7, monthlySalary: 950, jobTitle: "Videographer and drone pilot", bio: "Cinema cameras, gimbals and drones. Loves golden-hour light.", showOnSite: true },
+    { email: "shilan@shoshi.local", name: "Shilan", role: "EDITOR", hourlyCost: 7, monthlySalary: 900, jobTitle: "Montage editor", bio: "Turns hours of footage into reels people watch twice.", showOnSite: true },
+    { email: "rebaz@shoshi.local", name: "Rebaz", role: "DESIGNER", hourlyCost: 6, monthlySalary: 800, jobTitle: "Graphic designer", bio: "Brand identities, packaging and scroll-stopping posts.", showOnSite: true },
+    { email: "karwan@shoshi.local", name: "Karwan", role: "DEVELOPER", hourlyCost: 9, monthlySalary: 1200, jobTitle: "Lead developer", bio: "Builds websites, apps and business systems at Shoshi Dev.", showOnSite: true },
   ];
   const u: Record<string, { id: string }> = {};
   for (const s of staff) {
@@ -61,7 +63,7 @@ async function main() {
   const pk = async (
     slug: string, side: Side, nameEn: string, priceUsd: number | null, priceUnit: string, features: string[], popular = false, sortOrder = 0,
     nameKu?: string, nameAr?: string,
-  ) => db.package.create({ data: { slug, side, nameEn, nameKu, nameAr, priceUsd, priceUnit, features: { en: features }, popular, sortOrder } });
+  ) => db.package.create({ data: { slug, side, nameEn, nameKu, nameAr, priceUsd, priceUnit, features: featuresI18n(features), popular, sortOrder } });
 
   const pStarter = await pk("starter-social", "PRODUCTION", "Starter Social", 450, "month", ["8 short reels", "12 social designs", "1 revision round each", "Monthly content plan"], false, 1, "سۆشیاڵی سەرەتا", "سوشيال البداية");
   const pBoost = await pk("brand-boost", "PRODUCTION", "Brand Boost", 1200, "month", ["1 shoot day", "15 reels + 20 designs", "1 brand video", "Ads management basics"], true, 2, "بەهێزکردنی براند", "تعزيز العلامة");
@@ -74,23 +76,30 @@ async function main() {
 
   await db.offer.createMany({
     data: [
-      { side: "PRODUCTION", titleEn: "New year offer: 20% off Brand Boost", titleKu: "ئۆفەری ساڵی نوێ: ٢٠٪ داشکاندن", titleAr: "عرض رأس السنة: خصم 20%", bodyEn: "Book a 3-month Brand Boost before 31 December and get a free brand video.", badge: "-20%", endsAt: new Date(now.getFullYear(), 11, 31) },
-      { side: "DEV", titleEn: "Free website check", titleKu: "پشکنینی بەخۆڕایی ماڵپەڕ", titleAr: "فحص مجاني للموقع", bodyEn: "We review your site speed, design and Google ranking and send you a report.", badge: "Free" },
+      { side: "PRODUCTION", titleEn: "New year offer: 20% off Brand Boost", titleKu: "ئۆفەری ساڵی نوێ: ٢٠٪ داشکاندن", titleAr: "عرض رأس السنة: خصم 20%", bodyEn: "Book a 3-month Brand Boost before 31 December and get a free brand video.", bodyKu: OFFER_BODY.newYear.ku, bodyAr: OFFER_BODY.newYear.ar, badge: "-20%", endsAt: new Date(now.getFullYear(), 11, 31) },
+      { side: "DEV", titleEn: "Free website check", titleKu: "پشکنینی بەخۆڕایی ماڵپەڕ", titleAr: "فحص مجاني للموقع", bodyEn: "We review your site speed, design and Google ranking and send you a report.", bodyKu: OFFER_BODY.siteCheck.ku, bodyAr: OFFER_BODY.siteCheck.ar, badge: "Free" },
     ],
   });
 
-  await db.portfolioItem.createMany({
-    data: [
-      { side: "PRODUCTION", title: "Winter menu reel", category: "reel", client: "Lana Café", summary: "15-second reel, 120k views in a week", color: "orange", featured: true, sortOrder: 1 },
-      { side: "PRODUCTION", title: "Brand identity", category: "brand", client: "Rojava Bakery", summary: "Logo, colours, packaging", color: "teal", featured: true, sortOrder: 2 },
-      { side: "PRODUCTION", title: "Wedding film", category: "event", client: "Private", summary: "Same-day highlight edit", color: "yellow", featured: true, sortOrder: 3 },
-      { side: "DEV", title: "Clinic booking app", category: "app", client: "Nova Clinic", summary: "Online booking for 6 doctors", color: "teal", featured: true, sortOrder: 4 },
-      { side: "DEV", title: "School website", category: "web", client: "Hawler School", summary: "3 languages, news, admissions", color: "orange", sortOrder: 5 },
-      { side: "PRODUCTION", title: "Promo film", category: "reel", client: "Kurd Tours", summary: "Drone and travel film", color: "teal", sortOrder: 6 },
-      { side: "DEV", title: "Showroom screens", category: "hardware", client: "Zagros Motors", summary: "4 smart screens with live offers", color: "yellow", sortOrder: 7 },
-      { side: "DEV", title: "Stock and sales system", category: "system", client: "City Pharmacy", summary: "Stock, sales and staff in one dashboard", color: "orange", sortOrder: 8 },
-    ],
-  });
+  const work = [
+    { slug: "winter-menu-reel", side: "PRODUCTION", title: "Winter menu reel", category: "reel", client: "Lana Café", summary: "15-second reel, 120k views in a week", color: "orange", featured: true, year: 2026,
+      challenge: "Lana Café launched a winter menu and needed people to come in during the cold weeks.", solution: "One half-day shoot with steam close-ups and warm light, cut into a 15-second vertical reel with Kurdish and English captions.", results: "120k views in 7 days\n2,300 shares\nWeekend sales up 30%" },
+    { slug: "rojava-bakery-identity", side: "PRODUCTION", title: "Brand identity", category: "brand", client: "Rojava Bakery", summary: "Logo, colours, packaging", color: "teal", featured: true, year: 2026,
+      challenge: "A family bakery opening its second shop needed a brand that looked modern but kept its heritage.", solution: "New logo, colour system, bread bags, boxes and a shop sign, plus 30 launch posts.", results: "Second shop opened on time\nPackaging cost down 15%" },
+    { slug: "wedding-film", side: "PRODUCTION", title: "Wedding film", category: "event", client: "Private", summary: "Same-day highlight edit", color: "yellow", featured: true, year: 2025,
+      challenge: "The couple wanted a highlight film to show guests before the night ended.", solution: "Two camera operators, a drone and an editor on site cutting the highlight film live.", results: "Highlight shown at 11 PM the same night\nFull film delivered in 10 days" },
+    { slug: "clinic-booking-app", side: "DEV", title: "Clinic booking app", category: "app", client: "Nova Clinic", summary: "Online booking for 6 doctors", color: "teal", featured: true, year: 2026,
+      challenge: "Reception was answering 150 calls a day just to book appointments.", solution: "A booking app for patients, a daily schedule for doctors and a reception dashboard for walk-ins.", results: "Calls down 60%\nNo more double bookings\n4.8 rating from patients" },
+    { slug: "hawler-school-website", side: "DEV", title: "School website", category: "web", client: "Hawler School", summary: "3 languages, news, admissions", color: "orange", year: 2026,
+      challenge: "Parents could not find admission dates or school news in their language.", solution: "A three-language website with news, events and an online admission form.", results: "Online admissions in week one: 85" },
+    { slug: "kurd-tours-promo", side: "PRODUCTION", title: "Promo film", category: "reel", client: "Kurd Tours", summary: "Drone and travel film", color: "teal", year: 2026,
+      challenge: "A travel agency wanted to sell summer trips to Duhok and Amedi.", solution: "Three days of drone and ground filming, a 2-minute film and 6 short ads.", results: "Summer trips sold out in 3 weeks" },
+    { slug: "zagros-showroom-screens", side: "DEV", title: "Showroom screens", category: "hardware", client: "Zagros Motors", summary: "4 smart screens with live offers", color: "yellow", year: 2025,
+      challenge: "Printed offers in the showroom were always out of date.", solution: "Four smart screens with a simple web panel so staff change offers in seconds.", results: "No more printing\nOffers updated daily" },
+    { slug: "city-pharmacy-system", side: "DEV", title: "Stock and sales system", category: "system", client: "City Pharmacy", summary: "Stock, sales and staff in one dashboard", color: "orange", year: 2025,
+      challenge: "Stock was tracked on paper across 3 branches.", solution: "One system for stock, sales, expiry dates and staff shifts across all branches.", results: "Expired stock down 70%\nMonthly report in one click" },
+  ] as const;
+  for (const [i, w] of work.entries()) await db.portfolioItem.create({ data: { ...w, sortOrder: i + 1 } });
 
   // Projects
   const proj = await Promise.all([
@@ -260,6 +269,28 @@ async function main() {
     data: [
       { clientId: c["Lana Café"].id, authorId: lanaUser, side: "PRODUCTION", service: "design", title: "Menu board photos", body: "Photos for our new menu board, 24 items.", status: "QUOTED", quoteLowUsd: 300, quoteHighUsd: 380, reply: "We can shoot all 24 items in one morning. Quote attached." },
       { clientId: c["Nova Clinic"].id, authorId: c["Nova Clinic"].userId, side: "DEV", service: "app", title: "Patient reminders", body: "Can the app send WhatsApp reminders the day before the appointment?", status: "NEW" },
+    ],
+  });
+
+  // Content calendar for Lana Café (monthly package)
+  const plat = ["instagram", "tiktok", "instagram", "facebook", "instagram", "tiktok", "instagram", "instagram"];
+  const fmts = ["reel", "reel", "carousel", "post", "story", "reel", "post", "reel"];
+  const titles = ["Hot chocolate launch", "Barista pouring art", "Winter menu, 5 slides", "Weekend opening hours", "Behind the counter", "Customer reactions", "New year greeting", "Year in review"];
+  const statuses = ["PUBLISHED", "PUBLISHED", "APPROVED", "CLIENT_REVIEW", "IN_DESIGN", "IN_DESIGN", "PLANNED", "PLANNED"] as const;
+  for (let i = 0; i < titles.length; i++) {
+    await db.contentPost.create({
+      data: { clientId: c["Lana Café"].id, date: daysFromNow(-6 + i * 3, 18), platform: plat[i], format: fmts[i], title: titles[i], caption: i === 3 ? "Open Friday and Saturday until midnight. See you there." : null, status: statuses[i], assigneeId: fmts[i] === "reel" ? u.Shilan.id : u.Rebaz.id },
+    });
+  }
+
+  // Gear bookings for upcoming shoots
+  const gear = await db.equipment.findMany();
+  const g = (name: string) => gear.find((e) => e.name === name)!.id;
+  await db.equipmentBooking.createMany({
+    data: [
+      { equipmentId: g("DJI Mavic 3 Pro"), userId: u.Aram.id, start: daysFromNow(1, 8), end: daysFromNow(1, 18), note: "Drone shots in Amedi" },
+      { equipmentId: g("Sony A7S III"), userId: u.Aram.id, start: daysFromNow(1, 8), end: daysFromNow(1, 18), note: "Drone shots in Amedi" },
+      { equipmentId: g("Aputure 300d (x2)"), userId: u.Aram.id, start: daysFromNow(3, 9), end: daysFromNow(3, 15), note: "Menu board photos" },
     ],
   });
 

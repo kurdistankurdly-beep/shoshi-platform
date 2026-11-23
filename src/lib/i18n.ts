@@ -77,6 +77,42 @@ const en = {
   footer: "Video, montage, design, software and hardware. Made in Kurdistan.",
   workTitle: "Our work",
   all: "All",
+  more: {
+    about: "About",
+    contactUs: "Contact",
+    aboutKick: "ABOUT SHOSHI",
+    aboutTitle: "One team. Two sides.",
+    aboutP: "Shoshi started in Erbil as a small video and design studio. Clients kept asking us for websites, apps and systems, so we built Shoshi Dev. Today one team handles your brand from the first shoot to the software that runs your business.",
+    values: [
+      ["Fast and clear", "You see every step in your portal. No chasing, no guessing."],
+      ["Made for here", "Kurdish, Arabic and English. Local payments. We know the market."],
+      ["Results first", "Every reel, design and app is built to bring you customers."],
+    ],
+    statProjects: "projects delivered",
+    statClients: "happy clients",
+    statTeam: "people in the team",
+    team: "Meet the team",
+    contactTitle: "Let's talk",
+    contactP: "Tell us what you need. We answer within one working day.",
+    cName: "Your name",
+    cPhone: "Phone or WhatsApp",
+    cEmail: "Email (optional)",
+    cMsg: "Your message",
+    cSide: "It's about",
+    cBoth: "Not sure yet",
+    cSend: "Send message",
+    cThanks: "Thank you. We got your message and will reply soon.",
+    hours: "Saturday to Thursday, 9:00 to 18:00",
+    visit: "Visit us",
+    challenge: "The challenge",
+    solution: "What we did",
+    results: "Results",
+    client: "Client",
+    year: "Year",
+    moreWork: "More work",
+    startSimilar: "Start a similar project",
+    back: "All work",
+  },
 };
 
 type Dict = typeof en;
@@ -146,6 +182,42 @@ const ku: Dict = {
   footer: "ڤیدیۆ، مۆنتاژ، دیزاین، سۆفتوێر و هاردوێر. دروستکراو لە کوردستان.",
   workTitle: "کارەکانمان",
   all: "هەموو",
+  more: {
+    about: "دەربارە",
+    contactUs: "پەیوەندی",
+    aboutKick: "دەربارەی شۆشی",
+    aboutTitle: "یەک تیم. دوو لایەن.",
+    aboutP: "شۆشی لە هەولێر وەک ستۆدیۆیەکی بچووکی ڤیدیۆ و دیزاین دەستی پێکرد. کڕیارەکان داوای ماڵپەڕ و ئەپ و سیستەمیان لێ دەکردین، بۆیە شۆشی دێڤمان دروست کرد. ئەمڕۆ یەک تیم براندەکەت لە یەکەم وێنەگرتنەوە تا ئەو سۆفتوێرەی کارەکەت بەڕێوە دەبات بەڕێوە دەبات.",
+    values: [
+      ["خێرا و ڕوون", "هەموو هەنگاوێک لە پۆرتاڵەکەتدا دەبینیت. پێویست ناکات بەدوایدا بگەڕێیت."],
+      ["دروستکراو بۆ ئێرە", "کوردی، عەرەبی و ئینگلیزی. پارەدانی ناوخۆیی. بازاڕەکە دەناسین."],
+      ["ئەنجام یەکەمە", "هەموو ڕیڵ و دیزاین و ئەپێک بۆ هێنانی کڕیار دروست دەکرێت."],
+    ],
+    statProjects: "پرۆژەی تەواوکراو",
+    statClients: "کڕیاری دڵخۆش",
+    statTeam: "کەس لە تیمەکەدا",
+    team: "تیمەکە بناسە",
+    contactTitle: "با قسە بکەین",
+    contactP: "پێمان بڵێ چیت پێویستە. لە ماوەی یەک ڕۆژی کاردا وەڵام دەدەینەوە.",
+    cName: "ناوت",
+    cPhone: "ژمارەی مۆبایل یان واتسئاپ",
+    cEmail: "ئیمەیڵ (ئارەزوومەندانە)",
+    cMsg: "نامەکەت",
+    cSide: "دەربارەی",
+    cBoth: "هێشتا دڵنیا نیم",
+    cSend: "ناردنی نامە",
+    cThanks: "سوپاس. نامەکەتمان وەرگرت و بەم زووانە وەڵام دەدەینەوە.",
+    hours: "شەممە تا پێنجشەممە، ٩:٠٠ تا ١٨:٠٠",
+    visit: "سەردانمان بکە",
+    challenge: "کێشەکە",
+    solution: "چیمان کرد",
+    results: "ئەنجامەکان",
+    client: "کڕیار",
+    year: "ساڵ",
+    moreWork: "کاری زیاتر",
+    startSimilar: "پرۆژەیەکی هاوشێوە دەست پێبکە",
+    back: "هەموو کارەکان",
+  },
 };
 
 const ar: Dict = {
@@ -213,6 +285,42 @@ const ar: Dict = {
   footer: "فيديو، مونتاج، تصميم، برمجيات وأجهزة. صُنع في كردستان.",
   workTitle: "أعمالنا",
   all: "الكل",
+  more: {
+    about: "من نحن",
+    contactUs: "اتصل بنا",
+    aboutKick: "عن شوشي",
+    aboutTitle: "فريق واحد. جانبان.",
+    aboutP: "بدأت شوشي في أربيل كاستوديو صغير للفيديو والتصميم. كان العملاء يطلبون منا مواقع وتطبيقات وأنظمة، فأسسنا شوشي ديف. اليوم يدير فريق واحد علامتك التجارية من أول تصوير حتى البرنامج الذي يدير عملك.",
+    values: [
+      ["سريع وواضح", "ترى كل خطوة في بوابتك. لا متابعة ولا تخمين."],
+      ["مصنوع لهنا", "كردي وعربي وإنجليزي. دفع محلي. نعرف السوق."],
+      ["النتائج أولاً", "كل ريلز وتصميم وتطبيق مصنوع ليجلب لك العملاء."],
+    ],
+    statProjects: "مشروع منجز",
+    statClients: "عميل سعيد",
+    statTeam: "أشخاص في الفريق",
+    team: "تعرّف على الفريق",
+    contactTitle: "لنتحدث",
+    contactP: "أخبرنا بما تحتاج. نرد خلال يوم عمل واحد.",
+    cName: "اسمك",
+    cPhone: "الهاتف أو واتساب",
+    cEmail: "البريد الإلكتروني (اختياري)",
+    cMsg: "رسالتك",
+    cSide: "بخصوص",
+    cBoth: "لست متأكداً بعد",
+    cSend: "إرسال الرسالة",
+    cThanks: "شكراً لك. وصلتنا رسالتك وسنرد قريباً.",
+    hours: "السبت إلى الخميس، 9:00 إلى 18:00",
+    visit: "زورونا",
+    challenge: "التحدي",
+    solution: "ما قمنا به",
+    results: "النتائج",
+    client: "العميل",
+    year: "السنة",
+    moreWork: "أعمال أخرى",
+    startSimilar: "ابدأ مشروعاً مشابهاً",
+    back: "كل الأعمال",
+  },
 };
 
 export const DICTS: Record<Locale, Dict> = { en, ku, ar };
@@ -225,4 +333,9 @@ export async function getDict() {
 export function pick<T extends Record<string, unknown>>(row: T, base: string, l: Locale): string {
   const suffix = l === "en" ? "En" : l === "ku" ? "Ku" : "Ar";
   return (row[base + suffix] as string) || (row[base + "En"] as string) || "";
+}
+
+/** Side name in the visitor's language: Production, Dev, or both. */
+export function sideName(t: Dict, side: "PRODUCTION" | "DEV" | "BOTH") {
+  return side === "PRODUCTION" ? t.nav.production : side === "DEV" ? t.nav.dev : `${t.nav.production} + ${t.nav.dev}`;
 }

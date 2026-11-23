@@ -23,7 +23,7 @@ export default async function Invoices() {
                 const items = i.items as { text: string }[];
                 return (
                   <tr key={i.id}>
-                    <td className="font-bold">{i.number}</td>
+                    <td className="font-bold"><a href={`/invoice/${i.id}`} target="_blank" className="hover:text-orange-d hover:underline">{i.number}</a><span className="block text-xs font-semibold text-teal-d">Print / PDF</span></td>
                     <td>{items.map((x) => x.text).join(", ")}</td>
                     <td>{dayFull(i.dueAt)}</td>
                     <td className="num text-end"><b>{usd(i.totalUsd)}</b><br /><span className="text-xs text-ink-2">{iqd(i.totalUsd)}</span></td>

@@ -99,7 +99,13 @@ model User {
   active       Boolean  @default(true)
   hourlyCost   Int      @default(0) // staff cost per hour in USD, used for project profit
   monthlySalary Int     @default(0)
+  jobTitle     String?  // shown on the public team page
+  bio          String?
+  showOnSite   Boolean  @default(false)
   createdAt    DateTime @default(now())
+
+  bookings      EquipmentBooking[]
+  contentPosts  ContentPost[]
 
   client        Client?
   tasks         Task[]         @relation("TaskAssignee")
@@ -135,6 +141,7 @@ model Client {
   ideas    Idea[]
   files    FileAsset[]
   subscriptions Subscription[]
+  contentPosts  ContentPost[]
 }
 
 model Package {
@@ -188,8 +195,13 @@ model Offer {
 
 model PortfolioItem {
   id        String   @id @default(cuid())
+  slug      String?  @unique
   side      Side
   title     String
+  challenge String?  // case study: what the client needed
+  solution  String?  // what Shoshi did
+  results   String?  // one result per line, e.g. "120k views in 7 days"
+  year      Int?
   category  String   // reel, brand, event, web, app, system, hardware
   client    String?
   summary   String?
@@ -251,6 +263,7 @@ model Task {
   completedAt DateTime?
   createdAt   DateTime   @default(now())
   timeLogs    TimeLog[]
+  bookings    EquipmentBooking[]
 }
 
 model TimeLog {
@@ -408,6 +421,48 @@ model Equipment {
   holder    User?           @relation(fields: [holderId], references: [id], onDelete: SetNull)
   returnBy  DateTime?
   notes     String?
+  bookings  EquipmentBooking[]
+}
+
+/// Gear reserved for a shoot or task, so two shoots never need the same camera at once.
+model EquipmentBooking {
+  id          String    @id @default(cuid())
+  equipmentId String
+  equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  taskId      String?
+  task        Task?     @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  start       DateTime
+  end         DateTime
+  note        String?
+  createdAt   DateTime  @default(now())
+}
+
+enum PostStatus {
+  PLANNED
+  IN_DESIGN
+  CLIENT_REVIEW
+  APPROVED
+  PUBLISHED
+}
+
+/// Content calendar for monthly clients: each planned post or reel.
+model ContentPost {
+  id         String     @id @default(cuid())
+  clientId   String
+  client     Client     @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  date       DateTime
+  platform   String     // instagram, tiktok, facebook, youtube, snapchat
+  format     String     // reel, post, story, carousel
+  title      String
+  caption    String?
+  status     PostStatus @default(PLANNED)
+  assigneeId String?
+  assignee   User?      @relation(fields: [assigneeId], references: [id], onDelete: SetNull)
+  fileId     String?
+  clientNote String?
+  createdAt  DateTime   @default(now())
 }
 
 model Notification {

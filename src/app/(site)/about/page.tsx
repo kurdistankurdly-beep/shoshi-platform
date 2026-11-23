@@ -1,0 +1,69 @@
+import Link from "next/link";
+import { db } from "@/lib/db";
+import { getDict } from "@/lib/i18n";
+import { ROLE_LABEL } from "@/lib/constants";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "About us", description: "Shoshi is a production and development team in Erbil, Kurdistan: video, montage, design, websites, apps and systems." };
+
+const COLORS = ["bg-teal", "bg-orange", "bg-yellow"];
+
+export default async function About() {
+  const { t } = await getDict();
+  const m = t.more;
+  const [team, projects, clients] = await Promise.all([
+    db.user.findMany({ where: { showOnSite: true, active: true, role: { not: "CLIENT" } }, orderBy: { createdAt: "asc" } }),
+    db.project.count({ where: { status: "DELIVERED" } }),
+    db.client.count(),
+  ]);
+  const portfolio = await db.portfolioItem.count();
+  const stats: [number, string][] = [[projects + portfolio, m.statProjects], [clients, m.statClients], [team.length, m.statTeam]];
+  return (
+    <>
+      <section className="grid items-center gap-8 py-10 md:grid-cols-[1.2fr_1fr]">
+        <div>
+          <span className="pill pill-o">{m.aboutKick}</span>
+          <h1 className="mt-3 text-5xl font-black leading-tight text-teal">{m.aboutTitle}</h1>
+          <p className="mt-4 max-w-xl text-lg text-ink-2">{m.aboutP}</p>
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          {stats.map(([n, l], i) => (
+            <div key={l} className={`rounded-3xl border-4 bg-white p-4 text-center ${["border-teal", "border-orange", "border-yellow"][i]}`}>
+              <div className="num text-4xl font-black">{n}+</div>
+              <div className="text-xs font-semibold text-ink-2">{l}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="grid gap-5 md:grid-cols-3">
+        {m.values.map(([h, p], i) => (
+          <div key={h} className="card">
+            <span className={`mb-3 block h-2 w-12 rounded-full ${COLORS[i]}`} />
+            <h2 className="text-lg font-extrabold">{h}</h2>
+            <p className="mt-1 text-ink-2">{p}</p>
+          </div>
+        ))}
+      </section>
+
+      <h2 className="mb-5 mt-14 text-3xl font-black">{m.team}</h2>
+      <div className="grid grid-cols-2 gap-5 md:grid-cols-3">
+        {team.map((p, i) => (
+          <div key={p.id} className="card flex gap-4">
+            <div className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-[22px_16px_24px_18px] text-2xl font-black text-white ${COLORS[i % 3]}`} aria-hidden>{p.name.slice(0, 1)}</div>
+            <div>
+              <b className="text-lg">{p.name}</b>
+              <div className="text-sm font-semibold text-orange-d">{p.jobTitle ?? ROLE_LABEL[p.role]}</div>
+              {p.bio && <p className="mt-1 text-sm text-ink-2">{p.bio}</p>}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-12 flex flex-wrap justify-center gap-3">
+        <Link href="/work" className="btn-k">{t.nav.work}</Link>
+        <Link href="/contact" className="btn-o">{m.contactUs}</Link>
+      </div>
+    </>
+  );
+}

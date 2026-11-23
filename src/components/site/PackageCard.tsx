@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { Package } from "@prisma/client";
-import { pick, type Locale, DICTS } from "@/lib/i18n";
-import { SIDE_LABEL } from "@/lib/constants";
+import { pick, sideName, type Locale, DICTS } from "@/lib/i18n";
 
 export function PackageCard({ p, locale }: { p: Package; locale: Locale }) {
   const t = DICTS[locale];
@@ -11,7 +10,7 @@ export function PackageCard({ p, locale }: { p: Package; locale: Locale }) {
   return (
     <div className={`flex flex-col gap-3 rounded-3xl bg-white p-6 ${p.popular ? "border-[3px] border-orange shadow-[8px_8px_0_var(--color-yellow)]" : "border-2 border-line"}`}>
       <div className="flex items-center justify-between gap-2">
-        <span className={tag}>{SIDE_LABEL[p.side]}</span>
+        <span className={tag}>{sideName(t, p.side)}</span>
         {p.popular && <span className="pill-o">{t.popular}</span>}
       </div>
       <h3 className="text-xl font-extrabold">{pick(p, "name", locale)}</h3>

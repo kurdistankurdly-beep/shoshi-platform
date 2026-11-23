@@ -1,3 +1,4 @@
+import { FileInput } from "@/components/app/FileInput";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireStaff, ADMIN_ROLES } from "@/lib/auth";
@@ -108,7 +109,7 @@ export default async function AdminProject({ params }: { params: Promise<{ id: s
             </ul>
             <form action={uploadProjectFiles} className="mt-3 space-y-2">
               <input type="hidden" name="projectId" value={p.id} />
-              <input type="file" name="files" multiple className="text-sm" aria-label="Files" />
+              <FileInput name="files" multiple aria-label="Files" />
               <div className="flex gap-2">
                 <select name="kind" className="input w-auto py-1.5" aria-label="File type"><option value="deliverable">Deliverable (client sees)</option><option value="draft">Draft for review (client sees)</option><option value="internal">Internal (team only)</option></select>
                 <Submit className="btn-d btn-sm" pending="Uploading…">Upload</Submit>

@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { checkPassword, endSession, hashPassword, startSession } from "@/lib/auth";
+import { allow, clientIp, reset } from "@/lib/ratelimit";
 
 export type FormState = { error?: string; ok?: string } | undefined;
 
@@ -11,10 +12,15 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");
   const next = String(form.get("next") ?? "");
+  const ip = await clientIp();
+  if (!allow(`login:${ip}`, 20, 15 * 60_000) || !allow(`login:${email}`, 8, 15 * 60_000)) {
+    return { error: "Too many tries. Wait 15 minutes and try again." };
+  }
   const user = await db.user.findUnique({ where: { email } });
   if (!user || !user.active || !(await checkPassword(password, user.passwordHash))) {
     return { error: "Email or password is wrong." };
   }
+  reset(`login:${email}`);
   await startSession(user);
   const home = user.role === "CLIENT" ? "/portal" : "/admin";
   const safeNext = next.startsWith(user.role === "CLIENT" ? "/portal" : "/admin") ? next : home;
@@ -33,6 +39,7 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
   const parsed = RegisterSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const d = parsed.data;
+  if (!allow(`register:${await clientIp()}`, 5, 60 * 60_000)) return { error: "Too many sign-ups from this network. Try again later." };
   const email = d.email.toLowerCase();
   if (await db.user.findUnique({ where: { email } })) return { error: "This email already has an account. Log in instead." };
   const user = await db.user.create({
