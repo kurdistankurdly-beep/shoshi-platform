@@ -40,6 +40,7 @@ const en = {
     ] as [string, string][],
   },
   hero: {
+    nextFree: "Next free shoot day: {d}", nextFreeCta: "Book it",
     kick: "Get People",
     big: "TALKING",
     sub: "About your Brand",
@@ -171,6 +172,7 @@ const ku: Dict = {
     ] as [string, string][],
   },
   hero: {
+    nextFree: "یەکەم ڕۆژی بەتاڵ بۆ وێنەگرتن: {d}", nextFreeCta: "حجزی بکە",
     kick: "خەڵک بخەرە",
     big: "قسەکردن",
     sub: "دەربارەی براندەکەت",
@@ -300,6 +302,7 @@ const ar: Dict = {
     ] as [string, string][],
   },
   hero: {
+    nextFree: "أقرب يوم تصوير متاح: {d}", nextFreeCta: "احجزه",
     kick: "اجعل الناس",
     big: "يتحدثون",
     sub: "عن علامتك التجارية",

@@ -4,16 +4,23 @@ import { getDict } from "@/lib/i18n";
 import { WorkTile } from "@/components/site/WorkTile";
 import { PackageCard } from "@/components/site/PackageCard";
 import { Offers } from "@/components/site/Offers";
+import { bookableDays, dayKey, dayStatus } from "@/lib/shoots";
+import { shootLoad } from "@/lib/shoot-load";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const { t, locale } = await getDict();
-  const [work, packages, reviews] = await Promise.all([
+  const days = bookableDays(new Date(), 21);
+  const [work, packages, reviews, load] = await Promise.all([
     db.portfolioItem.findMany({ where: { featured: true }, orderBy: { sortOrder: "asc" }, take: 4 }),
     db.package.findMany({ where: { active: true, popular: true }, orderBy: [{ side: "asc" }, { sortOrder: "asc" }] }),
     db.review.findMany({ where: { approved: true }, orderBy: [{ rating: "desc" }, { createdAt: "desc" }], take: 3 }),
+    shootLoad(days[0], new Date(days[days.length - 1].getTime() + 864e5)),
   ]);
+  // The first day a shoot can still be booked: a small nudge that the calendar is real.
+  const nextFree = days.find((d) => ["free", "busy"].includes(dayStatus(d, load.load.get(dayKey(d)) ?? 0, load.capacity, load.away.get(dayKey(d)) ?? 0)));
+  const tag = locale === "ku" ? "ckb-IQ" : locale === "ar" ? "ar-IQ" : "en-GB";
   return (
     <>
       <section className="py-10 text-center">
@@ -28,6 +35,13 @@ export default async function Home() {
           <Link className="btn-o" href="/packages">{t.hero.c1}</Link>
           <Link className="btn-k" href="/register">{t.hero.c2}</Link>
         </div>
+        {nextFree && (
+          <Link href="/quote" className="mt-5 inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-1.5 text-sm font-semibold hover:border-teal" id="next-free">
+            <span className="h-2 w-2 rounded-full bg-good" aria-hidden />
+            {t.hero.nextFree.replace("{d}", nextFree.toLocaleDateString(tag, { weekday: "long", day: "numeric", month: "long", numberingSystem: "latn" }))}
+            <span className="text-orange-d">{t.hero.nextFreeCta} {locale === "en" ? "→" : "←"}</span>
+          </Link>
+        )}
       </section>
 
       <section className="grid gap-6 py-8 md:grid-cols-2">

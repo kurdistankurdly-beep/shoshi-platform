@@ -10,12 +10,30 @@ export default async function PortalHome() {
   const user = await requireClient();
   const { p: t, locale } = await getPortalDict();
   const h = t.home;
-  const [projects, invoices, subs, shoot] = await Promise.all([
+  const [projects, invoices, subs, shoot, firsts] = await Promise.all([
     db.project.findMany({ where: { clientId: user.client.id, status: { not: "CANCELLED" } }, orderBy: [{ status: "asc" }, { dueDate: "asc" }] }),
     db.invoice.findMany({ where: { clientId: user.client.id, status: { in: ["SENT", "OVERDUE"] } }, orderBy: { dueAt: "asc" } }),
     db.subscription.findMany({ where: { clientId: user.client.id, active: true }, include: { package: true } }),
     db.shootRequest.findFirst({ where: { clientId: user.client.id, status: { in: ["REQUESTED", "CONFIRMED"] }, start: { gte: new Date() } }, orderBy: { start: "asc" } }),
+    Promise.all([
+      db.pushSub.count({ where: { userId: user.id } }),
+      db.idea.count({ where: { clientId: user.client.id } }),
+      db.shootRequest.count({ where: { clientId: user.client.id } }),
+      db.ticket.count({ where: { clientId: user.client.id } }),
+      db.fileAsset.count({ where: { clientId: user.client.id, kind: "brand" } }),
+    ]),
   ]);
+  // First steps, until they are all done. Dev-only clients get "ask in Support" instead of "book a shoot".
+  const [pushes, ideas, shoots, tickets, brandFiles] = firsts;
+  const kit = (user.client.brandKit as { colors?: string[] } | null) ?? {};
+  const devOnly = projects.length > 0 && projects.every((p) => p.side === "DEV") && subs.length === 0;
+  const steps: [boolean, string, string][] = [
+    [!!kit.colors?.length || brandFiles > 0, t.start.brand, "/portal/brand"],
+    [pushes > 0, t.start.push, "/portal/notifications"],
+    [ideas > 0, t.start.idea, "/portal/ideas"],
+    devOnly ? [tickets > 0, t.start.ticket, "/portal/support"] : [shoots > 0, t.start.shoot, "/portal/shoots"],
+  ];
+  const stepsDone = steps.filter(([d]) => d).length;
   const review = projects.filter((p) => p.status === "REVIEW");
   const active = projects.filter((p) => p.status !== "DELIVERED");
   return (
@@ -26,6 +44,20 @@ export default async function PortalHome() {
       >
         <Link href="/portal/ideas" className="btn-o btn-sm">{h.newIdea}</Link>
       </PageHead>
+      {stepsDone < steps.length && (
+        <section className="card mb-5 border-s-4 border-s-yellow" id="first-steps">
+          <div className="card-title">{t.start.title} <span className="pill-y">{t.start.done.replace("{a}", String(stepsDone)).replace("{b}", String(steps.length))}</span></div>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {steps.map(([done, label, href]) => (
+              <li key={href}>
+                <Link href={href} className={`flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-sm font-semibold ${done ? "text-ink-2 line-through" : "hover:border-teal"}`}>
+                  <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-xs ${done ? "bg-good text-white" : "border-2 border-line"}`} aria-hidden>{done ? "✓" : ""}</span>{label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <div className="grid gap-5 lg:grid-cols-[2fr_1fr]">
         <div className="grid content-start gap-4">
           {projects.length === 0 && <Empty>{h.noProjects}</Empty>}

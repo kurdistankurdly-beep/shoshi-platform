@@ -55,6 +55,8 @@ await pub.p.click("#faq summary >> nth=0");
 check(await pub.p.locator("#faq details[open]", { hasText: "ZainCash" }).count(), "FAQ answer does not open");
 const ld = (await pub.p.locator('script[type="application/ld+json"]').allTextContents()).map((x) => JSON.parse(x)["@type"]);
 check(["ProfessionalService", "FAQPage", "OfferCatalog"].every((x) => ld.includes(x)), "structured data missing: " + ld.join(","));
+await pub.p.goto(BASE + "/");
+check(await pub.p.locator("#next-free", { hasText: "Next free shoot day" }).count(), "homepage does not show the next free shoot day");
 await pub.p.goto(BASE + "/contact");
 await pub.p.fill("input[name=name]", "E2E Contact"); await pub.p.fill("input[name=phone]", "07501234567");
 await pub.p.fill("textarea[name=message]", "We need a menu design and a website.");
@@ -93,6 +95,7 @@ check((await pub.p.locator("[dir=rtl]").count()) > 0, "Kurdish page is not right
 const c = await session("lana@client.local", ["/portal", "/portal/content", "/portal/ideas", "/portal/files", "/portal/invoices", "/portal/brand", "/portal/studio", "/portal/notifications", "/portal/profile"]);
 // Monthly recap: the client opens it from the menu
 await c.p.goto(BASE + "/portal");
+check(await c.p.locator("#first-steps", { hasText: "Get the most from your portal" }).count() && await c.p.locator("#first-steps a.line-through", { hasText: "brand colours" }).count(), "client first steps are missing or wrong");
 const lanaRecap = await c.p.locator('a[href^="/recap/"]').first().getAttribute("href");
 await c.p.goto(BASE + lanaRecap);
 check(await c.p.locator("#recap h1", { hasText: "Your month with Shoshi" }).count() && await c.p.locator("#recap >> text=Lana Café").count(), "client monthly recap does not open");
