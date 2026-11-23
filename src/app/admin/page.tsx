@@ -15,6 +15,8 @@ import { getAdminT } from "@/lib/admin-i18n";
 import { clientsHealth } from "@/lib/health-data";
 import { DayReportForm } from "@/components/app/DayReportForm";
 import { startOfDay, suggestDone } from "@/lib/dayreport";
+import { sendThanks } from "@/app/actions/kudos";
+import { mostThanked } from "@/lib/kudos";
 
 export default async function AdminHome() {
   const user = await requireStaff();
@@ -23,6 +25,14 @@ export default async function AdminHome() {
   const today = new Date(); today.setHours(23, 59, 59);
   const admin = ADMIN_ROLES.includes(user.role);
   const dayStart = startOfDay();
+  const monthStart = new Date(dayStart.getFullYear(), dayStart.getMonth(), 1);
+  const [thanks, monthThanks, mates] = await Promise.all([
+    db.kudos.findMany({ include: { from: { select: { name: true } }, to: { select: { name: true } } }, orderBy: { createdAt: "desc" }, take: 6 }),
+    db.kudos.findMany({ where: { createdAt: { gte: monthStart } }, select: { toId: true }, orderBy: { createdAt: "asc" } }),
+    db.user.findMany({ where: { active: true, role: { not: "CLIENT" }, id: { not: user.id } }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
+  ]);
+  const star = mostThanked(monthThanks);
+  const starName = star ? (star.id === user.id ? user.name : mates.find((m) => m.id === star.id)?.name) : null;
   const [myTasks, held, myGoals, weekLogs, report, finished] = await Promise.all([
     db.task.findMany({ where: { assigneeId: user.id, status: { not: "DONE" } }, include: { project: true, assignee: true }, orderBy: [{ dueAt: "asc" }] }),
     db.equipment.findMany({ where: { holderId: user.id } }),
@@ -159,6 +169,27 @@ export default async function AdminHome() {
               t={{ title: t("End of day check-in"), done: t("What I did today"), blockers: t("Stuck on anything?"), blockersPh: t("For example: waiting for the client's logo"), tomorrow: t("Tomorrow I will"), send: t("Send check-in"), update: t("Update"), sent: t("Sent") }}
             />
           )}
+          <div className="card scroll-mt-24 target:ring-2 target:ring-orange" id="thanks">
+            <div className="card-title">{t("Thank a teammate")} {star && starName && star.count > 1 && <span className="pill-y">★ {t("{name} this month", { name: starName })}</span>}</div>
+            {thanks.length > 0 && (
+              <ul className="mb-3 grid gap-2 text-sm">
+                {thanks.map((x) => (
+                  <li key={x.id} className={`rounded-xl p-2.5 ${x.toId === user.id ? "bg-yellow-l" : "bg-panel"}`} data-thanks={x.to.name}>
+                    <b>{x.from.name}</b> <span className="text-ink-2">{L.dir === "rtl" ? "←" : "→"}</span> <b>{x.to.name}</b>
+                    <span className="block text-ink-2">{x.body}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <form action={sendThanks} className="grid gap-2">
+              <select name="toId" className="input" aria-label={t("Who")} required defaultValue="">
+                <option value="" disabled>{t("Who do you want to thank?")}</option>
+                {mates.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+              </select>
+              <input name="body" className="input" maxLength={200} minLength={2} required placeholder={t("For what? (e.g. saved the shoot with the spare battery)")} aria-label={t("For what?")} />
+              <Submit className="btn-o btn-sm justify-self-start">{t("Send thanks")}</Submit>
+            </form>
+          </div>
           <form action={logTime} className="card scroll-mt-24 target:ring-2 target:ring-orange" id="log-hours">
             <div className="card-title">{t("Log hours")} <span className="text-xs font-semibold text-ink-2">{t("{h} this week", { h: hours(weekMin) })}</span></div>
             <select name="taskId" className="input" aria-label={t("Task")}>

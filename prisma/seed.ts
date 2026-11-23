@@ -234,6 +234,15 @@ async function main() {
   ];
   for (const [category, type, side, amountUsd] of thisMonth) await db.transaction.create({ data: { type, side, category, amountUsd, date: daysFromNow(-Math.min(now.getDate() - 1, 3)) } });
 
+  // Thank-you notes between teammates
+  await db.kudos.createMany({
+    data: [
+      { fromId: u.Aram.id, toId: u.Shilan.id, body: "The Lana Café reel edit was fire. The client loved it.", createdAt: daysFromNow(-3) },
+      { fromId: u.Rebaz.id, toId: u.Aram.id, body: "Thanks for the extra drone shots in Amedi.", createdAt: daysFromNow(-2) },
+      { fromId: u.Shilan.id, toId: u.Aram.id, body: "Perfect footage, made editing easy.", createdAt: daysFromNow(-1) },
+    ],
+  });
+
   // Monthly bills: rent and software were already recorded this month; the internet bill is added by the morning run.
   const period = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
   const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);

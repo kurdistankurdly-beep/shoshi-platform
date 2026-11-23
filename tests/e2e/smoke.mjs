@@ -326,6 +326,13 @@ check((await (await o.p.request.get(BASE + "/")).text()).includes("E2E review: g
 // Videographer
 const v = await session("aram@shoshi.local", ["/admin", "/admin/calendar", "/admin/tasks", "/admin/equipment", "/admin/strategy", "/admin/profile"]);
 if (receiptHref) check((await v.p.request.get(BASE + receiptHref)).status() === 403, "a videographer can open a money receipt");
+await v.p.goto(BASE + "/admin");
+check(await v.p.locator("#thanks", { hasText: "Aram this month" }).count(), "most thanked person is not shown");
+await v.p.selectOption("#thanks select[name=toId]", { label: "Shilan" });
+await v.p.fill("#thanks input[name=body]", "E2E thanks for the quick color grade");
+await v.p.click('#thanks button:has-text("Send thanks")'); await v.p.waitForTimeout(1500);
+check(await v.p.locator('#thanks [data-thanks="Shilan"]', { hasText: "E2E thanks for the quick color grade" }).count(), "thank-you note was not posted");
+check(!(await v.p.locator('#thanks select[name=toId] option', { hasText: "Aram" }).count()), "people can thank themselves");
 await v.p.goto(BASE + "/admin/tasks");
 await v.p.locator('button:has-text("Start →")').first().click(); await v.p.waitForTimeout(1200);
 // Gear by QR: the item page (what the label opens) lets Aram take it and bring it back

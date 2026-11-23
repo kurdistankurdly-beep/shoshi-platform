@@ -132,6 +132,8 @@ model User {
   salaryPayments  Transaction[]
   timeOff         TimeOff[]
   dayReports    DayReport[]
+  kudosSent Kudos[] @relation("KudosFrom")
+  kudosGot  Kudos[] @relation("KudosTo")
 }
 
 model Client {
@@ -740,4 +742,17 @@ model RecurringCost {
   active     Boolean  @default(true)
   lastPeriod String?  // "2026-11": the month it was last added
   createdAt  DateTime @default(now())
+}
+
+/// A short thank-you from one teammate to another, shown on the team's home page.
+model Kudos {
+  id        String   @id @default(cuid())
+  fromId    String
+  from      User     @relation("KudosFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  toId      String
+  to        User     @relation("KudosTo", fields: [toId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }
