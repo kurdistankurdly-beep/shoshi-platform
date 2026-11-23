@@ -759,3 +759,12 @@ model Kudos {
 
   @@index([createdAt])
 }
+
+/// Money the owner takes out for themself. Not a business cost: profit stays the same, the bank goes down.
+model OwnerDraw {
+  id        String   @id @default(cuid())
+  amountUsd Int
+  date      DateTime @default(now())
+  note      String?
+  createdAt DateTime @default(now())
+}

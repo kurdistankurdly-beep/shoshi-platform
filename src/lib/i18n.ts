@@ -112,6 +112,7 @@ const en = {
   contact: "Contact",
   footer: "Video, montage, design, software and hardware. Made in Kurdistan.",
   workTitle: "Our work",
+  workCats: { reel: "Reels", brand: "Branding", event: "Events", web: "Websites", app: "Apps", system: "Systems", hardware: "Hardware" } as Record<string, string>,
   all: "All",
   more: {
     reviewsTitle: "What clients say",
@@ -253,6 +254,7 @@ const ku: Dict = {
   contact: "پەیوەندی",
   footer: "ڤیدیۆ، مۆنتاژ، دیزاین، سۆفتوێر و هاردوێر. دروستکراو لە کوردستان.",
   workTitle: "کارەکانمان",
+  workCats: { reel: "ڕیل", brand: "براندینگ", event: "بۆنەکان", web: "ماڵپەڕ", app: "ئەپ", system: "سیستەم", hardware: "هاردوێر" },
   all: "هەموو",
   more: {
     reviewsTitle: "کڕیاران چی دەڵێن",
@@ -392,6 +394,7 @@ const ar: Dict = {
   contact: "اتصل بنا",
   footer: "فيديو، مونتاج، تصميم، برمجيات وأجهزة. صُنع في كردستان.",
   workTitle: "أعمالنا",
+  workCats: { reel: "ريلز", brand: "هوية بصرية", event: "مناسبات", web: "مواقع", app: "تطبيقات", system: "أنظمة", hardware: "أجهزة" },
   all: "الكل",
   more: {
     reviewsTitle: "ماذا يقول عملاؤنا",

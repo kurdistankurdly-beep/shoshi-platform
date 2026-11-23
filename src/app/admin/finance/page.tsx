@@ -4,11 +4,12 @@ import { requireAdmin } from "@/lib/auth";
 import { PageHead } from "@/components/app/Shell";
 import { Kpi, MoneyChart } from "@/components/app/Charts";
 import { Submit } from "@/components/app/Submit";
-import { addTransaction, saveBudgets, saveRecurring, toggleRecurring, deleteRecurring, billPackages, createInvoice, deleteTransaction, recordSalaries, setInvoiceStatus } from "@/app/actions/admin";
+import { addOwnerDraw, deleteOwnerDraw, addTransaction, saveBudgets, saveRecurring, toggleRecurring, deleteRecurring, billPackages, createInvoice, deleteTransaction, recordSalaries, setInvoiceStatus } from "@/app/actions/admin";
 import { periodOf, salarySide, sideShare } from "@/lib/money";
 import { forecast } from "@/lib/forecast";
 import { budgetState } from "@/lib/budget";
 import { monthlyTotal, periodKey } from "@/lib/recurring";
+import { ownerPay } from "@/lib/owner-pay";
 import { costBreakdown, monthly, projectProfits, type SideFilter } from "@/lib/finance";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, INVOICE_STATUS_LABEL, PAYMENT_METHODS, SIDE_LABEL } from "@/lib/constants";
 import { iqd, usd } from "@/lib/format";
@@ -28,6 +29,17 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
   const budgets = new Map((await db.budget.findMany()).map((b) => [b.category, b.limitUsd]));
   const bills = await db.recurringCost.findMany({ orderBy: [{ active: "desc" }, { day: "asc" }] });
   const thisPeriod = periodKey(new Date());
+  const yearStart = new Date(new Date().getFullYear(), 0, 1);
+  const owner = me.role === "OWNER";
+  const [yearSums, draws, pastCosts] = owner ? await Promise.all([
+    db.transaction.groupBy({ by: ["type"], where: { date: { gte: yearStart } }, _sum: { amountUsd: true } }),
+    db.ownerDraw.findMany({ where: { date: { gte: yearStart } }, orderBy: { date: "desc" } }),
+    monthly(4, "ALL").then((r) => r.slice(0, 3).map((x) => x.cost)),
+  ]) : [[], [], []];
+  const pay = ownerPay({
+    incomeYear: yearSums.find((x) => x.type === "INCOME")?._sum.amountUsd ?? 0, costYear: yearSums.find((x) => x.type === "EXPENSE")?._sum.amountUsd ?? 0,
+    drawsYear: draws.reduce((a, d) => a + d.amountUsd, 0), pastMonthCosts: pastCosts,
+  });
   const [raw, costs, profits, invoices, recent, clients, projects] = await Promise.all([
     monthly(6, side),
     costBreakdown(side),
@@ -167,6 +179,38 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
         </table>
         <p className="mt-2 text-xs text-ink-2">{t("Counts running packages, unpaid invoices (late ones in the first month), salaries, and your average other costs of the last 3 months. New projects are not in it yet.")}</p>
       </div>
+
+      {owner && side === "ALL" && (
+        <div className="card mt-5" id="owner-pay">
+          <div className="card-title">{t("My pay as owner, this year")}
+            {pay.level === "over" ? <span className="pill-r">{t("You took more than the profit")}</span> : pay.level === "tight" ? <span className="pill-y">{t("Keep it in the business for now")}</span> : <span className="pill-g">{t("Safe to take {a}", { a: m(pay.safe) })}</span>}
+          </div>
+          <div className="grid gap-3 sm:grid-cols-4">
+            <Kpi label={t("Profit this year")} value={m(pay.profit)} />
+            <Kpi label={t("You took")} value={m(pay.drawn)} />
+            <Kpi label={t("Left in the business")} value={m(pay.kept)} />
+            <Kpi label={t("Safe to take now")} value={m(pay.safe)} />
+          </div>
+          <p className="mt-2 text-xs text-ink-2">{t("Safe to take keeps one month of costs ({a}) in the bank. Money you take is not a cost, so profit does not change.", { a: m(pay.cushion) })}</p>
+          <div className="mt-3 grid gap-3 md:grid-cols-2">
+            <form action={addOwnerDraw} className="flex flex-wrap items-center gap-2 self-start">
+              <input name="amountUsd" type="number" min="1" required className="input w-32" placeholder="$" aria-label={t("Amount ($)")} dir="ltr" />
+              <input name="note" maxLength={120} className="input flex-1" placeholder={t("Note (optional)")} aria-label={t("Note (optional)")} />
+              <Submit className="btn-o btn-sm">{t("I took this out")}</Submit>
+            </form>
+            {draws.length > 0 && (
+              <ul className="divide-y divide-line text-sm">
+                {draws.slice(0, 5).map((d) => (
+                  <li key={d.id} className="flex items-center gap-2 py-1.5" data-draw={d.amountUsd}>
+                    <span className="text-ink-2">{day(d.date)}</span><span className="flex-1">{d.note}</span><b className="num">{m(d.amountUsd)}</b>
+                    <form action={deleteOwnerDraw}><input type="hidden" name="id" value={d.id} /><button className="text-xs text-ink-2 hover:text-bad" aria-label={t("Remove {name}", { name: m(d.amountUsd) })}>✕</button></form>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="card mt-5" id="recurring">
         <div className="card-title">{t("Monthly bills")} <span className="pill-k num">{t("{a} a month", { a: m(monthlyTotal(bills)) })}</span></div>

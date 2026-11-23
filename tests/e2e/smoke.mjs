@@ -261,6 +261,11 @@ check(await mavic.locator('[data-service="due"]').count(), "drone is not shown a
 await mavic.locator("a", { hasText: "DJI Mavic 3 Pro" }).click(); await o.p.waitForURL(/\/admin\/equipment\/\w+/);
 await o.p.click('#service button:has-text("Checked and cleaned today")'); await o.p.waitForTimeout(1500);
 check(await o.p.locator("#service .pill-g").count(), "gear check was not saved");
+await o.p.goto(BASE + "/admin/finance");
+check(await o.p.locator("#owner-pay").count(), "owner pay card is missing");
+await o.p.fill("#owner-pay input[name=amountUsd]", "250");
+await o.p.click("#owner-pay form button[type=submit], #owner-pay form button:not([aria-label])"); await o.p.waitForTimeout(1500);
+check(await o.p.locator('#owner-pay [data-draw="250"]').count(), "owner draw was not saved");
 await o.p.goto(BASE + "/admin/finance"); await o.p.click('a:has-text("Monthly report")'); await o.p.waitForURL(/\/report\/\d{4}-\d{2}/);
 check(await o.p.locator("text=Top clients").count() && await o.p.locator("text=Lana Café").count(), "monthly report is missing its sections");
 await o.p.goto(BASE + "/admin/activity");

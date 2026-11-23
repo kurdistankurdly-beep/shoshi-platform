@@ -34,7 +34,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
       <Link href="/work" className="text-sm font-bold text-teal-d hover:underline">← {m.back}</Link>
       <div className="mt-4 grid items-center gap-8 md:grid-cols-[1fr_1.1fr]">
         <div>
-          <span className={`pill ${w.side === "DEV" ? "pill-t" : "pill-o"}`}>{w.side === "DEV" ? "SHOSHI DEV" : "SHOSHI PRODUCTION"} · {w.category}</span>
+          <span className={`pill ${w.side === "DEV" ? "pill-t" : "pill-o"}`}>{w.side === "DEV" ? "SHOSHI DEV" : "SHOSHI PRODUCTION"} · {t.workCats[w.category] ?? w.category}</span>
           <h1 className="mt-3 text-4xl font-black leading-tight md:text-5xl">{w.title}</h1>
           {w.summary && <p className="mt-3 text-lg text-ink-2">{w.summary}</p>}
           <dl className="mt-5 flex gap-8 text-sm">

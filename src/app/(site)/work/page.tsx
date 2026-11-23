@@ -17,7 +17,7 @@ export default async function Work({ searchParams }: { searchParams: Promise<{ c
       <div className="mb-6 flex flex-wrap gap-2">
         <Link href="/work" className={`rounded-full border-2 px-4 py-1.5 text-sm font-bold ${!c ? "border-orange bg-orange-l text-orange-d" : "border-line bg-white"}`}>{t.all}</Link>
         {CATS.map((k) => (
-          <Link key={k} href={`/work?c=${k}`} className={`rounded-full border-2 px-4 py-1.5 text-sm font-bold capitalize ${c === k ? "border-orange bg-orange-l text-orange-d" : "border-line bg-white"}`}>{k}</Link>
+          <Link key={k} href={`/work?c=${k}`} className={`rounded-full border-2 px-4 py-1.5 text-sm font-bold ${c === k ? "border-orange bg-orange-l text-orange-d" : "border-line bg-white"}`}>{t.workCats[k] ?? k}</Link>
         ))}
       </div>
       <div className="grid grid-cols-2 gap-5 md:grid-cols-4">{items.map((w, i) => <WorkTile key={w.id} item={w} i={i} />)}</div>

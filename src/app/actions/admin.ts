@@ -340,6 +340,22 @@ export async function deleteRecurring(form: FormData) {
   revalidatePath("/admin/finance");
 }
 
+/** Owner records money they took out for themself. */
+export async function addOwnerDraw(form: FormData) {
+  const me = await requireUser(["OWNER"]);
+  const amountUsd = Math.round(Math.max(0, n(form, "amountUsd")));
+  if (amountUsd < 1) return;
+  await db.ownerDraw.create({ data: { amountUsd, note: opt(form, "note")?.slice(0, 120) ?? null, date: date(form, "date") ?? new Date() } });
+  await logActivity(me.id, k("Owner took ${amount} out"), { amount: amountUsd }, "/admin/finance#owner-pay");
+  revalidatePath("/admin/finance");
+}
+
+export async function deleteOwnerDraw(form: FormData) {
+  await requireUser(["OWNER"]);
+  await db.ownerDraw.deleteMany({ where: { id: s(form, "id") } });
+  revalidatePath("/admin/finance");
+}
+
 export async function deleteTransaction(form: FormData) {
   const me = await requireUser(["OWNER"]);
   const tx = await db.transaction.delete({ where: { id: s(form, "id") } });

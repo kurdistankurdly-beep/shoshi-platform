@@ -237,6 +237,9 @@ async function main() {
   ];
   for (const [category, type, side, amountUsd] of thisMonth) await db.transaction.create({ data: { type, side, category, amountUsd, date: daysFromNow(-Math.min(now.getDate() - 1, 3)) } });
 
+  // What the owner took out this year
+  await db.ownerDraw.createMany({ data: [{ amountUsd: 1500, date: monthsAgo(2, 28), note: "Owner pay" }, { amountUsd: 1500, date: monthsAgo(1, 28), note: "Owner pay" }] });
+
   // Thank-you notes between teammates
   await db.kudos.createMany({
     data: [
