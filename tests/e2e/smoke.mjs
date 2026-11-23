@@ -261,6 +261,8 @@ check(await mavic.locator('[data-service="due"]').count(), "drone is not shown a
 await mavic.locator("a", { hasText: "DJI Mavic 3 Pro" }).click(); await o.p.waitForURL(/\/admin\/equipment\/\w+/);
 await o.p.click('#service button:has-text("Checked and cleaned today")'); await o.p.waitForTimeout(1500);
 check(await o.p.locator("#service .pill-g").count(), "gear check was not saved");
+await o.p.goto(BASE + "/admin/content");
+check(await o.p.locator('#allowance [data-allowance="reels"]').count(), "content plan does not show the package numbers");
 await o.p.goto(BASE + "/admin/finance");
 check(await o.p.locator("#owner-pay").count(), "owner pay card is missing");
 await o.p.fill("#owner-pay input[name=amountUsd]", "250");

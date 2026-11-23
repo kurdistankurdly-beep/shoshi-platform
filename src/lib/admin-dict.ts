@@ -1139,6 +1139,9 @@ const T: Record<string, [string, string]> = {
   "Safe to take now": ["دەتوانیت ئێستا ببەیت", "آمن للسحب الآن"],
   "Safe to take keeps one month of costs ({a}) in the bank. Money you take is not a cost, so profit does not change.": ["تێچووی یەک مانگ ({a}) لە بانک دەهێڵێتەوە. ئەو پارەیەی دەیبەیت تێچوو نییە، بۆیە قازانج ناگۆڕێت.", "يُبقي تكاليف شهر واحد ({a}) في البنك. ما تسحبه ليس تكلفة، لذا لا يتغير الربح."],
   "I took this out": ["ئەمەم برد", "سحبت هذا المبلغ"],
+  "Planned against the package": ["پلانکراو بەراورد بە پاکێج", "المخطط مقارنة بالباقة"],
+  "Reels": ["ڕیل", "ريلز"],
+  "Designs": ["دیزاین", "تصاميم"],
   // Catalog
   "Client reviews": ["هەڵسەنگاندنی کڕیاران", "تقييمات العملاء"],
   "Clients rate a project when it is delivered. Approved reviews show on the home page (best 3).": ["کڕیاران دوای ڕادەستکردنی پرۆژە هەڵیدەسەنگێنن. هەڵسەنگاندنە پەسەندکراوەکان لە پەڕەی سەرەکی پیشان دەدرێن (باشترین ٣).", "يقيّم العملاء المشروع عند تسليمه. تظهر التقييمات المعتمدة في الصفحة الرئيسية (أفضل 3)."],

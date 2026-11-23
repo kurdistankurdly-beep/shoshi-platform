@@ -9,6 +9,8 @@ import { copyContentMonth, deleteContentPost, saveContentPost, setPostStatus } f
 import { PLATFORMS, POST_FORMATS, POST_STATUS_LABEL, POST_STATUS_PILL } from "@/lib/constants";
 import type { PostStatus } from "@prisma/client";
 import { getAdminT } from "@/lib/admin-i18n";
+import { allowance } from "@/lib/allowance";
+import { AllowanceBars } from "@/components/app/AllowanceBars";
 
 export const metadata = { title: "Content plan" };
 const STATUSES = Object.keys(POST_STATUS_LABEL) as PostStatus[];
@@ -28,10 +30,12 @@ export default async function Content({ searchParams }: { searchParams: Promise<
   const [y, m] = /^\d{4}-\d{2}$/.test(sp.m ?? "") ? sp.m!.split("-").map(Number) : [now.getFullYear(), now.getMonth() + 1];
   const first = new Date(y, m - 1, 1);
   const last = new Date(y, m, 0, 23, 59, 59);
-  const [posts, staff] = await Promise.all([
+  const [posts, staff, subs] = await Promise.all([
     db.contentPost.findMany({ where: { clientId: client.id, date: { gte: first, lte: last } }, include: { assignee: true }, orderBy: { date: "asc" } }),
     db.user.findMany({ where: { active: true, role: { in: ["DESIGNER", "EDITOR", "VIDEOGRAPHER", "MANAGER"] } }, orderBy: { name: "asc" } }),
+    db.subscription.findMany({ where: { clientId: client.id, active: true }, include: { package: true } }),
   ]);
+  const usage = allowance(subs.map((s) => s.package), posts);
   const files = await db.fileAsset.findMany({ where: { id: { in: posts.map((p) => p.fileId).filter(Boolean) as string[] } } });
   const fileOf = (id: string | null) => files.find((f) => f.id === id);
   const mm = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -59,6 +63,12 @@ export default async function Content({ searchParams }: { searchParams: Promise<
           {STATUSES.map((s) => <span key={s} className={POST_STATUS_PILL[s]}>{t(POST_STATUS_LABEL[s])} {count(s)}</span>)}
         </div>
       </div>
+      {usage.length > 0 && (
+        <div className="card mb-4 max-w-xl">
+          <div className="card-title">{t("Planned against the package")} <span className="text-xs font-semibold text-ink-2">{subs.map((x) => x.package.nameEn).join(" + ")}</span></div>
+          <AllowanceBars rows={usage} label={{ reels: t("Reels"), designs: t("Designs"), of: t("{a} of {b}"), full: t("All used"), over: t("Extra") }} />
+        </div>
+      )}
       <div className="bar mb-5" title={t("{p}% approved or published", { p: doneShare })}><i style={{ width: `${doneShare}%` }} /></div>
 
       <div className="grid gap-5 lg:grid-cols-[2fr_1fr]">
