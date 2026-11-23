@@ -7,6 +7,7 @@ import { ROLE_LABEL } from "@/lib/constants";
 import { usd } from "@/lib/format";
 import { getAdminT } from "@/lib/admin-i18n";
 import { StaffPassword } from "./StaffPassword";
+import Link from "next/link";
 
 export const metadata = { title: "Team" };
 
@@ -20,9 +21,12 @@ export default async function Team() {
     include: { timeLogs: { where: { date: { gte: monthStart } } }, tasks: { where: { OR: [{ status: { not: "DONE" } }, { completedAt: { gte: monthStart } }] } } },
     orderBy: [{ active: "desc" }, { role: "asc" }],
   });
+  const newApps = await db.jobApplication.count({ where: { status: "NEW" } });
   return (
     <>
-      <PageHead title={t("Team")} sub={t("Roles, this month's work and pay.")} />
+      <PageHead title={t("Team")} sub={t("Roles, this month's work and pay.")}>
+        <Link href="/admin/team/hiring" className="btn-ghost btn-sm">{t("Hiring")}{newApps > 0 && <span className="pill-o ms-1">{newApps}</span>}</Link>
+      </PageHead>
       <div className="grid gap-5 lg:grid-cols-[3fr_1fr]">
         <div className="card overflow-x-auto">
           <table className="tbl">

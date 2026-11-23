@@ -7,7 +7,7 @@ const langs = (u: string) => ({ languages: { en: `${u}?lang=en`, ckb: `${u}?lang
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = process.env.SITE_URL ?? "http://localhost:3000";
-  const pages = ["", "/production", "/dev", "/packages", "/work", "/about", "/contact", "/quote"];
+  const pages = ["", "/production", "/dev", "/packages", "/work", "/about", "/contact", "/quote", "/careers"];
   const work = await db.portfolioItem.findMany({ where: { slug: { not: null } }, select: { slug: true, createdAt: true } });
   return [
     ...pages.map((p) => ({ url: `${base}${p}`, changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.7, alternates: langs(`${base}${p || "/"}`) })),

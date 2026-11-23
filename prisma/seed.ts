@@ -341,6 +341,21 @@ async function main() {
     ],
   });
 
+  // Careers: two open roles and one application waiting
+  const photo = await db.opening.create({ data: {
+    side: "PRODUCTION", kind: "FREELANCE", titleEn: "Freelance photographer", titleKu: "وێنەگری فریلانس", titleAr: "مصور مستقل", sortOrder: 1,
+    descEn: "Product and event shoots in Erbil, 4 to 8 days a month. Bring your own camera; we have lights and lenses.",
+    descKu: "وێنەگرتنی بەرهەم و بۆنە لە هەولێر، مانگانە 4 تا 8 ڕۆژ. کامێرای خۆت بهێنە؛ ڕووناکی و عەدەسەمان هەیە.",
+    descAr: "تصوير منتجات ومناسبات في أربيل، من 4 إلى 8 أيام شهرياً. أحضر كاميرتك؛ لدينا الإضاءة والعدسات.",
+  } });
+  await db.opening.create({ data: {
+    side: "DEV", kind: "FULL", titleEn: "Junior app developer", titleKu: "پەرەپێدەری ئەپی تازەکار", titleAr: "مطور تطبيقات مبتدئ", sortOrder: 2,
+    descEn: "Build websites and phone apps with our lead developer. Some React or Flutter experience is enough to start.",
+    descKu: "لەگەڵ پەرەپێدەری سەرەکیمان وێبسایت و ئەپی مۆبایل دروست بکە. کەمێک ئەزموونی React یان Flutter بەسە بۆ دەستپێکردن.",
+    descAr: "ابنِ مواقع وتطبيقات هاتف مع مطورنا الرئيسي. تكفي خبرة بسيطة في React أو Flutter للبدء.",
+  } });
+  await db.jobApplication.create({ data: { openingId: photo.id, name: "Sara Jalal", phone: "0750 555 1212", link: "https://www.instagram.com/", about: "Three years of wedding and product photos. Own a Sony A7 IV and two primes." } });
+
   console.log("Seeded. Log in with owner@shoshi.local / shoshi123 (or any demo email).");
 }
 

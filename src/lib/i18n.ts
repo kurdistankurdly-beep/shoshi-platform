@@ -15,6 +15,17 @@ export async function getLocale(): Promise<Locale> {
 // Kurdish (Sorani) and Arabic texts should be checked by a native speaker before launch.
 const en = {
   nav: { production: "Production", dev: "Dev", packages: "Packages", work: "Work", quote: "Get a quote", login: "Client login", portal: "My portal", office: "Back office" },
+  jobs: {
+    kick: "Careers", title: "Work with us",
+    sub: "We are a small team of filmmakers, editors, designers and developers in Erbil. If you love making things look and work great, we want to hear from you.",
+    why: ["Real clients and real deadlines from day one", "Cinema cameras, drones and a proper edit room", "Learn video, design and code under one roof"],
+    open: "Open roles", none: "No open roles right now. Send an open application and we will keep it for the next one.",
+    full: "Full time", part: "Part time", freelance: "Freelance", apply: "Apply",
+    formTitle: "Send your application", role: "Role", any: "Open application (any role)", name: "Full name", phone: "Phone or WhatsApp", email: "Email (optional)",
+    link: "Portfolio, Instagram, Behance or GitHub link (optional)", linkPh: "https://", about: "Tell us about yourself and your best work",
+    send: "Send application", thanks: "Thank you. We read every application and will call you if it fits.",
+    err: "Please write your name, phone and a few words about you. Links must start with https://", limit: "We already got your application. Thank you.",
+  },
   faq: {
     title: "Questions people ask",
     items: [
@@ -135,6 +146,17 @@ type Dict = typeof en;
 
 const ku: Dict = {
   nav: { production: "بەرهەمهێنان", dev: "پەرەپێدان", packages: "پاکێجەکان", work: "کارەکان", quote: "نرخ وەربگرە", login: "چوونەژوورەوەی کڕیار", portal: "پۆرتاڵەکەم", office: "نووسینگە" },
+  jobs: {
+    kick: "هەلی کار", title: "لەگەڵمان کار بکە",
+    sub: "ئێمە تیمێکی بچووکین لە وێنەگر، مۆنتاژکەر، دیزاینەر و پەرەپێدەر لە هەولێر. ئەگەر حەزت لێیە شتەکان جوان و باش کار بکەن، دەمانەوێت گوێمان لێت بێت.",
+    why: ["کڕیاری ڕاستەقینە و وادەی ڕاستەقینە لە ڕۆژی یەکەمەوە", "کامێرای سینەما، درۆن و ژووری مۆنتاژی تەواو", "ڤیدیۆ، دیزاین و کۆد لە یەک شوێن فێربە"],
+    open: "کارە بەردەستەکان", none: "ئێستا هیچ کارێکی بەردەست نییە. داواکارییەکی گشتی بنێرە و بۆ دواتر دەیهێڵینەوە.",
+    full: "کاتی تەواو", part: "نیو کات", freelance: "فریلانس", apply: "پێشکەشکردن",
+    formTitle: "داواکارییەکەت بنێرە", role: "کار", any: "داواکاری گشتی (هەر کارێک)", name: "ناوی تەواو", phone: "تەلەفۆن یان واتسئاپ", email: "ئیمەیڵ (ئارەزوومەندانە)",
+    link: "بەستەری پۆرتفۆلیۆ، ئینستاگرام، Behance یان GitHub (ئارەزوومەندانە)", linkPh: "https://", about: "باسی خۆت و باشترین کارەکانت بکە",
+    send: "ناردنی داواکاری", thanks: "سوپاس. هەموو داواکارییەک دەخوێنینەوە و ئەگەر گونجا پەیوەندیت پێوە دەکەین.",
+    err: "تکایە ناو، تەلەفۆن و چەند وشەیەک دەربارەی خۆت بنووسە. بەستەر دەبێت بە https:// دەست پێبکات", limit: "داواکارییەکەتمان وەرگرتووە. سوپاس.",
+  },
   faq: {
     title: "پرسیارە باوەکان",
     items: [
@@ -253,6 +275,17 @@ const ku: Dict = {
 
 const ar: Dict = {
   nav: { production: "الإنتاج", dev: "التطوير", packages: "الباقات", work: "أعمالنا", quote: "اطلب سعراً", login: "دخول العملاء", portal: "بوابتي", office: "المكتب" },
+  jobs: {
+    kick: "الوظائف", title: "اعمل معنا",
+    sub: "نحن فريق صغير من المصورين والمونتيرية والمصممين والمطورين في أربيل. إذا كنت تحب أن تبدو الأشياء رائعة وتعمل بشكل ممتاز، نريد أن نسمع منك.",
+    why: ["عملاء حقيقيون ومواعيد حقيقية من اليوم الأول", "كاميرات سينمائية وطائرات درون وغرفة مونتاج كاملة", "تعلّم الفيديو والتصميم والبرمجة تحت سقف واحد"],
+    open: "الوظائف المتاحة", none: "لا توجد وظائف متاحة الآن. أرسل طلباً عاماً وسنحتفظ به للفرصة القادمة.",
+    full: "دوام كامل", part: "دوام جزئي", freelance: "عمل حر", apply: "قدّم الآن",
+    formTitle: "أرسل طلبك", role: "الوظيفة", any: "طلب عام (أي وظيفة)", name: "الاسم الكامل", phone: "الهاتف أو واتساب", email: "البريد الإلكتروني (اختياري)",
+    link: "رابط أعمالك أو إنستغرام أو Behance أو GitHub (اختياري)", linkPh: "https://", about: "حدّثنا عن نفسك وعن أفضل أعمالك",
+    send: "إرسال الطلب", thanks: "شكراً لك. نقرأ كل طلب وسنتصل بك إذا كان مناسباً.",
+    err: "يرجى كتابة اسمك وهاتفك وكلمات قليلة عنك. يجب أن يبدأ الرابط بـ https://", limit: "وصلنا طلبك. شكراً لك.",
+  },
   faq: {
     title: "أسئلة شائعة",
     items: [

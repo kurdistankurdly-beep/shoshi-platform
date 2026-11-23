@@ -58,6 +58,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <Link href="/work">{t.nav.work}</Link>
             <Link href="/about">{t.more.about}</Link>
             <Link href="/contact">{t.more.contactUs}</Link>
+            <Link href="/careers">{t.jobs.kick}</Link>
             <Link href="/quote">{t.nav.quote}</Link>
             <Link href="/login">{t.nav.login}</Link>
             <InstallButton className="btn-o btn-sm mt-2" label="Install the Shoshi app" />

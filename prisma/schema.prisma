@@ -652,3 +652,45 @@ model Proposal {
   acceptedBy String?
   createdAt  DateTime  @default(now())
 }
+
+enum ApplicationStatus {
+  NEW
+  TALKING
+  HIRED
+  NO
+}
+
+/// An open role on the website careers page. Title and text in English, Kurdish and Arabic.
+model Opening {
+  id        String   @id @default(cuid())
+  side      Side
+  kind      String   @default("FULL") // FULL | PART | FREELANCE
+  titleEn   String
+  titleKu   String?
+  titleAr   String?
+  descEn    String?
+  descKu    String?
+  descAr    String?
+  active    Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  applications JobApplication[]
+}
+
+/// Someone who applied from the careers page (for a role, or an open application).
+model JobApplication {
+  id        String            @id @default(cuid())
+  openingId String?
+  opening   Opening?          @relation(fields: [openingId], references: [id], onDelete: SetNull)
+  name      String
+  phone     String
+  email     String?
+  link      String?
+  about     String
+  status    ApplicationStatus @default(NEW)
+  note      String?
+  createdAt DateTime          @default(now())
+
+  @@index([status, createdAt])
+}

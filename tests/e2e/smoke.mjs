@@ -47,7 +47,7 @@ if (process.env.CRON_SECRET) {
 }
 
 // Public website
-const pub = await session(null, ["/", "/production", "/dev", "/packages", "/packages?side=both", "/work", "/work/clinic-booking-app", "/about", "/contact", "/quote", "/register", "/sitemap.xml", "/robots.txt", "/nope"]);
+const pub = await session(null, ["/", "/production", "/dev", "/packages", "/packages?side=both", "/work", "/work/clinic-booking-app", "/about", "/contact", "/quote", "/careers", "/register", "/sitemap.xml", "/robots.txt", "/nope"]);
 check((await (await pub.p.request.get(BASE + "/nope")).status()) === 404, "unknown page should be 404");
 // Questions and answers, and business details for Google
 await pub.p.goto(BASE + "/packages");
@@ -64,6 +64,16 @@ await pub.p.goto(BASE + "/quote");
 await pub.p.fill("input[name=name]", "E2E Lead"); await pub.p.fill("input[name=phone]", "+9647501112233");
 await pub.p.click('button:has-text("Book a call")'); await pub.p.waitForTimeout(1500);
 check(await pub.p.locator("text=Thank you").count(), "quote thank-you missing");
+// Careers: open roles listed, "Apply" picks the role, the form sends
+await pub.p.goto(BASE + "/careers");
+check((await pub.p.locator("#openings li").count()) >= 2, "careers page has no open roles");
+await pub.p.locator("#openings li", { hasText: "Junior app developer" }).locator("a").click(); await pub.p.waitForURL(/role=/);
+check((await pub.p.locator("select[name=openingId] option:checked").textContent()) === "Junior app developer", "Apply did not pick the role");
+await pub.p.fill("#apply input[name=name]", "E2E Applicant"); await pub.p.fill("#apply input[name=phone]", "07701234567");
+await pub.p.fill("#apply input[name=link]", "https://github.com/e2e");
+await pub.p.fill("#apply textarea[name=about]", "Two years of React and one Flutter app in the store.");
+await pub.p.click('button:has-text("Send application")'); await pub.p.waitForTimeout(1500);
+check(await pub.p.locator("text=We read every application").count(), "job application thank-you missing");
 await pub.ctx.addCookies([{ name: "lang", value: "ku", url: BASE }]);
 await pub.p.goto(BASE + "/packages");
 check((await pub.p.locator("[dir=rtl]").count()) > 0, "Kurdish page is not right-to-left");
@@ -123,7 +133,12 @@ await c.p.goto(BASE + "/admin"); check(/\/portal/.test(c.p.url()), "client reach
 check((await c.p.request.get(BASE + "/admin/finance/export?type=invoices")).status() !== 200 || /\/portal/.test(c.p.url()), "client got CSV export");
 
 // Owner
-const o = await session("owner@shoshi.local", ["/admin", "/admin/clients", "/admin/calendar", "/admin/content", "/admin/finance", "/admin/finance?side=dev&cur=iqd", "/admin/projects", "/admin/tasks", "/admin/clients", "/admin/ideas", "/admin/strategy", "/admin/equipment", "/admin/team", "/admin/catalog", "/admin/studio", "/admin/notifications", "/admin/search?q=lana", "/admin/profile"]);
+const o = await session("owner@shoshi.local", ["/admin", "/admin/clients", "/admin/calendar", "/admin/content", "/admin/finance", "/admin/finance?side=dev&cur=iqd", "/admin/projects", "/admin/tasks", "/admin/clients", "/admin/ideas", "/admin/strategy", "/admin/equipment", "/admin/team", "/admin/team/hiring", "/admin/catalog", "/admin/studio", "/admin/notifications", "/admin/search?q=lana", "/admin/profile"]);
+await o.p.goto(BASE + "/admin/team/hiring");
+const appRow = o.p.locator("#applications li", { hasText: "E2E Applicant" });
+check(await appRow.count() && await appRow.locator("text=Junior app developer").count(), "job application not in hiring list");
+await appRow.locator("select[name=status]").selectOption("TALKING"); await appRow.locator('button:has-text("Save")').click(); await o.p.waitForTimeout(1200);
+check(await o.p.locator("#applications li", { hasText: "E2E Applicant" }).locator(".pill-y", { hasText: "Talking" }).count(), "application status did not save");
 await o.p.goto(BASE + "/admin/projects"); await o.p.click('a:has-text("Winter menu reel")'); await o.p.waitForLoadState("load");
 await o.p.goto(BASE + "/admin/ideas");
 await o.p.locator(".card", { hasText: "E2E reel idea" }).locator('button:has-text("Start project")').click();
