@@ -1,0 +1,67 @@
+import "server-only";
+import { db } from "./db";
+import { k } from "./admin-dict";
+import { msg, notify } from "./notify";
+import { usd } from "./format";
+import { dayKey } from "./shoots";
+import { lateReminderDue } from "./daily-rules";
+
+/**
+ * The morning run: marks late invoices, reminds clients and staff, and sends the owner a short brief.
+ * Runs once a day (after DAILY_HOUR, 8 by default, in the server's time zone). A row in JobRun makes sure
+ * it never runs twice for the same day, even after a restart or with two servers.
+ */
+export async function runDaily(now = new Date()) {
+  const key = `daily:${dayKey(now)}`;
+  try {
+    await db.jobRun.create({ data: { key } });
+  } catch {
+    return { ran: false as const, key };
+  }
+
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const tomorrow = new Date(today.getTime() + 864e5);
+  const dayAfter = new Date(today.getTime() + 2 * 864e5);
+  let sent = 0;
+  const send = async (...a: Parameters<typeof notify>) => { await notify(...a); sent += a[0].filter(Boolean).length; };
+
+  // 1. Invoices past their due date become "late". Clients get a polite reminder on day 1, 7, 14 and 30.
+  const nowLate = await db.invoice.findMany({ where: { status: "SENT", dueAt: { lt: today } }, select: { id: true } });
+  if (nowLate.length) await db.invoice.updateMany({ where: { id: { in: nowLate.map((i) => i.id) } }, data: { status: "OVERDUE" } });
+  const late = await db.invoice.findMany({ where: { status: "OVERDUE" }, include: { client: true } });
+  for (const i of late) {
+    if (!lateReminderDue(i.dueAt, today)) continue;
+    await send([i.client.userId], msg(k("Reminder: invoice {number} for {amount} is waiting"), { number: i.number, amount: usd(i.totalUsd) }), "/portal/invoices", msg(k("It was due on {d}. If you already paid, please tell us so we can update it.")
+      , { d: new Date(i.dueAt.getFullYear(), i.dueAt.getMonth(), i.dueAt.getDate()) }));
+  }
+
+  // 2. Shoots tomorrow: the videographer and the client both get a reminder.
+  const shoots = await db.task.findMany({ where: { status: { not: "DONE" }, dueAt: { gte: tomorrow, lt: dayAfter }, OR: [{ role: "VIDEOGRAPHER" }, { location: { not: null } }] } });
+  for (const s of shoots) await send([s.assigneeId], msg(k("Tomorrow {d}: {title}"), { d: s.dueAt!, title: s.title }), "/admin/calendar", s.location ?? undefined);
+  const clientShoots = await db.shootRequest.findMany({ where: { status: "CONFIRMED", start: { gte: tomorrow, lt: dayAfter } }, include: { client: true } });
+  for (const r of clientShoots) await send([r.client.userId], msg(k("Your shoot is tomorrow, {d}"), { d: r.start }), "/portal/shoots", r.location);
+
+  // 3. Each team member: tasks due today.
+  const due = await db.task.groupBy({ by: ["assigneeId"], where: { status: { not: "DONE" }, dueAt: { gte: today, lt: tomorrow }, assigneeId: { not: null } }, _count: true });
+  for (const d of due) await send([d.assigneeId], d._count === 1 ? msg(k("Good morning. 1 task is due today.")) : msg(k("Good morning. {n} tasks are due today."), { n: d._count }), "/admin/tasks");
+
+  // 4. Gear that should be back.
+  const gear = await db.equipment.findMany({ where: { status: "CHECKED_OUT", returnBy: { lt: today } }, select: { name: true, holderId: true } });
+  for (const g of gear) await send([g.holderId], msg(k("Please bring back {name}"), { name: g.name }), "/admin/equipment");
+
+  // 5. A short brief for the owner and managers.
+  const [shootsToday, ideas, shootAsks, offAsks, tickets, money] = await Promise.all([
+    db.task.count({ where: { status: { not: "DONE" }, dueAt: { gte: today, lt: tomorrow }, OR: [{ role: "VIDEOGRAPHER" }, { location: { not: null } }] } }),
+    db.idea.count({ where: { status: "NEW" } }),
+    db.shootRequest.count({ where: { status: "REQUESTED" } }),
+    db.timeOff.count({ where: { status: "ASKED" } }),
+    db.ticket.count({ where: { status: { not: "DONE" } } }),
+    db.invoice.aggregate({ where: { status: "OVERDUE" }, _sum: { totalUsd: true } }),
+  ]);
+  const bosses = await db.user.findMany({ where: { active: true, role: { in: ["OWNER", "MANAGER"] } }, select: { id: true } });
+  await send(bosses.map((b) => b.id), msg(k("Morning brief · shoots today: {shoots} · late to collect: {late}"), { shoots: shootsToday, late: usd(money._sum.totalUsd ?? 0) }), "/admin",
+    msg(k("Waiting for you · new ideas: {ideas} · shoot requests: {asks} · time off: {off} · support: {tickets}"), { ideas, asks: shootAsks, off: offAsks, tickets }));
+
+  await db.activity.create({ data: { key: k("Morning run: {late} invoices marked late, {sent} reminders sent"), vars: { late: nowLate.length, sent }, href: "/admin/notifications" } });
+  return { ran: true as const, key, newlyLate: nowLate.length, sent };
+}

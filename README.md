@@ -28,6 +28,8 @@ Put a web server with HTTPS (Caddy or Nginx) in front of port 3000. Uploaded fil
 Set `SHOSHI_PHONE` and `SHOSHI_EMAIL` to the real WhatsApp number and email; they show on the website and invoices.
 Phone notifications: run `npm run vapid` once and put the two keys in `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`. Each person then taps "Turn on" on their Notifications page (on iPhone, after adding the app to the Home Screen).
 
+Every morning at 8 (change with `DAILY_HOUR`) the server marks unpaid invoices as late, reminds clients on day 1, 7, 14 and 30, reminds the team about tomorrow's shoots, tasks due today and gear to bring back, and sends the owner and managers a short brief. It runs once a day even after a restart. Nothing to set up.
+
 Backups: the `backup` service saves the database every night into `./backups` (kept 14 days) and the uploaded files (kept 3 days). Copy that folder somewhere else (Google Drive, a USB disk) now and then. To restore the database:
 
 ```bash

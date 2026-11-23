@@ -55,7 +55,7 @@ export default async function Activity({ searchParams }: { searchParams: Promise
               {items.map((r) => (
                 <li key={r.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2.5 text-sm">
                   <span className="num w-12 shrink-0 text-ink-2">{time(r.createdAt)}</span>
-                  <b className="shrink-0">{r.user?.name ?? t("Someone removed")}</b>
+                  <b className="shrink-0">{r.user?.name ?? (r.key.startsWith("Morning run") ? t("Automatic") : t("Someone removed"))}</b>
                   {r.href ? <Link href={r.href} className="min-w-0 flex-1 hover:underline">{text(r)}</Link> : <span className="min-w-0 flex-1">{text(r)}</span>}
                 </li>
               ))}

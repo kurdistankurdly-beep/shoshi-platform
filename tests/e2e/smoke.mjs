@@ -36,6 +36,16 @@ async function session(email, pages, device) {
   return { ctx, p };
 }
 
+// Morning run (late invoices, reminders, owner brief). Needs CRON_SECRET on the server; it runs once a day.
+const cronNo = await fetch(BASE + "/api/cron/daily");
+check(cronNo.status === 404, "morning run can be started without the secret");
+if (process.env.CRON_SECRET) {
+  const r = await fetch(BASE + "/api/cron/daily", { headers: { authorization: `Bearer ${process.env.CRON_SECRET}` } });
+  check(r.status === 200, "morning run did not answer");
+  const again = await (await fetch(BASE + "/api/cron/daily", { headers: { authorization: `Bearer ${process.env.CRON_SECRET}` } })).json();
+  check(again.ran === false, "morning run ran twice on one day");
+}
+
 // Public website
 const pub = await session(null, ["/", "/production", "/dev", "/packages", "/packages?side=both", "/work", "/work/clinic-booking-app", "/about", "/contact", "/quote", "/register", "/sitemap.xml", "/robots.txt", "/nope"]);
 check((await (await pub.p.request.get(BASE + "/nope")).status()) === 404, "unknown page should be 404");
@@ -135,6 +145,13 @@ const taxi = o.p.locator("tr", { hasText: "E2E taxi to shoot" });
 check((await taxi.innerText()).includes("$200") && (await taxi.innerText()).includes("262,000 IQD"), "dinar expense was not converted to $200");
 const receiptHref = await taxi.locator("a:has-text('Receipt')").getAttribute("href").catch(() => null);
 check(!!receiptHref && (await o.p.request.get(BASE + receiptHref)).status() === 200, "receipt is not readable by the owner");
+
+if (process.env.CRON_SECRET) {
+  await o.p.goto(BASE + "/admin/notifications");
+  check(await o.p.locator("text=/Morning brief · shoots today: \\d+/").count(), "owner did not get the morning brief");
+  await o.p.goto(BASE + "/admin/activity");
+  check(await o.p.locator("text=/Morning run: \\d+ invoices marked late/").count(), "morning run is not in the activity log");
+}
 await o.p.goto(BASE + "/admin/finance"); await o.p.click('a:has-text("Monthly report")'); await o.p.waitForURL(/\/report\/\d{4}-\d{2}/);
 check(await o.p.locator("text=Top clients").count() && await o.p.locator("text=Lana Café").count(), "monthly report is missing its sections");
 await o.p.goto(BASE + "/admin/activity");

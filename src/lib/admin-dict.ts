@@ -766,6 +766,19 @@ const T: Record<string, [string, string]> = {
   "You have not asked for any days off yet.": ["هێشتا داوای هیچ مۆڵەتێکت نەکردووە.", "لم تطلب أي إجازة بعد."],
   "{n} time-off requests waiting": ["{n} داوای مۆڵەت چاوەڕێن", "{n} طلبات إجازة بالانتظار"],
 
+  // Morning run
+  "Reminder: invoice {number} for {amount} is waiting": ["بیرخستنەوە: پسوولەی {number} بە بڕی {amount} چاوەڕێیە", "تذكير: الفاتورة {number} بمبلغ {amount} بانتظار الدفع"],
+  "It was due on {d}. If you already paid, please tell us so we can update it.": ["کاتی پارەدانی {d} بوو. ئەگەر پارەت داوە، تکایە پێمان بڵێ بۆ ئەوەی نوێی بکەینەوە.", "كان موعدها {d}. إذا دفعت بالفعل، أخبرنا من فضلك لنحدّثها."],
+  "Tomorrow {d}: {title}": ["سبەی {d}: {title}", "غداً {d}: {title}"],
+  "Your shoot is tomorrow, {d}": ["وێنەگرتنەکەت سبەینێیە، {d}", "موعد تصويرك غداً، {d}"],
+  "Good morning. 1 task is due today.": ["بەیانیت باش. ئەمڕۆ 1 ئەرک کاتی تەواوبوونیەتی.", "صباح الخير. لديك مهمة واحدة موعدها اليوم."],
+  "Good morning. {n} tasks are due today.": ["بەیانیت باش. ئەمڕۆ {n} ئەرک کاتی تەواوبوونیانە.", "صباح الخير. لديك {n} مهام موعدها اليوم."],
+  "Please bring back {name}": ["تکایە {name} بگەڕێنەوە", "من فضلك أعد {name}"],
+  "Morning brief · shoots today: {shoots} · late to collect: {late}": ["کورتەی بەیانی · وێنەگرتنی ئەمڕۆ: {shoots} · پارەی دواکەوتوو: {late}", "ملخص الصباح · تصوير اليوم: {shoots} · متأخرات للتحصيل: {late}"],
+  "Waiting for you · new ideas: {ideas} · shoot requests: {asks} · time off: {off} · support: {tickets}": ["چاوەڕێی تۆن · بیرۆکەی نوێ: {ideas} · داوای وێنەگرتن: {asks} · مۆڵەت: {off} · پشتگیری: {tickets}", "بانتظارك · أفكار جديدة: {ideas} · طلبات تصوير: {asks} · إجازات: {off} · الدعم: {tickets}"],
+  "Morning run: {late} invoices marked late, {sent} reminders sent": ["کاری بەیانی: {late} پسوولە وەک دواکەوتوو نیشانکران، {sent} بیرخستنەوە نێردرا", "تشغيل الصباح: {late} فواتير صُنّفت متأخرة، و{sent} تذكيرات أُرسلت"],
+  "Automatic": ["خۆکار", "تلقائي"],
+
   // Catalog
   "Client reviews": ["هەڵسەنگاندنی کڕیاران", "تقييمات العملاء"],
   "Clients rate a project when it is delivered. Approved reviews show on the home page (best 3).": ["کڕیاران دوای ڕادەستکردنی پرۆژە هەڵیدەسەنگێنن. هەڵسەنگاندنە پەسەندکراوەکان لە پەڕەی سەرەکی پیشان دەدرێن (باشترین ٣).", "يقيّم العملاء المشروع عند تسليمه. تظهر التقييمات المعتمدة في الصفحة الرئيسية (أفضل 3)."],
