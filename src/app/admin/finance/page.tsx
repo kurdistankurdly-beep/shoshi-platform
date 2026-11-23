@@ -63,6 +63,7 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
           <Link className={toggle(side === "PRODUCTION")} href={q({ side: "prod" })}>{t("Production")}</Link>
           <Link className={toggle(side === "DEV")} href={q({ side: "dev" })}>{t("Dev")}</Link>
         </div>
+        <a href={`/report/${periodOf(new Date())}`} className="btn-k btn-sm">{t("Monthly report")}</a>
         <details className="relative">
           <summary className="btn-ghost btn-sm cursor-pointer list-none">{t("Export CSV")}</summary>
           <div className="absolute end-0 z-20 mt-1 grid w-56 gap-1 rounded-2xl border border-line bg-white p-2 text-sm shadow-xl">

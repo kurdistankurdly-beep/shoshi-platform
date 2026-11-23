@@ -102,6 +102,8 @@ await ask.locator("select[name=assigneeId]").selectOption({ label: "Aram" });
 await ask.locator('button:has-text("Confirm")').click(); await o.p.waitForTimeout(1500);
 check(!(await o.p.locator("#shoot-requests li", { hasText: "E2E Lana Café terrace" }).count()), "confirmed shoot request is still waiting");
 check(await o.p.locator("#shoot-requests li", { hasText: "Zagros Motors" }).count(), "demo shoot request from Zagros Motors is missing");
+await o.p.goto(BASE + "/admin/finance"); await o.p.click('a:has-text("Monthly report")'); await o.p.waitForURL(/\/report\/\d{4}-\d{2}/);
+check(await o.p.locator("text=Top clients").count() && await o.p.locator("text=Lana Café").count(), "monthly report is missing its sections");
 await o.p.goto(BASE + "/admin/activity");
 check(await o.p.locator("text=/Recorded \\d+ salaries for/").count() && await o.p.locator("text=/Marked invoice .* paid/").count(), "activity log is missing the salary run or the paid invoice");
 const csv = await o.p.request.get(BASE + "/admin/finance/export?type=transactions");
