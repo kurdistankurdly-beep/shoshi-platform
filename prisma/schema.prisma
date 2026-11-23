@@ -120,6 +120,7 @@ model User {
   equipmentHeld Equipment[]
   notifications Notification[]
   activity      Activity[]
+  pushSubs      PushSub[]
   managedProjects Project[]    @relation("ProjectManager")
   salaryPayments  Transaction[]
 }
@@ -531,6 +532,17 @@ model Activity {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+/// A phone or browser that gets push notifications for a person.
+model PushSub {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
 }
 
 model Notification {

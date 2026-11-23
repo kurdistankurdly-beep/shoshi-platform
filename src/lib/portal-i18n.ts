@@ -45,6 +45,7 @@ const en = {
   },
   brand: { title: "Brand kit", sub: "Your colours and fonts. Our designers and Shoshi Studio use them automatically.", colors: "Colours (hex codes, comma separated)", fonts: "Fonts", save: "Save brand kit" },
   studio: { sub: "Edit your photos and videos. Your brand colours are ready in the colour picker." },
+  push: { title: "Notifications on this phone", sub: "Get a message on this phone or computer when something needs you.", on: "Turn on", off: "Turn off", isOn: "On. You will get a message here when something needs you.", blocked: "Notifications are blocked for this site. Allow them in your browser settings.", unsupported: "This browser cannot show notifications.", iphone: "On iPhone: Share, then \"Add to Home Screen\", then open Shoshi from there to turn this on." },
   notes: { title: "Notifications", readAll: "Mark all as read", empty: "No notifications." },
   content: {
     title: "Content calendar", sub: "Every post we plan for you this month. Check the ones waiting for your OK.", waiting: "Waiting for your OK",
@@ -108,6 +109,7 @@ const ku: PortalDict = {
   },
   brand: { title: "کیتی براند", sub: "ڕەنگ و فۆنتەکانت. دیزاینەرەکانمان و ستۆدیۆی شۆشی خۆکارانە بەکاریان دەهێنن.", colors: "ڕەنگەکان (کۆدی hex، بە فاریزە جیا بکەرەوە)", fonts: "فۆنتەکان", save: "پاشەکەوتکردنی کیتی براند" },
   studio: { sub: "وێنە و ڤیدیۆکانت دەستکاری بکە. ڕەنگەکانی براندەکەت لە هەڵبژاردنی ڕەنگدا ئامادەن." },
+  push: { title: "ئاگادارکردنەوە لەسەر ئەم مۆبایلە", sub: "کاتێک شتێک پێویستی بە تۆیە، نامەیەک لەسەر ئەم مۆبایل یان کۆمپیوتەرە وەربگرە.", on: "چالاککردن", off: "ناچالاککردن", isOn: "چالاکە. کاتێک شتێک پێویستی بە تۆیە لێرە نامە وەردەگریت.", blocked: "ئاگادارکردنەوە بۆ ئەم ماڵپەڕە داخراوە. لە ڕێکخستنی وێبگەڕەکەت ڕێگەی پێبدە.", unsupported: "ئەم وێبگەڕە ناتوانێت ئاگادارکردنەوە پیشان بدات.", iphone: "لە ئایفۆن: Share، پاشان «Add to Home Screen»، پاشان شۆشی لەوێوە بکەرەوە بۆ چالاککردنی ئەمە." },
   notes: { title: "ئاگادارکردنەوەکان", readAll: "هەمووی وەک خوێندراوە دابنێ", empty: "ئاگادارکردنەوە نییە." },
   content: {
     title: "خشتەی ناوەڕۆک", sub: "هەموو ئەو پۆستانەی ئەم مانگە بۆت پلان دەکەین. ئەوانەی چاوەڕێی ڕەزامەندی تۆن بپشکنە.", waiting: "چاوەڕێی ڕەزامەندی تۆ",
@@ -169,6 +171,7 @@ const ar: PortalDict = {
   },
   brand: { title: "هوية العلامة", sub: "ألوانك وخطوطك. يستخدمها مصممونا واستوديو شوشي تلقائياً.", colors: "الألوان (رموز hex مفصولة بفواصل)", fonts: "الخطوط", save: "حفظ هوية العلامة" },
   studio: { sub: "عدّل صورك وفيديوهاتك. ألوان علامتك جاهزة في منتقي الألوان." },
+  push: { title: "الإشعارات على هذا الهاتف", sub: "استلم رسالة على هذا الهاتف أو الكمبيوتر عندما يحتاجك شيء.", on: "تفعيل", off: "إيقاف", isOn: "مفعّل. ستصلك رسالة هنا عندما يحتاجك شيء.", blocked: "الإشعارات محظورة لهذا الموقع. اسمح بها من إعدادات المتصفح.", unsupported: "هذا المتصفح لا يستطيع عرض الإشعارات.", iphone: "على الآيفون: مشاركة، ثم «إضافة إلى الشاشة الرئيسية»، ثم افتح شوشي من هناك لتفعيل هذا." },
   notes: { title: "الإشعارات", readAll: "تعليم الكل كمقروء", empty: "لا توجد إشعارات." },
   content: {
     title: "تقويم المحتوى", sub: "كل منشور نخطط له لك هذا الشهر. راجع المنشورات التي تنتظر موافقتك.", waiting: "بانتظار موافقتك",

@@ -2,6 +2,7 @@ import "server-only";
 import type { Role } from "@prisma/client";
 import { db } from "./db";
 import { ADMIN_AR, ADMIN_KU, translate, type Vars } from "./admin-dict";
+import { pushTo } from "./push";
 
 /**
  * A notification text. Plain strings are sent as they are (for what people wrote themselves).
@@ -29,9 +30,10 @@ export async function notify(userIds: (string | null | undefined)[], title: Msg,
   const ids = [...new Set(userIds.filter(Boolean) as string[])];
   if (!ids.length) return;
   const users = await db.user.findMany({ where: { id: { in: ids } }, select: { id: true, lang: true } });
-  await db.notification.createMany({
-    data: users.map((u) => ({ userId: u.id, title: renderMsg(title, u.lang), href, body: body === undefined ? undefined : renderMsg(body, u.lang) })),
-  });
+  const data = users.map((u) => ({ userId: u.id, title: renderMsg(title, u.lang), href, body: body === undefined ? undefined : renderMsg(body, u.lang) }));
+  await db.notification.createMany({ data });
+  // Also to their phones, if they turned that on. A failed push never stops the action.
+  await pushTo(data).catch(() => {});
 }
 
 export async function notifyRoles(roles: Role[], title: Msg, href?: string, body?: Msg) {

@@ -5,15 +5,18 @@ import { db } from "@/lib/db";
 import { PageHead, Empty } from "./Shell";
 import { Submit } from "./Submit";
 import { readAllNotifications } from "@/app/actions/portal";
+import { PushToggle, type PushText } from "./PushToggle";
+import { pushPublicKey } from "@/lib/push";
 
 
-export async function NotificationsPage({ userId, text = { title: "Notifications", readAll: "Mark all as read", empty: "No notifications." }, locale = "en" }: { userId: string; text?: { title: string; readAll: string; empty: string }; locale?: Locale }) {
+export async function NotificationsPage({ userId, text = { title: "Notifications", readAll: "Mark all as read", empty: "No notifications." }, locale = "en", push }: { userId: string; text?: { title: string; readAll: string; empty: string }; locale?: Locale; push?: PushText }) {
   const list = await db.notification.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 100 });
   return (
     <>
       <PageHead title={text.title}>
         <form action={readAllNotifications}><Submit className="btn-k btn-sm">{text.readAll}</Submit></form>
       </PageHead>
+      {pushPublicKey && push && <PushToggle publicKey={pushPublicKey} t={push} />}
       {list.length === 0 ? <Empty>{text.empty}</Empty> : (
         <div className="card divide-y divide-line p-0">
           {list.map((n) => (
