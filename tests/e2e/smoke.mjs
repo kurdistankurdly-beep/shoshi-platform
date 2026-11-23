@@ -291,6 +291,27 @@ await lanaShoots.p.goto(BASE + "/portal/refer");
 check(await lanaShoots.p.locator("li", { hasText: "E2E Friend Bakery" }).locator("text=Became a client").count(), "client does not see the referral became a client");
 const pointsAfter = Number((await lanaShoots.p.locator("header, aside").first().innerText()).match(/(\d+) points/)?.[1] ?? -1);
 check(pointsAfter === pointsBefore + 100, `referral points not added (${pointsBefore} -> ${pointsAfter})`);
+
+// Price offer: the owner makes one for a lead, the client opens the link without logging in and accepts it
+await o.p.goto(BASE + "/admin/strategy");
+await o.p.locator("#pipeline div.bg-white", { hasText: "Rojava Bakery" }).locator('a:has-text("Price offer")').click();
+await o.p.waitForURL(/\/admin\/strategy\/offer\//);
+await o.p.fill("input[name=text_0]", "Logo and brand identity"); await o.p.fill("input[name=price_0]", "700");
+await o.p.fill("input[name=text_1]", "Menu design"); await o.p.fill("input[name=qty_1]", "2"); await o.p.fill("input[name=price_1]", "150");
+check((await o.p.locator("form b.num").innerText()).includes("1,000"), "offer total does not add up live");
+await o.p.click('button:has-text("Make the offer")'); await o.p.waitForTimeout(1500);
+check(await o.p.locator("text=/Offer P-\\d+ is ready/").count(), "price offer was not made");
+const offerUrl = await o.p.locator("li[data-offer] input[readonly]").first().inputValue();
+const guest = await b.newContext(); const gp = await guest.newPage();
+await gp.goto(BASE + new URL(offerUrl).pathname);
+check(await gp.locator("text=PRICE OFFER").count() && await gp.locator("text=$1,000").count(), "client cannot open the price offer");
+await gp.fill("input[name=name]", "Rebin Ahmed"); await gp.click('button:has-text("Accept the offer")'); await gp.waitForTimeout(1500);
+check(await gp.locator("text=Thank you! We will call you today").count(), "client could not accept the offer");
+await guest.close();
+await o.p.reload();
+check(await o.p.locator("text=Accepted by Rebin Ahmed").count(), "owner does not see the accepted offer");
+await o.p.goto(BASE + "/admin/notifications");
+check(await o.p.locator("text=/accepted price offer P-\\d+/").count() && await o.p.locator("text=/opened price offer P-\\d+/").count(), "owner was not told the offer was opened and accepted");
 await lanaShoots.ctx.close();
 
 // Designer sees the content plan

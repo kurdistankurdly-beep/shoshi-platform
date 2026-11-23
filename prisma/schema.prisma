@@ -376,6 +376,7 @@ model Lead {
   referrerId String?
   referrer   Client?   @relation(fields: [referrerId], references: [id], onDelete: SetNull)
   rewardedAt DateTime?
+  proposals  Proposal[]
   ownerId   String?
   owner     User?     @relation(fields: [ownerId], references: [id], onDelete: SetNull)
   createdAt DateTime  @default(now())
@@ -632,4 +633,22 @@ model TimeOff {
 model JobRun {
   key String   @id
   at  DateTime @default(now())
+}
+
+/// A price offer for a lead. The client opens it from a private link (token) and can accept it.
+model Proposal {
+  id         String    @id @default(cuid())
+  number     String    @unique // P-1001
+  token      String    @unique
+  leadId     String?
+  lead       Lead?     @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  clientName String
+  items      Json      // [{ text, qty, priceUsd }]
+  totalUsd   Int
+  note       String?
+  validUntil DateTime
+  viewedAt   DateTime?
+  acceptedAt DateTime?
+  acceptedBy String?
+  createdAt  DateTime  @default(now())
 }

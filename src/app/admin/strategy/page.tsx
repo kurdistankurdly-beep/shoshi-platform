@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Side, LeadStage } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requireStaff, ADMIN_ROLES } from "@/lib/auth";
@@ -76,6 +77,7 @@ export default async function Strategy() {
                     {l.phone && <a href={`https://wa.me/${l.phone.replace(/\D/g, "")}`} target="_blank" className="block text-xs font-bold text-good">{l.phone}</a>}
                     {l.source && <span className="block text-[11px] text-ink-2">{l.source}</span>}
                     {l.rewardedAt && <span className="block text-[11px] font-semibold text-good">{t("Referrer thanked with points")}</span>}
+                    {admin && <Link href={`/admin/strategy/offer/${l.id}`} className="mt-1 block text-xs font-bold text-orange-d hover:underline">{t("Price offer")} →</Link>}
                     {(() => {
                       const f = followUpState(l.nextAt, new Date());
                       if (!f) return null;
