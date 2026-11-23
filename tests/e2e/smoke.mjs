@@ -237,6 +237,14 @@ const v = await session("aram@shoshi.local", ["/admin", "/admin/calendar", "/adm
 if (receiptHref) check((await v.p.request.get(BASE + receiptHref)).status() === 403, "a videographer can open a money receipt");
 await v.p.goto(BASE + "/admin/tasks");
 await v.p.locator('button:has-text("Start →")').first().click(); await v.p.waitForTimeout(1200);
+// Work timer: start on a task, the bar shows on every page, stop clears it
+await v.p.goto(BASE + "/admin/tasks");
+await v.p.locator('button[aria-label="Start timer"]').first().click(); await v.p.waitForTimeout(1200);
+check(await v.p.locator("#running-timer").count(), "work timer bar does not show after start");
+await v.p.goto(BASE + "/admin/equipment");
+check(await v.p.locator("#running-timer").count(), "work timer bar is not on other pages");
+await v.p.locator('#running-timer button:has-text("Stop timer")').click(); await v.p.waitForTimeout(1200);
+check(!(await v.p.locator("#running-timer").count()), "work timer did not stop");
 await v.p.goto(BASE + "/admin/finance"); check(/\/admin$/.test(v.p.url()), "videographer reached finance: " + v.p.url());
 await v.p.goto(BASE + "/admin/content"); check(/\/admin$/.test(v.p.url()), "videographer reached content plan: " + v.p.url());
 check((await v.p.request.get(BASE + "/admin/finance/export")).status() === 403, "videographer got CSV export");

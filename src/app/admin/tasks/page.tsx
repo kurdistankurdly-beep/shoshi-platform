@@ -55,7 +55,7 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<{ 
             return (
               <div key={c} className="min-h-48 rounded-2xl bg-[#eaf0f2] p-3">
                 <h3 className="mb-2.5 flex justify-between px-1 text-sm font-extrabold">{t(TASK_STATUS_LABEL[c])}<span className="text-ink-2">{list.length}</span></h3>
-                <div className="grid gap-2.5">{list.map((x) => <TaskCard key={x.id} t={x} showWho={who === "all"} />)}</div>
+                <div className="grid gap-2.5">{list.map((x) => <TaskCard key={x.id} me={user} t={x} showWho={who === "all"} />)}</div>
               </div>
             );
           })}

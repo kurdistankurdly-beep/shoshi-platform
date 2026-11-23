@@ -802,6 +802,12 @@ const T: Record<string, [string, string]> = {
   "{name} became a Shoshi client thanks to you. You got {n} points.": ["{name} بەهۆی تۆوە بوو بە کڕیاری شۆشی. {n} خاڵت وەرگرت.", "أصبح {name} عميلاً لدى شوشي بفضلك. حصلت على {n} نقطة."],
   "Referrer thanked with points": ["ناردەرەکە بە خاڵ سوپاس کرا", "تم شكر المُحيل بالنقاط"],
 
+  // Work timer
+  "Start timer": ["دەستپێکردنی کاتژمێر", "تشغيل المؤقت"],
+  "Stop timer": ["وەستاندنی کاتژمێر", "إيقاف المؤقت"],
+  "Timer running": ["کاتژمێر کار دەکات", "المؤقت يعمل"],
+  "Or press ⏱ on a task: the time is logged when you stop.": ["یان ⏱ لەسەر ئەرکێک دابگرە: کاتەکە تۆمار دەکرێت کاتێک دەیوەستێنیت.", "أو اضغط ⏱ على مهمة: يُسجَّل الوقت عند الإيقاف."],
+
   // Catalog
   "Client reviews": ["هەڵسەنگاندنی کڕیاران", "تقييمات العملاء"],
   "Clients rate a project when it is delivered. Approved reviews show on the home page (best 3).": ["کڕیاران دوای ڕادەستکردنی پرۆژە هەڵیدەسەنگێنن. هەڵسەنگاندنە پەسەندکراوەکان لە پەڕەی سەرەکی پیشان دەدرێن (باشترین ٣).", "يقيّم العملاء المشروع عند تسليمه. تظهر التقييمات المعتمدة في الصفحة الرئيسية (أفضل 3)."],

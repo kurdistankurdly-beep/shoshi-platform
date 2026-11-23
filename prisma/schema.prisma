@@ -103,6 +103,9 @@ model User {
   jobTitle     String?  // shown on the public team page
   bio          String?
   showOnSite   Boolean  @default(false)
+  // Work timer: the task being timed right now and when it started
+  timerTaskId  String?
+  timerStart   DateTime?
   createdAt    DateTime @default(now())
 
   bookings      EquipmentBooking[]

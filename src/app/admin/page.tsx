@@ -135,9 +135,9 @@ export default async function AdminHome() {
       <div className="grid gap-5 lg:grid-cols-[2fr_1fr]">
         <div className="grid content-start gap-3">
           {!admin && <h2 className="text-lg font-black">{t("Today")}</h2>}
-          {todayTasks.length === 0 ? <Empty>{t("No tasks for today.")}</Empty> : todayTasks.map((x) => <TaskCard key={x.id} t={x} />)}
+          {todayTasks.length === 0 ? <Empty>{t("No tasks for today.")}</Empty> : todayTasks.map((x) => <TaskCard key={x.id} me={user} t={x} />)}
           {later.length > 0 && <h2 className="mt-3 text-lg font-black">{t("Coming up")}</h2>}
-          {later.map((x) => <TaskCard key={x.id} t={x} />)}
+          {later.map((x) => <TaskCard key={x.id} me={user} t={x} />)}
         </div>
         <div className="grid content-start gap-4">
           {checklist.length > 0 && <div className="card"><div className="card-title">{t("Daily checklist")}</div><DailyChecklist items={checklist} userId={user.id} allDone={t("All done for today. Nice work.")} progress={t("{a} of {b} done")} /></div>}
@@ -151,7 +151,7 @@ export default async function AdminHome() {
               <input name="hours" type="number" step="0.25" min="0.25" max="16" className="input" placeholder={t("Hours")} aria-label={t("Hours")} required />
               <Submit>{t("Log")}</Submit>
             </div>
-            <p className="mt-2 text-xs text-ink-2">{t("Hours feed each project's real profit.")}</p>
+            <p className="mt-2 text-xs text-ink-2">{t("Hours feed each project's real profit.")} {t("Or press ⏱ on a task: the time is logged when you stop.")}</p>
           </form>
           {held.length > 0 && (
             <div className="card">

@@ -1,13 +1,13 @@
 import Link from "next/link";
 import type { Task, Project, User } from "@prisma/client";
-import { moveTask, toggleCheck } from "@/app/actions/admin";
+import { moveTask, startTimer, stopTimer, toggleCheck } from "@/app/actions/admin";
 import { isLate } from "@/lib/format";
 import { getAdminT } from "@/lib/admin-i18n";
 import { PRIORITY_LABEL } from "@/lib/constants";
 
 type T = Task & { project: Project | null; assignee: User | null };
 
-export async function TaskCard({ t, showWho = false }: { t: T; showWho?: boolean }) {
+export async function TaskCard({ t, showWho = false, me }: { t: T; showWho?: boolean; me?: { id: string; timerTaskId: string | null } }) {
   const L = await getAdminT();
   const tr = L.t;
   const [back, fwd] = L.dir === "rtl" ? ["→", "←"] : ["←", "→"];
@@ -38,6 +38,11 @@ export async function TaskCard({ t, showWho = false }: { t: T; showWho?: boolean
         {t.dueAt && <span className={late ? "pill-r" : t.status === "DONE" ? "pill-g" : "pill-k"}>{t.status === "DONE" ? tr("Done") : late ? tr("Late · {d}", { d: L.dateTime(t.dueAt) }) : L.dateTime(t.dueAt)}</span>}
         {showWho && t.assignee && <span className="pill-k">{t.assignee.name}</span>}
         <span className="ms-auto flex gap-1">
+          {me && t.status !== "DONE" && (t.assigneeId === me.id || !t.assigneeId) && (me.timerTaskId === t.id ? (
+            <form action={stopTimer}><button className="rounded-md bg-orange px-2 py-0.5 font-bold text-white">■ {tr("Stop timer")}</button></form>
+          ) : (
+            <form action={startTimer}><input type="hidden" name="taskId" value={t.id} /><button className="rounded-md border border-line px-2 py-0.5 font-bold" title={tr("Start timer")} aria-label={tr("Start timer")}>⏱</button></form>
+          ))}
           {t.status !== "TODO" && (
             <form action={moveTask}><input type="hidden" name="id" value={t.id} /><input type="hidden" name="status" value={t.status === "DONE" ? "IN_PROGRESS" : "TODO"} /><button className="rounded-md border border-line px-2 py-0.5 font-bold" aria-label={tr("Move back")}>{back}</button></form>
           )}

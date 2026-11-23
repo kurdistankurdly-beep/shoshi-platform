@@ -69,7 +69,7 @@ export default async function AdminProject({ params }: { params: Promise<{ id: s
       <div className="grid gap-5 lg:grid-cols-[3fr_2fr]">
         <div className="grid content-start gap-3">
           <h2 className="text-lg font-black">{t("Tasks")}</h2>
-          {p.tasks.map((x) => <TaskCard key={x.id} t={x} showWho />)}
+          {p.tasks.map((x) => <TaskCard key={x.id} me={user} t={x} showWho />)}
           <form action={createTask} className="card">
             <div className="card-title">{t("Add task")}</div>
             <input type="hidden" name="projectId" value={p.id} /><input type="hidden" name="side" value={p.side === "BOTH" ? "PRODUCTION" : p.side} />

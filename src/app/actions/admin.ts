@@ -14,6 +14,7 @@ import { getAdminT } from "@/lib/admin-i18n";
 import { logActivity } from "@/lib/activity";
 import { iqdRate } from "@/lib/format";
 import { nextFollowUp } from "@/lib/leads";
+import { timerMinutes } from "@/lib/timer";
 import { rewardReferral } from "@/lib/referral";
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -115,6 +116,7 @@ export async function createTask(form: FormData) {
 
 export async function moveTask(form: FormData) {
   const me = await requireStaff();
+  if (s(form, "status") === "DONE" && me.timerTaskId === s(form, "id")) await stopRunning(me.id);
   const id = s(form, "id");
   const status = s(form, "status") as TaskStatus;
   const t = await db.task.update({ where: { id }, data: { status, completedAt: status === "DONE" ? new Date() : null }, include: { project: true } });
@@ -149,6 +151,38 @@ export async function logTime(form: FormData) {
   if (projectId) await budgetAlert(projectId, minutes);
   revalidatePath("/admin/tasks");
   revalidatePath("/admin");
+}
+
+/* ---------- Work timer ---------- */
+
+/** Stops a running timer and logs its time on the task (and its project). Returns the minutes logged. */
+async function stopRunning(userId: string) {
+  const u = await db.user.findUnique({ where: { id: userId }, select: { timerTaskId: true, timerStart: true } });
+  if (!u?.timerStart) return 0;
+  await db.user.update({ where: { id: userId }, data: { timerTaskId: null, timerStart: null } });
+  const minutes = timerMinutes(u.timerStart, new Date());
+  if (!minutes) return 0;
+  const task = u.timerTaskId ? await db.task.findUnique({ where: { id: u.timerTaskId } }) : null;
+  await db.timeLog.create({ data: { userId, minutes, taskId: task?.id ?? null, projectId: task?.projectId ?? null, note: "Timer", date: u.timerStart } });
+  if (task?.projectId) await budgetAlert(task.projectId, minutes);
+  return minutes;
+}
+
+/** Start timing a task. A timer already running is stopped and logged first. Starting also moves a to-do task to "doing". */
+export async function startTimer(form: FormData) {
+  const me = await requireStaff();
+  const task = await db.task.findUnique({ where: { id: s(form, "taskId") } });
+  if (!task || task.status === "DONE") return;
+  await stopRunning(me.id);
+  await db.user.update({ where: { id: me.id }, data: { timerTaskId: task.id, timerStart: new Date() } });
+  if (task.status === "TODO" && task.assigneeId === me.id) await db.task.update({ where: { id: task.id }, data: { status: "IN_PROGRESS" } });
+  revalidatePath("/admin", "layout");
+}
+
+export async function stopTimer() {
+  const me = await requireStaff();
+  await stopRunning(me.id);
+  revalidatePath("/admin", "layout");
 }
 
 /** Warns owner and managers once when a project's logged hours pass 80% and again at 100% of its budget. */

@@ -4,12 +4,14 @@ import { db } from "@/lib/db";
 import { ROLE_LABEL } from "@/lib/constants";
 import { getAdminT } from "@/lib/admin-i18n";
 import { canSupport } from "@/lib/tickets";
+import { RunningTimer } from "@/components/app/RunningTimer";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await requireStaff();
   const { t, dir, locale } = await getAdminT();
   const W = t("Work"), B = t("Business");
   const unread = await db.notification.count({ where: { userId: user.id, read: false } });
+  const timed = user.timerTaskId && user.timerStart ? await db.task.findUnique({ where: { id: user.timerTaskId }, select: { title: true, projectId: true } }) : null;
   const admin = ADMIN_ROLES.includes(user.role);
   const content = admin || user.role === "DESIGNER" || user.role === "EDITOR";
   const home: NavItem = { href: "/admin", label: admin ? t("Overview") : t("My day"), short: admin ? t("Home") : t("My day"), section: W, icon: "home" };
@@ -42,6 +44,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       dir={dir} lang={locale}
       text={{ notifications: t("Notifications"), profile: t("My profile"), website: t("Website"), install: t("Install the app"), logout: t("Log out"), more: t("More"), search: t("Search…") }}
     >
+      {timed && <RunningTimer title={timed.title} start={user.timerStart!.toISOString()} label={t("Timer running")} stop={t("Stop timer")} href={timed.projectId ? `/admin/projects/${timed.projectId}` : "/admin/tasks"} />}
       {children}
     </Shell>
   );
