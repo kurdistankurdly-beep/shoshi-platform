@@ -155,6 +155,7 @@ await o.p.goto(BASE + "/admin/projects"); await o.p.click('a:has-text("Winter me
 await o.p.goto(BASE + "/admin/ideas");
 await o.p.locator(".card", { hasText: "E2E reel idea" }).locator('button:has-text("Start project")').click();
 await o.p.waitForURL(/\/admin\/projects\/.+/);
+check(await o.p.locator("text=Send to the client for review").count() && await o.p.locator("text=Final export and delivery").count(), "new project did not get its usual tasks");
 await o.p.goto(BASE + "/admin/finance");
 await o.p.locator('button:has-text("Paid")').first().click(); await o.p.waitForTimeout(1500);
 await o.p.click('button:has-text("package invoices")'); await o.p.waitForTimeout(1500);

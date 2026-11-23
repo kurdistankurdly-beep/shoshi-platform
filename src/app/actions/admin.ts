@@ -18,6 +18,7 @@ import { nextFollowUp } from "@/lib/leads";
 import { timerMinutes } from "@/lib/timer";
 import { AUTO_METRICS, isAuto } from "@/lib/goals";
 import { rewardReferral } from "@/lib/referral";
+import { planTasks } from "@/lib/templates";
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const n = (f: FormData, k: string) => Number(f.get(k) || 0);
@@ -41,8 +42,38 @@ export async function createProject(form: FormData) {
     },
     include: { client: true },
   });
+  if (form.get("plan")) await addPlannedTasks(p, me.id);
   await notify([p.client.userId], msg(k("New project started: {title}"), { title: p.title }), `/portal/projects/${p.id}`);
   redirect(`/admin/projects/${p.id}`);
+}
+
+/**
+ * Adds the usual steps for the project's service as dated tasks. Each step goes to the least busy active
+ * person in that role (manager steps to the project manager), and each person gets one notification.
+ */
+async function addPlannedTasks(p: { id: string; code: string; title: string; side: Side; service: string; startDate: Date; dueDate: Date | null; managerId: string | null }, creatorId: string) {
+  const { t } = await getAdminT();
+  const plan = planTasks(p.service, p.startDate, p.dueDate);
+  const people = await db.user.findMany({
+    where: { role: { in: [...new Set(plan.map((x) => x.role))] }, active: true },
+    select: { id: true, role: true, _count: { select: { tasks: { where: { status: { not: "DONE" } } } } } },
+  });
+  const load = new Map(people.map((u) => [u.id, u._count.tasks]));
+  const pick = (role: Role) => {
+    if (role === "MANAGER" && p.managerId) return p.managerId;
+    const options = people.filter((u) => u.role === role).sort((a, b) => (load.get(a.id) ?? 0) - (load.get(b.id) ?? 0));
+    const who = options[0]?.id ?? null;
+    if (who) load.set(who, (load.get(who) ?? 0) + 1);
+    return who;
+  };
+  const rows = plan.map((x) => ({
+    title: t(x.title), role: x.role, side: p.side, projectId: p.id, creatorId, dueAt: x.dueAt, assigneeId: pick(x.role),
+    checklist: x.checklist ? x.checklist.map((c) => ({ text: t(c), done: false })) : undefined,
+  }));
+  await db.task.createMany({ data: rows });
+  const counts = new Map<string, number>();
+  for (const r of rows) if (r.assigneeId && r.assigneeId !== creatorId) counts.set(r.assigneeId, (counts.get(r.assigneeId) ?? 0) + 1);
+  for (const [uid, n] of counts) await notify([uid], msg(k("{n} new tasks for you on {code}"), { n, code: p.code }), "/admin/tasks", p.title);
 }
 
 export async function updateProject(form: FormData) {
@@ -393,6 +424,7 @@ export async function ideaToProject(form: FormData) {
       priceUsd: idea.quoteHighUsd ?? 0, brief: `${idea.body}\n\n${idea.aiBrief ?? ""}`.trim(), dueDate: new Date(Date.now() + 14 * 864e5),
     },
   });
+  await addPlannedTasks(p, me.id);
   await db.idea.update({ where: { id: idea.id }, data: { status: "ACCEPTED", projectId: p.id } });
   await notify([idea.client?.userId], msg(k("We started your project: {title}"), { title: p.title }), `/portal/projects/${p.id}`);
   redirect(`/admin/projects/${p.id}`);

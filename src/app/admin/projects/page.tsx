@@ -63,6 +63,7 @@ export default async function Projects({ searchParams }: { searchParams: Promise
             <label className="label" htmlFor="dueDate">{t("Due date")}</label>
             <input id="dueDate" name="dueDate" type="date" className="input" />
             <textarea name="brief" className="input mt-2 min-h-20" placeholder={t("Brief")} aria-label={t("Brief")} />
+            <label className="mt-2 flex items-start gap-2 text-sm"><input type="checkbox" name="plan" value="1" defaultChecked className="mt-0.5 h-4 w-4 accent-teal" /><span>{t("Add the usual tasks for this service, with dates and people")}</span></label>
             <div className="mt-3"><Submit>{t("Create project")}</Submit></div>
           </form>
         )}
