@@ -294,6 +294,8 @@ async function main() {
       { name: "Zagros Motors", side: "BOTH", service: "Full Growth", valueUsd: 1800, monthly: true, stage: "NEGOTIATING", source: "Existing client", nextAt: daysFromNow(4) },
       { name: "Lana Café", side: "PRODUCTION", service: "Brand Boost", valueUsd: 1200, monthly: true, stage: "WON", source: "Walk-in" },
       { name: "Hawler School", side: "DEV", service: "Website", valueUsd: 1250, stage: "WON", source: "Referral" },
+      { name: "Sky Travel", side: "PRODUCTION", service: "Reels package", valueUsd: 450, monthly: true, stage: "LOST", source: "Instagram" },
+      { name: "Mall kiosk", side: "DEV", service: "Simple website", valueUsd: 400, stage: "LOST", source: "Website quote" },
     ],
   });
 

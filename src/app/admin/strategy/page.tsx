@@ -15,6 +15,7 @@ import { getAdminT } from "@/lib/admin-i18n";
 import { k } from "@/lib/admin-dict";
 import { projectProfits } from "@/lib/finance";
 import { serviceMix } from "@/lib/service-mix";
+import { sourceStats } from "@/lib/lead-sources";
 import { SERVICES } from "@/lib/constants";
 
 const LEVEL: Record<string, string> = { low: k("Low"), medium: k("Medium"), high: k("High") };
@@ -37,6 +38,7 @@ export default async function Strategy() {
     db.user.findMany({ where: { role: { not: "CLIENT" }, active: true } }),
   ]);
   const quarter = goals[0]?.quarter ?? quarterOf(new Date());
+  const sources = admin ? sourceStats(leads) : [];
   const val = (g: { unit: string | null }, v: number) => (g.unit === "$" ? usd(v) : `${v}${g.unit === "%" ? "%" : ""}`);
   const open = leads.filter((l) => !["WON", "LOST"].includes(l.stage));
   const won = leads.filter((l) => l.stage === "WON");
@@ -91,6 +93,27 @@ export default async function Strategy() {
                   <td className="num text-end">{x.revenue ? `${x.margin}%` : "—"}</td>
                   <td className="num text-end font-bold" dir="ltr">{x.perHour === null ? "—" : usd(x.perHour)}</td>
                   <td>{x.best ? <span className="pill-g">{t("Sell more of this")}</span> : x.weak ? <span className="pill-y">{t("Raise the price or cut hours")}</span> : null}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {sources.length > 0 && (
+        <div className="card mt-5 overflow-x-auto" id="lead-sources">
+          <div className="card-title">{t("Where clients come from")} <span className="text-xs font-semibold text-ink-2">{t("Put marketing money where deals are won")}</span></div>
+          <table className="tbl">
+            <thead><tr><th>{t("Source")}</th><th className="text-end">{t("Leads")}</th><th className="text-end">{t("Won")}</th><th className="text-end">{t("Win rate")}</th><th className="text-end">{t("Won value")}</th><th className="text-end">{t("Still open")}</th></tr></thead>
+            <tbody>
+              {sources.map((x) => (
+                <tr key={x.source} data-source={x.source}>
+                  <td><b dir="auto">{t(x.source)}</b></td>
+                  <td className="num text-end">{x.leads}</td>
+                  <td className="num text-end">{x.won}</td>
+                  <td className="num text-end">{x.winRate === null ? "—" : <span className={x.winRate >= 50 ? "pill-g" : x.winRate >= 25 ? "pill-y" : "pill-r"}>{x.winRate}%</span>}</td>
+                  <td className="num text-end font-bold" dir="ltr">{usd(x.wonValue)}</td>
+                  <td className="num text-end text-ink-2" dir="ltr">{x.open ? `${usd(x.openValue)} · ${x.open}` : "—"}</td>
                 </tr>
               ))}
             </tbody>
