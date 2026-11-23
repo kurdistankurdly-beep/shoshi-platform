@@ -8,9 +8,10 @@ import { Stages } from "@/components/app/Stages";
 import { ReviewPlayer } from "@/components/app/ReviewPlayer";
 import { TaskCard } from "@/components/app/TaskCard";
 import { Submit } from "@/components/app/Submit";
-import { createTask, staffComment, updateProject, uploadProjectFiles } from "@/app/actions/admin";
+import { billProject, createTask, staffComment, updateProject, uploadProjectFiles } from "@/app/actions/admin";
+import { billingState } from "@/lib/billing";
 import { projectProfits } from "@/lib/finance";
-import { ROLE_LABEL, SIDE_LABEL } from "@/lib/constants";
+import { INVOICE_STATUS_LABEL, ROLE_LABEL, SIDE_LABEL } from "@/lib/constants";
 import { k } from "@/lib/admin-dict";
 
 const KIND = { deliverable: k("Final"), draft: k("Draft"), internal: k("Internal"), reference: k("Reference"), studio: k("Studio"), brand: k("Brand") } as Record<string, string>;
@@ -32,6 +33,7 @@ export default async function AdminProject({ params }: { params: Promise<{ id: s
       comments: { include: { author: true }, orderBy: { createdAt: "asc" } },
       tasks: { include: { project: true, assignee: true }, orderBy: [{ status: "asc" }, { dueAt: "asc" }] },
       timeLogs: { include: { user: true }, orderBy: { date: "desc" } },
+      invoices: { orderBy: { issuedAt: "asc" } },
     },
   });
   if (!p) notFound();
@@ -107,6 +109,33 @@ export default async function AdminProject({ params }: { params: Promise<{ id: s
               </form>
             </div>
           )}
+          {money && (() => {
+            const b = billingState(p.priceUsd, p.invoices);
+            return (
+              <div className="card" id="billing">
+                <div className="card-title">{t("Billing")} {p.priceUsd > 0 && (b.left === 0 ? <span className="pill-g">{t("All billed")}</span> : <span className="pill-y">{t("{a} not billed yet", { a: usd(b.left) })}</span>)}</div>
+                <dl className="grid grid-cols-2 gap-y-1 text-sm">
+                  <dt>{t("Billed")}</dt><dd className="num text-end">{usd(b.invoiced)}</dd>
+                  <dt>{t("Paid")}</dt><dd className="num text-end text-good">{usd(b.paid)}</dd>
+                </dl>
+                {p.invoices.length > 0 && (
+                  <ul className="mt-2 divide-y divide-line border-t border-line text-sm">
+                    {p.invoices.map((i) => (
+                      <li key={i.id} className="flex items-center justify-between gap-2 py-1.5">
+                        <a href={`/invoice/${i.id}`} className="font-semibold hover:text-orange">{i.number}</a>
+                        <span className="num">{usd(i.totalUsd)}</span>
+                        <span className={i.status === "PAID" ? "pill-g" : i.status === "OVERDUE" ? "pill-r" : "pill-y"}>{t(INVOICE_STATUS_LABEL[i.status])}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {b.deposit > 0 && <form action={billProject}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="kind" value="deposit" /><Submit className="btn-o btn-sm">{t("Bill 50% deposit ({a})", { a: usd(b.deposit) })}</Submit></form>}
+                  {b.left > 0 && <form action={billProject}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="kind" value="rest" /><Submit className={b.deposit ? "btn-ghost btn-sm" : "btn-o btn-sm"}>{t("Bill the rest ({a})", { a: usd(b.left) })}</Submit></form>}
+                </div>
+              </div>
+            );
+          })()}
           <div className="card">
             <div className="card-title">{t("Files")}</div>
             <ul className="space-y-1 text-sm">

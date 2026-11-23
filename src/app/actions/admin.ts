@@ -19,6 +19,7 @@ import { timerMinutes } from "@/lib/timer";
 import { AUTO_METRICS, isAuto } from "@/lib/goals";
 import { rewardReferral } from "@/lib/referral";
 import { planTasks } from "@/lib/templates";
+import { billingState } from "@/lib/billing";
 import { asRepeat, nextDue } from "@/lib/repeat";
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -327,6 +328,25 @@ export async function createInvoice(form: FormData) {
   });
   await notify([inv.client.userId], msg(k("New invoice {no}: ${amount}"), { no: inv.number, amount: total }), "/portal/invoices");
   await logActivity(me.id, k("Made invoice {no} for {company}: ${amount}"), { no: inv.number, company: inv.client.company, amount: total }, `/invoice/${inv.id}`);
+  revalidatePath("/admin/finance");
+}
+
+/** Bills a project from its page: half up front, or whatever is still not billed. */
+export async function billProject(form: FormData) {
+  const me = await requireAdmin();
+  const p = await db.project.findUniqueOrThrow({ where: { id: s(form, "id") }, include: { client: true, invoices: true } });
+  const b = billingState(p.priceUsd, p.invoices);
+  const deposit = s(form, "kind") === "deposit";
+  const amount = deposit ? b.deposit : b.left;
+  if (amount <= 0) return;
+  const { t } = await getAdminT();
+  const text = deposit ? t("{title}, deposit 50%", { title: p.title }) : b.invoiced ? t("{title}, final payment", { title: p.title }) : p.title;
+  const inv = await db.invoice.create({
+    data: { number: await newInvoiceNumber(), clientId: p.clientId, projectId: p.id, items: [{ text, qty: 1, priceUsd: amount }], totalUsd: amount, status: "SENT", dueAt: new Date(Date.now() + 7 * 864e5) },
+  });
+  await notify([p.client.userId], msg(k("New invoice {no}: ${amount}"), { no: inv.number, amount }), "/portal/invoices");
+  await logActivity(me.id, k("Made invoice {no} for {company}: ${amount}"), { no: inv.number, company: p.client.company, amount }, `/invoice/${inv.id}`);
+  revalidatePath(`/admin/projects/${p.id}`);
   revalidatePath("/admin/finance");
 }
 

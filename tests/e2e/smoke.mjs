@@ -150,6 +150,9 @@ check(await o.p.locator('#lead-sources tr[data-source="Referral"]').count() && a
 await o.p.locator("#pipeline div.bg-white", { hasText: "Hawler School" }).locator('button:has-text("Start the project")').click();
 await o.p.waitForURL(/\/admin\/projects\/.+/);
 check(await o.p.locator("text=Go live").count() && await o.p.locator("a", { hasText: "Hawler School" }).count(), "won lead did not become a project for Hawler School");
+// Billing from the project: half up front, then the rest
+await o.p.click('#billing button:has-text("Bill 50% deposit")'); await o.p.waitForTimeout(1500);
+check(await o.p.locator("#billing li").count() === 1 && await o.p.locator("#billing button", { hasText: "Bill the rest ($625)" }).count(), "project deposit invoice was not made");
 await o.p.goto(BASE + "/admin/strategy");
 check(await o.p.locator("#pipeline div.bg-white", { hasText: "Hawler School" }).locator("text=Open the project").count(), "won lead does not link to its project");
 await o.p.goto(BASE + "/admin/search?q=Sara%20Jalal");
