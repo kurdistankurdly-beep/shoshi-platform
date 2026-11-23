@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
   poweredByHeader: false,
   experimental: { serverActions: { bodySizeLimit: `${Number(process.env.MAX_UPLOAD_MB ?? 50)}mb` } },
   async headers() {

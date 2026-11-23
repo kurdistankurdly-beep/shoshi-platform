@@ -1,6 +1,7 @@
 import "server-only";
 import type { Side } from "@prisma/client";
 import { db } from "./db";
+import { projectMoney, sideShare } from "./money";
 
 export type SideFilter = "ALL" | "PRODUCTION" | "DEV";
 
@@ -18,7 +19,7 @@ export async function monthly(months = 6, side: SideFilter = "ALL") {
   for (const t of tx) {
     const r = rows.find((x) => x.key === `${t.date.getFullYear()}-${t.date.getMonth()}`);
     if (!r) continue;
-    const amt = side !== "ALL" && t.side === "BOTH" ? t.amountUsd / 2 : t.amountUsd;
+    const amt = sideShare(t.amountUsd, t.side, side);
     if (t.type === "INCOME") r.income += amt; else r.cost += amt;
   }
   rows.forEach((r) => (r.profit = r.income - r.cost));
@@ -30,7 +31,7 @@ export async function costBreakdown(side: SideFilter = "ALL") {
   const start = new Date(now.getFullYear(), now.getMonth(), 1);
   const tx = await db.transaction.findMany({ where: { type: "EXPENSE", date: { gte: start }, ...sideWhere(side) } });
   const map = new Map<string, number>();
-  for (const t of tx) map.set(t.category, (map.get(t.category) ?? 0) + (side !== "ALL" && t.side === "BOTH" ? t.amountUsd / 2 : t.amountUsd));
+  for (const t of tx) map.set(t.category, (map.get(t.category) ?? 0) + sideShare(t.amountUsd, t.side, side));
   return [...map.entries()].map(([category, amount]) => ({ category, amount })).sort((a, b) => b.amount - a.amount);
 }
 
@@ -42,15 +43,10 @@ export async function projectProfits(where: { side?: Side; id?: string } = {}) {
     orderBy: { startDate: "desc" },
   });
   return projects.map((p) => {
-    const minutes = p.timeLogs.reduce((a, l) => a + l.minutes, 0);
-    const labour = p.timeLogs.reduce((a, l) => a + (l.minutes / 60) * l.user.hourlyCost, 0);
-    const cost = Math.round(labour + p.extraCostUsd);
-    const profit = p.priceUsd - cost;
-    const hoursUsed = minutes / 60;
+    const m = projectMoney(p, p.timeLogs.map((l) => ({ minutes: l.minutes, hourlyCost: l.user.hourlyCost })));
     return {
-      id: p.id, code: p.code, title: p.title, client: p.client.company, side: p.side, status: p.status, price: p.priceUsd, cost, profit,
-      hoursUsed, budgetHours: p.budgetHours, overBudget: (p.budgetHours > 0 && hoursUsed > p.budgetHours) || (p.priceUsd > 0 && profit < 0),
-      margin: p.priceUsd ? Math.round((profit / p.priceUsd) * 100) : null,
+      id: p.id, code: p.code, title: p.title, client: p.client.company, side: p.side, status: p.status, price: p.priceUsd,
+      cost: m.cost, profit: m.profit, hoursUsed: m.hoursUsed, budgetHours: p.budgetHours, overBudget: m.overBudget, margin: m.margin,
     };
   });
 }

@@ -8,6 +8,7 @@ import { notify } from "@/lib/notify";
 import { saveUpload } from "@/lib/storage";
 import { STAGES } from "@/lib/constants";
 import type { FormState } from "./auth";
+import { budgetLevelCrossed } from "@/lib/money";
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const n = (f: FormData, k: string) => Number(f.get(k) || 0);
@@ -149,20 +150,15 @@ async function budgetAlert(projectId: string, added: number) {
   const p = await db.project.findUnique({ where: { id: projectId }, select: { id: true, code: true, title: true, budgetHours: true } });
   if (!p || p.budgetHours <= 0) return;
   const total = (await db.timeLog.aggregate({ where: { projectId }, _sum: { minutes: true } }))._sum.minutes ?? 0;
-  const budget = p.budgetHours * 60;
-  const before = total - added;
-  for (const level of [1, 0.8]) {
-    if (before < budget * level && total >= budget * level) {
-      const managers = await db.user.findMany({ where: { role: { in: ["OWNER", "MANAGER"] }, active: true }, select: { id: true } });
-      await notify(
-        managers.map((m) => m.id),
-        level === 1 ? `${p.code} is over its hour budget` : `${p.code} has used 80% of its hours`,
-        `/admin/projects/${p.id}`,
-        `${p.title}: ${(total / 60).toFixed(1)} of ${p.budgetHours} hours used. Check the price or the plan.`,
-      );
-      break;
-    }
-  }
+  const level = budgetLevelCrossed(total - added, total, p.budgetHours);
+  if (!level) return;
+  const managers = await db.user.findMany({ where: { role: { in: ["OWNER", "MANAGER"] }, active: true }, select: { id: true } });
+  await notify(
+    managers.map((m) => m.id),
+    level === 1 ? `${p.code} is over its hour budget` : `${p.code} has used 80% of its hours`,
+    `/admin/projects/${p.id}`,
+    `${p.title}: ${(total / 60).toFixed(1)} of ${p.budgetHours} hours used. Check the price or the plan.`,
+  );
 }
 
 /* ---------------- Finance ---------------- */

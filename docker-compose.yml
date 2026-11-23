@@ -1,0 +1,44 @@
+# Runs Shoshi with its own PostgreSQL database.
+#   1. Copy .env.example to .env and set AUTH_SECRET, POSTGRES_PASSWORD and SITE_URL
+#   2. docker compose up -d
+#   3. Open http://localhost:3000
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: shoshi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      POSTGRES_DB: shoshi
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shoshi"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      args:
+        SITE_URL: ${SITE_URL:-http://localhost:3000}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://shoshi:${POSTGRES_PASSWORD:-change-me}@db:5432/shoshi
+      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env (a long random text)}
+      SITE_URL: ${SITE_URL:-http://localhost:3000}
+      USD_TO_IQD: ${USD_TO_IQD:-1310}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-50}
+      SEED_DEMO: ${SEED_DEMO:-0}
+      SHOW_DEMO_LOGINS: ${SEED_DEMO:-0}
+    ports:
+      - "3000:3000"
+    volumes:
+      - files:/data
+
+volumes:
+  db:
+  files:

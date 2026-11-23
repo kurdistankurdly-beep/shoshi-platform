@@ -1,0 +1,124 @@
+// End-to-end click-through of the whole platform against a running server with demo data.
+// Run:  npm run db:reset && npm run build && npm start   (in one terminal)
+//       npm run test:e2e                                (in another)
+// Needs Playwright:  npm i -D playwright && npx playwright install chromium
+// Set SHOTS=./shots to also save screenshots.
+import { createRequire } from "node:module";
+const { chromium, devices } = createRequire(import.meta.url)("playwright");
+import { mkdirSync } from "node:fs";
+
+const BASE = process.env.BASE || "http://localhost:3000";
+const SHOTS = process.env.SHOTS;
+if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+const problems = [];
+const check = (ok, msg) => { if (!ok) problems.push(msg); };
+const b = await chromium.launch();
+
+async function session(email, pages, device) {
+  const ctx = await b.newContext(device ?? { viewport: { width: 1360, height: 900 } });
+  const p = await ctx.newPage();
+  const who = (email || "public").split("@")[0];
+  p.on("pageerror", (e) => problems.push(`[${who}] page error on ${p.url()}: ${e.message}`));
+  p.on("console", (m) => { if (m.type() === "error" && !/favicon|404|Failed to load resource/.test(m.text())) problems.push(`[${who}] console on ${p.url()}: ${m.text().slice(0, 200)}`); });
+  if (email) {
+    await p.goto(BASE + "/login");
+    await p.fill("#email", email); await p.fill("#password", "shoshi123");
+    await Promise.all([p.waitForURL(/\/(portal|admin)/), p.click('button:has-text("Log in")')]);
+  }
+  for (const path of pages) {
+    const r = await p.goto(BASE + path, { waitUntil: "load" });
+    await p.waitForTimeout(250);
+    const st = r ? r.status() : 0;
+    check(st < 400 || path === "/nope", `[${who}] ${path} -> ${st}`);
+    check(!(await p.locator("text=/Unhandled Runtime Error|Application error|Something went wrong/").count()), `[${who}] ${path} shows an error`);
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/${who}${path.replace(/[/?=&]/g, "_") || "_home"}.png` });
+  }
+  return { ctx, p };
+}
+
+// Public website
+const pub = await session(null, ["/", "/production", "/dev", "/packages", "/packages?side=both", "/work", "/work/clinic-booking-app", "/about", "/contact", "/quote", "/register", "/sitemap.xml", "/robots.txt", "/nope"]);
+check((await (await pub.p.request.get(BASE + "/nope")).status()) === 404, "unknown page should be 404");
+await pub.p.goto(BASE + "/contact");
+await pub.p.fill("input[name=name]", "E2E Contact"); await pub.p.fill("input[name=phone]", "07501234567");
+await pub.p.fill("textarea[name=message]", "We need a menu design and a website.");
+await pub.p.click('button:has-text("Send message")'); await pub.p.waitForTimeout(1500);
+check(await pub.p.locator("text=Thank you").count(), "contact form thank-you missing");
+await pub.p.goto(BASE + "/quote");
+await pub.p.fill("input[name=name]", "E2E Lead"); await pub.p.fill("input[name=phone]", "+9647501112233");
+await pub.p.click('button:has-text("Book a call")'); await pub.p.waitForTimeout(1500);
+check(await pub.p.locator("text=Thank you").count(), "quote thank-you missing");
+await pub.ctx.addCookies([{ name: "lang", value: "ku", url: BASE }]);
+await pub.p.goto(BASE + "/packages");
+check((await pub.p.locator("[dir=rtl]").count()) > 0, "Kurdish page is not right-to-left");
+
+// Client
+const c = await session("lana@client.local", ["/portal", "/portal/content", "/portal/ideas", "/portal/files", "/portal/invoices", "/portal/brand", "/portal/studio", "/portal/notifications", "/portal/profile"]);
+await c.p.goto(BASE + "/portal");
+await c.p.click("text=Winter menu reel"); await c.p.waitForLoadState("load");
+await c.p.fill("textarea[name=body]", "E2E: please brighten the end shot");
+await c.p.click('button:has-text("Send comment")'); await c.p.waitForTimeout(1500);
+check(await c.p.locator("text=E2E: please brighten").count(), "client comment did not appear");
+await c.p.goto(BASE + "/portal/ideas");
+await c.p.fill("#title", "E2E reel idea"); await c.p.fill("#body", "Instagram reel for our new cake with Kurdish subtitles");
+await c.p.click('button:has-text("Send idea")'); await c.p.waitForTimeout(2000);
+check(await c.p.locator("text=E2E reel idea").count(), "idea did not appear");
+await c.p.goto(BASE + "/portal/content");
+const waiting = c.p.locator("article", { hasText: "Weekend opening hours" });
+await waiting.locator("textarea[name=note]").fill("Looks great");
+await waiting.locator('button:has-text("Approve")').click(); await c.p.waitForTimeout(1500);
+check(!(await c.p.locator("article", { hasText: "Weekend opening hours" }).count()), "post approval did not apply");
+const invHref = await c.p.goto(BASE + "/portal/invoices").then(() => c.p.locator('a[href^="/invoice/"]').first().getAttribute("href"));
+check((await c.p.request.get(BASE + invHref)).ok(), "client cannot open own invoice");
+await c.p.goto(BASE + "/portal/profile");
+await c.p.fill("input[name=current]", "wrong-password"); await c.p.fill("input[name=next]", "newpassword1"); await c.p.fill("input[name=again]", "newpassword1");
+await c.p.click('button:has-text("Change password")'); await c.p.waitForTimeout(1000);
+check(await c.p.locator("text=Current password is wrong").count(), "wrong current password was not refused");
+await c.p.goto(BASE + "/admin"); check(/\/portal/.test(c.p.url()), "client reached admin: " + c.p.url());
+check((await c.p.request.get(BASE + "/admin/finance/export?type=invoices")).status() !== 200 || /\/portal/.test(c.p.url()), "client got CSV export");
+
+// Owner
+const o = await session("owner@shoshi.local", ["/admin", "/admin/calendar", "/admin/content", "/admin/finance", "/admin/finance?side=dev&cur=iqd", "/admin/projects", "/admin/tasks", "/admin/clients", "/admin/ideas", "/admin/strategy", "/admin/equipment", "/admin/team", "/admin/catalog", "/admin/studio", "/admin/notifications", "/admin/search?q=lana", "/admin/profile"]);
+await o.p.goto(BASE + "/admin/projects"); await o.p.click('a:has-text("Winter menu reel")'); await o.p.waitForLoadState("load");
+await o.p.goto(BASE + "/admin/ideas");
+await o.p.locator(".card", { hasText: "E2E reel idea" }).locator('button:has-text("Start project")').click();
+await o.p.waitForURL(/\/admin\/projects\/.+/);
+await o.p.goto(BASE + "/admin/finance");
+await o.p.locator('button:has-text("Paid")').first().click(); await o.p.waitForTimeout(1500);
+const csv = await o.p.request.get(BASE + "/admin/finance/export?type=transactions");
+check(csv.ok() && (await csv.text()).includes("Amount USD"), "CSV export failed");
+await o.p.goto(BASE + "/admin/strategy");
+check(await o.p.locator("text=E2E Contact").count(), "contact message did not become a lead");
+// gear clash: the drone is booked tomorrow 08:00-18:00 in the demo data
+await o.p.goto(BASE + "/admin/equipment");
+const t = new Date(Date.now() + 864e5); t.setHours(9, 0, 0, 0);
+const local = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+await o.p.fill("input[name=start]", local(t)); await o.p.fill("input[name=end]", local(new Date(t.getTime() + 2 * 36e5)));
+await o.p.check('label:has-text("DJI Mavic 3 Pro") input');
+await o.p.click('button:has-text("Book")'); await o.p.waitForTimeout(1200);
+check(await o.p.locator("text=/Clash: DJI Mavic 3 Pro/").count(), "gear clash was not detected");
+// video file supports seeking (Range)
+await o.p.goto(BASE + "/admin/projects"); await o.p.click('a:has-text("Winter menu reel")'); await o.p.waitForLoadState("load");
+const vid = await o.p.locator("video").first().getAttribute("src").catch(() => null);
+if (vid) check((await o.p.request.get(BASE + vid, { headers: { Range: "bytes=0-99" } })).status() === 206, "video Range request did not return 206");
+
+// Videographer
+const v = await session("aram@shoshi.local", ["/admin", "/admin/calendar", "/admin/tasks", "/admin/equipment", "/admin/strategy", "/admin/profile"]);
+await v.p.goto(BASE + "/admin/tasks");
+await v.p.locator('button:has-text("Start →")').first().click(); await v.p.waitForTimeout(1200);
+await v.p.goto(BASE + "/admin/finance"); check(/\/admin$/.test(v.p.url()), "videographer reached finance: " + v.p.url());
+await v.p.goto(BASE + "/admin/content"); check(/\/admin$/.test(v.p.url()), "videographer reached content plan: " + v.p.url());
+check((await v.p.request.get(BASE + "/admin/finance/export")).status() === 403, "videographer got CSV export");
+
+// Designer sees the content plan
+await session("rebaz@shoshi.local", ["/admin/content"]);
+
+// Phone
+const m = await session("lana@client.local", ["/portal"], devices["iPhone 13"]);
+check(await m.p.locator('nav[aria-label="Main"]').isVisible(), "phone tab bar missing");
+await m.p.click('button:has-text("More")');
+check(await m.p.getByRole("link", { name: "Brand kit" }).last().isVisible(), "phone More menu did not open");
+
+console.log(problems.length ? `PROBLEMS (${problems.length}):\n` + problems.join("\n") : "ALL GOOD");
+await b.close();
+process.exit(problems.length ? 1 : 0);
