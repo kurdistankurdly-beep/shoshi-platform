@@ -2,7 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireClient } from "@/lib/auth";
 import { PageHead, Empty } from "@/components/app/Shell";
-import { reviewPost } from "@/app/actions/portal";
+import { approveAllPosts, reviewPost } from "@/app/actions/portal";
 import { POST_STATUS_PILL } from "@/lib/constants";
 import { dateIn, getPortalDict } from "@/lib/portal-i18n";
 
@@ -31,7 +31,10 @@ export default async function ClientContent({ searchParams }: { searchParams: Pr
 
       {waiting.length > 0 && (
         <section className="mb-6">
-          <h2 className="mb-3 text-lg font-black">{x.waiting} <span className="pill-y">{waiting.length}</span></h2>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-black">{x.waiting} <span className="pill-y">{waiting.length}</span></h2>
+            {waiting.length > 1 && <form action={approveAllPosts} id="approve-all"><button className="btn-o btn-sm">{x.approveAll.replace("{n}", String(waiting.length))}</button></form>}
+          </div>
           <div className="grid gap-4 md:grid-cols-2">
             {waiting.map((p) => {
               const f = files.find((x) => x.id === p.fileId);

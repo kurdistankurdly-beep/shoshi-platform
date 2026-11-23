@@ -53,7 +53,7 @@ const en = {
   notes: { title: "Notifications", readAll: "Mark all as read", empty: "No notifications." },
   content: {
     title: "Content calendar", sub: "Every post we plan for you this month. Check the ones waiting for your OK.", waiting: "Waiting for your OK",
-    notePh: "Anything to change? (optional for approve)", approve: "Approve", change: "Ask for changes", empty: "No posts planned for this month yet.",
+    notePh: "Anything to change? (optional for approve)", approve: "Approve", approveAll: "Approve all {n}", change: "Ask for changes", empty: "No posts planned for this month yet.",
     date: "Date", post: "Post", where: "Where", status: "Status", yourNote: "Your note",
     st: { PLANNED: "Planned", IN_DESIGN: "Being made", CLIENT_REVIEW: "Waiting for you", APPROVED: "Approved", PUBLISHED: "Published" } as Record<string, string>,
   },
@@ -121,7 +121,7 @@ const ku: PortalDict = {
   notes: { title: "ئاگادارکردنەوەکان", readAll: "هەمووی وەک خوێندراوە دابنێ", empty: "ئاگادارکردنەوە نییە." },
   content: {
     title: "خشتەی ناوەڕۆک", sub: "هەموو ئەو پۆستانەی ئەم مانگە بۆت پلان دەکەین. ئەوانەی چاوەڕێی ڕەزامەندی تۆن بپشکنە.", waiting: "چاوەڕێی ڕەزامەندی تۆ",
-    notePh: "شتێک هەیە بگۆڕدرێت؟ (بۆ ڕەزامەندی پێویست نییە)", approve: "ڕەزامەندی", change: "داوای گۆڕانکاری", empty: "هێشتا بۆ ئەم مانگە پۆست پلان نەکراوە.",
+    notePh: "شتێک هەیە بگۆڕدرێت؟ (بۆ ڕەزامەندی پێویست نییە)", approve: "ڕەزامەندی", approveAll: "ڕەزامەندی بۆ هەموو {n}", change: "داوای گۆڕانکاری", empty: "هێشتا بۆ ئەم مانگە پۆست پلان نەکراوە.",
     date: "بەروار", post: "پۆست", where: "لە کوێ", status: "دۆخ", yourNote: "تێبینییەکەت",
     st: { PLANNED: "پلانکراو", IN_DESIGN: "دروست دەکرێت", CLIENT_REVIEW: "چاوەڕێی تۆ", APPROVED: "پەسەندکرا", PUBLISHED: "بڵاوکرایەوە" },
   },
@@ -187,7 +187,7 @@ const ar: PortalDict = {
   notes: { title: "الإشعارات", readAll: "تعليم الكل كمقروء", empty: "لا توجد إشعارات." },
   content: {
     title: "تقويم المحتوى", sub: "كل منشور نخطط له لك هذا الشهر. راجع المنشورات التي تنتظر موافقتك.", waiting: "بانتظار موافقتك",
-    notePh: "هل هناك ما يجب تغييره؟ (اختياري عند الموافقة)", approve: "موافقة", change: "طلب تعديلات", empty: "لا توجد منشورات مخططة لهذا الشهر بعد.",
+    notePh: "هل هناك ما يجب تغييره؟ (اختياري عند الموافقة)", approve: "موافقة", approveAll: "الموافقة على الكل ({n})", change: "طلب تعديلات", empty: "لا توجد منشورات مخططة لهذا الشهر بعد.",
     date: "التاريخ", post: "المنشور", where: "المنصة", status: "الحالة", yourNote: "ملاحظتك",
     st: { PLANNED: "مخطط", IN_DESIGN: "قيد التنفيذ", CLIENT_REVIEW: "بانتظارك", APPROVED: "معتمد", PUBLISHED: "منشور" },
   },

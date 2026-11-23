@@ -131,6 +131,8 @@ const waiting = c.p.locator("article", { hasText: "Weekend opening hours" });
 await waiting.locator("textarea[name=note]").fill("Looks great");
 await waiting.locator('button:has-text("Approve")').click(); await c.p.waitForTimeout(1500);
 check(!(await c.p.locator("article", { hasText: "Weekend opening hours" }).count()), "post approval did not apply");
+await c.p.locator('#approve-all button').click(); await c.p.waitForTimeout(1500);
+check(!(await c.p.locator("article.border-yellow").count()), "approve all left posts waiting");
 const invHref = await c.p.goto(BASE + "/portal/invoices").then(() => c.p.locator('a[href^="/invoice/"]').first().getAttribute("href"));
 check((await c.p.request.get(BASE + invHref)).ok(), "client cannot open own invoice");
 await c.p.goto(BASE + "/portal/profile");

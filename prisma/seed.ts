@@ -323,7 +323,7 @@ async function main() {
   const plat = ["instagram", "tiktok", "instagram", "facebook", "instagram", "tiktok", "instagram", "instagram"];
   const fmts = ["reel", "reel", "carousel", "post", "story", "reel", "post", "reel"];
   const titles = ["Hot chocolate launch", "Barista pouring art", "Winter menu, 5 slides", "Weekend opening hours", "Behind the counter", "Customer reactions", "New year greeting", "Year in review"];
-  const statuses = ["PUBLISHED", "PUBLISHED", "APPROVED", "CLIENT_REVIEW", "IN_DESIGN", "IN_DESIGN", "PLANNED", "PLANNED"] as const;
+  const statuses = ["PUBLISHED", "PUBLISHED", "APPROVED", "CLIENT_REVIEW", "CLIENT_REVIEW", "IN_DESIGN", "CLIENT_REVIEW", "PLANNED"] as const;
   for (let i = 0; i < titles.length; i++) {
     await db.contentPost.create({
       data: { clientId: c["Lana Café"].id, date: daysFromNow(-6 + i * 3, 18), platform: plat[i], format: fmts[i], title: titles[i], caption: i === 3 ? "Open Friday and Saturday until midnight. See you there." : null, status: statuses[i], assigneeId: fmts[i] === "reel" ? u.Shilan.id : u.Rebaz.id },

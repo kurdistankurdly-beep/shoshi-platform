@@ -620,6 +620,7 @@ const T: Record<string, [string, string]> = {
   "{company} asked for changes on {title}": ["{company} داوای گۆڕانکاری کرد لە {title}", "{company} طلب تعديلات على {title}"],
   "{company} paid {no} by {method}. Please confirm.": ["{company} پارەی {no}ی بە {method} دا. تکایە پشتڕاستی بکەرەوە.", "{company} دفع {no} عبر {method}. يرجى التأكيد."],
   "{company} approved: {title}": ["{company} پەسەندی کرد: {title}", "{company} وافق على: {title}"],
+  "{company} approved {n} posts": ["{company} ڕەزامەندی دا بە {n} پۆست", "{company} وافق على {n} منشورات"],
   "{company} wants changes: {title}": ["{company} گۆڕانکاری دەوێت: {title}", "{company} يريد تعديلات: {title}"],
   "New quote request from {name}": ["داواکاری نرخی نوێ لە {name}", "طلب عرض سعر جديد من {name}"],
   "New message from {name}": ["نامەی نوێ لە {name}", "رسالة جديدة من {name}"],

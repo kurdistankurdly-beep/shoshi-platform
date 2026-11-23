@@ -179,6 +179,21 @@ export async function reviewPost(form: FormData) {
   revalidatePath("/portal/content");
 }
 
+/** The client approves every post waiting for them in one tap (they already saw them on the page). */
+export async function approveAllPosts() {
+  const me = await requireClient();
+  const posts = await db.contentPost.findMany({ where: { clientId: me.client.id, status: "CLIENT_REVIEW" }, select: { id: true, assigneeId: true } });
+  if (!posts.length) return;
+  await db.contentPost.updateMany({ where: { id: { in: posts.map((p) => p.id) } }, data: { status: "APPROVED" } });
+  const managers = await db.user.findMany({ where: { role: { in: ["OWNER", "MANAGER"] }, active: true }, select: { id: true } });
+  await notify(
+    [...posts.map((p) => p.assigneeId), ...managers.map((m) => m.id)],
+    msg(k("{company} approved {n} posts"), { company: me.client.company, n: String(posts.length) }),
+    `/admin/content?client=${me.client.id}`,
+  );
+  revalidatePath("/portal/content");
+}
+
 /* ---------------- Shoot booking ---------------- */
 
 export async function requestShoot(_: FormState, form: FormData): Promise<FormState> {
