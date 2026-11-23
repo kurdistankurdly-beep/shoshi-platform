@@ -252,7 +252,7 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
             <input id="dueAt" name="dueAt" type="date" className="input" />
             <div className="mt-3"><Submit>{t("Create and send")}</Submit></div>
           </form>
-          <form action={addTransaction} className="card">
+          <form action={addTransaction} className="card scroll-mt-24 target:ring-2 target:ring-orange" id="add-money">
             <div className="card-title">{t("Add income or expense")}</div>
             <div className="grid grid-cols-2 gap-2">
               <select name="type" className="input" aria-label={t("Type")}><option value="EXPENSE">{t("Expense")}</option><option value="INCOME">{t("Income")}</option></select>

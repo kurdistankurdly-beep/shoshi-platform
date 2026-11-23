@@ -159,7 +159,7 @@ export default async function AdminHome() {
               t={{ title: t("End of day check-in"), done: t("What I did today"), blockers: t("Stuck on anything?"), blockersPh: t("For example: waiting for the client's logo"), tomorrow: t("Tomorrow I will"), send: t("Send check-in"), update: t("Update"), sent: t("Sent") }}
             />
           )}
-          <form action={logTime} className="card">
+          <form action={logTime} className="card scroll-mt-24 target:ring-2 target:ring-orange" id="log-hours">
             <div className="card-title">{t("Log hours")} <span className="text-xs font-semibold text-ink-2">{t("{h} this week", { h: hours(weekMin) })}</span></div>
             <select name="taskId" className="input" aria-label={t("Task")}>
               <option value="">{t("General work")}</option>

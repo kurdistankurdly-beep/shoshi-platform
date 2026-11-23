@@ -162,7 +162,7 @@ export default async function Strategy() {
             );
           })}
         </div>
-        <form action={createLead} className="mt-4 grid gap-2 border-t border-line pt-4 sm:grid-cols-3 lg:grid-cols-7">
+        <form action={createLead} id="new-lead" className="scroll-mt-24 target:ring-2 target:ring-orange mt-4 grid gap-2 border-t border-line pt-4 sm:grid-cols-3 lg:grid-cols-7">
           <input name="name" className="input" placeholder={t("Name or company")} aria-label={t("Name or company")} required />
           <input name="phone" className="input" placeholder={t("Phone")} aria-label={t("Phone")} />
           <select name="side" className="input" aria-label={t("Side")}><option value="PRODUCTION">{t("Production")}</option><option value="DEV">{t("Dev")}</option><option value="BOTH">{t("Both")}</option></select>

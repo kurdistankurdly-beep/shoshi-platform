@@ -61,7 +61,7 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<{ 
             );
           })}
         </div>
-        <form action={createTask} className="card self-start">
+        <form action={createTask} className="card self-start scroll-mt-24 target:ring-2 target:ring-orange" id="new-task">
           <div className="card-title">{t("New task")}</div>
           <input name="title" className="input" placeholder={t("What needs doing")} aria-label={t("Title")} required />
           <textarea name="details" className="input mt-2" placeholder={t("Details (optional)")} aria-label={t("Details")} />

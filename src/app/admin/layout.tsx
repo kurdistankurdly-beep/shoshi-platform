@@ -5,6 +5,7 @@ import { ROLE_LABEL } from "@/lib/constants";
 import { getAdminT } from "@/lib/admin-i18n";
 import { canSupport } from "@/lib/tickets";
 import { RunningTimer } from "@/components/app/RunningTimer";
+import { QuickAdd } from "@/components/app/QuickAdd";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await requireStaff();
@@ -47,6 +48,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     >
       {timed && <RunningTimer title={timed.title} start={user.timerStart!.toISOString()} label={t("Timer running")} stop={t("Stop timer")} href={timed.projectId ? `/admin/projects/${timed.projectId}` : "/admin/tasks"} />}
       {children}
+      <QuickAdd label={t("Add")} items={[
+        { href: "/admin/tasks#new-task", label: t("New task") },
+        { href: "/admin#log-hours", label: t("Log hours") },
+        ...(admin ? [{ href: "/admin/finance#add-money", label: t("Add income or expense") }, { href: "/admin/strategy#new-lead", label: t("New lead") }] : []),
+        { href: "/admin/time-off", label: t("Ask for days off") },
+      ]} />
     </Shell>
   );
 }

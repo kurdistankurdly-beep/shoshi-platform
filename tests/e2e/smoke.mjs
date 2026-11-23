@@ -309,6 +309,11 @@ check(await o.p.locator("#checkins article", { hasText: "Aram" }).locator("text=
 await o.p.goto(BASE + "/admin/notifications");
 check(await o.p.locator("text=Aram is stuck").count(), "blocker did not notify the owner");
 check((await v.p.goto(BASE + lanaRecap)).status() === 404, "a team member who is not a manager can open a client recap");
+// Quick add: the "+" menu opens and goes to the task form
+await v.p.goto(BASE + "/admin/calendar");
+await v.p.click('#quick-add button[aria-label="Add"]');
+await v.p.click('#quick-add a:has-text("New task")'); await v.p.waitForURL(/\/admin\/tasks/);
+check(await v.p.locator("#new-task").isVisible(), "quick add does not open the task form");
 // Phone calendar: Aram makes his private link; the feed has his tasks; a wrong link is 404
 await v.p.goto(BASE + "/admin/profile");
 await v.p.click('#calendar-link button:has-text("Make my calendar link")'); await v.p.waitForTimeout(1200);
