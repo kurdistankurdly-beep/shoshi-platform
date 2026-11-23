@@ -4,16 +4,28 @@ One system for **Shoshi Production** (video shooting, montage, graphic design) a
 
 | Part | Who | What it does |
 | --- | --- | --- |
-| Public website (`/`) | Everyone | Home, Production, Dev, packages, offers, portfolio, instant quote. Kurdish (Sorani), Arabic and English with right-to-left layout. WhatsApp button. |
-| Client portal (`/portal`) | Clients | Project tracker, review videos and designs with comments pinned to a second or a spot, approve or ask for changes, ideas with AI brief and price, files, invoices, brand kit, loyalty points. |
+| Public website (`/`) | Everyone | Home, Production, Dev, packages, offers, portfolio with case-study pages, about and team, contact form, instant quote. Kurdish (Sorani), Arabic and English with right-to-left layout. Google preview card, sitemap. WhatsApp button. |
+| Client portal (`/portal`) | Clients | In Kurdish, Arabic or English. Project tracker, review videos and designs with comments pinned to a second or a spot, approve or ask for changes, monthly content calendar with post approval, ideas with AI brief and price, files, invoices (print or PDF), brand kit, loyalty points, profile and password. |
 | Shoshi Studio (`/portal/studio`, `/admin/studio`) | Clients and team | In-browser photo and video editor: adjust, filters, crop for social sizes, rotate and flip, draggable text, stickers, logo, undo and redo, trim and speed for video, export or save to Files. |
-| Back office (`/admin`) | Owner and team | Role-based home, task boards per role with checklists, time logging, projects with stages and files, money and profit (per month, per side, per project, USD or IQD), invoices with WhatsApp reminders, clients, client ideas to projects, strategy goals, sales pipeline, marketing plan, equipment check-out, team and salaries, packages and website editor. |
-| Phone app | Everyone | Installable app (PWA) with offline page. Open the site on a phone and choose "Add to Home Screen". |
+| Back office (`/admin`) | Owner and team | Role-based home (next 3 days of shoots and deadlines, what needs attention), team calendar, task boards per role with checklists, time logging with budget alerts at 80% and 100%, projects with stages and files, content plan for monthly clients, money and profit (per month, per side, per project, USD or IQD), printable invoices, CSV export, WhatsApp reminders, clients, client ideas to projects, strategy goals, sales pipeline (website quotes and contact messages land here), marketing plan, equipment check-out and booking with clash check, team and salaries, packages, offers and case studies editor, search, profile. |
+| Phone app | Everyone | Installable app (PWA) with bottom tab bar, install button and offline page. On iPhone: Safari, Share, "Add to Home Screen". |
 
 ## Roles
 
 `OWNER`, `MANAGER`, `VIDEOGRAPHER`, `EDITOR` (montage), `DESIGNER`, `DEVELOPER`, `CLIENT`.
 Owner and manager see money, clients, strategy and settings. Other staff see their own tasks, projects, equipment and goals. Only the owner sees salaries and can add team members.
+
+## Put it online (Docker)
+
+Any server with Docker (a VPS from Hetzner, DigitalOcean, or a local Iraqi host):
+
+```bash
+cp .env.example .env     # set AUTH_SECRET (openssl rand -base64 32), POSTGRES_PASSWORD and SITE_URL
+docker compose up -d     # builds the app, starts PostgreSQL, creates the tables
+```
+
+Put a web server with HTTPS (Caddy or Nginx) in front of port 3000. Uploaded files and the database live in Docker volumes, so back them up.
+Set `SEED_DEMO=1` only on a test server to load the demo data.
 
 ## Run it locally
 
@@ -22,10 +34,20 @@ Needs Node 20+ and PostgreSQL 14+.
 ```bash
 cp .env.example .env          # then set DATABASE_URL and a long random AUTH_SECRET
 npm install
-npx prisma db push            # create tables
+npx prisma migrate deploy     # create tables
 npm run db:seed               # demo data (optional)
 npm run dev                   # http://localhost:3000
 ```
+
+Tests:
+
+```bash
+npm test                      # business rules: prices, AI brief, profit, budget alerts, rate limits
+npm run test:e2e              # clicks through every screen; needs a running server with demo data
+                              # and Playwright (npm i -D playwright && npx playwright install chromium)
+```
+
+Changing the database: edit `prisma/schema.prisma`, then `npx prisma migrate dev --name what-changed`.
 
 Demo logins (password `shoshi123`): `owner@shoshi.local`, `manager@shoshi.local`, `aram@shoshi.local` (videographer), `shilan@shoshi.local` (montage editor), `rebaz@shoshi.local` (designer), `karwan@shoshi.local` (developer), `lana@client.local` (client).
 **Delete or change these accounts before going live.**
@@ -41,7 +63,9 @@ src/app/(site)            public website
 src/app/(auth)            login and sign-up
 src/app/portal            client portal
 src/app/admin             back office
-src/app/actions           server actions (auth, public, portal, admin)
+src/app/actions           server actions (auth, account, public, portal, admin)
+src/app/invoice           printable invoice
+tests/                    unit tests and the end-to-end click-through
 src/components/studio     Shoshi Studio editor
 src/lib                   auth, i18n, finance maths, quote calculator, AI brief helper, storage
 ```
@@ -53,5 +77,7 @@ src/lib                   auth, i18n, finance maths, quote calculator, AI brief 
 - Payments: clients mark "I paid" and staff confirm. Online FIB / Qi Card / ZainCash gateways need a merchant account first.
 - AI brief helper (`src/lib/brief.ts`) uses simple rules today; it can call Claude for better Kurdish and Arabic understanding once an API key is approved.
 - WhatsApp alerts: in-app notifications work now; `src/lib/notify.ts` is where WhatsApp Business API delivery would plug in.
-- Have a native speaker check the Kurdish and Arabic texts in `src/lib/i18n.ts`.
+- Have a native speaker check the Kurdish and Arabic texts in `src/lib/i18n.ts`, `src/lib/portal-i18n.ts` and `prisma/seed-i18n.ts`.
+- Replace the demo phone number, email and address in the website footer, contact page and invoice.
+- Security already in place: login and form rate limits, upload size and type limits, files served only to their owner, safe download headers, CSV formula protection. The rate limiter is per server; use Redis if you ever run more than one server.
 - `npm audit` reports advisories in Prisma's CLI tooling (dev-time only); upgrade to Prisma 7 when convenient.

@@ -3,11 +3,13 @@ import { db } from "@/lib/db";
 import { requireClient } from "@/lib/auth";
 import { PageHead, Empty } from "@/components/app/Shell";
 import { Stages } from "@/components/app/Stages";
-import { SIDE_LABEL } from "@/lib/constants";
-import { day, usd } from "@/lib/format";
+import { usd } from "@/lib/format";
+import { dateIn, getPortalDict } from "@/lib/portal-i18n";
 
 export default async function PortalHome() {
   const user = await requireClient();
+  const { p: t, locale } = await getPortalDict();
+  const h = t.home;
   const [projects, invoices, subs] = await Promise.all([
     db.project.findMany({ where: { clientId: user.client.id, status: { not: "CANCELLED" } }, orderBy: [{ status: "asc" }, { dueDate: "asc" }] }),
     db.invoice.findMany({ where: { clientId: user.client.id, status: { in: ["SENT", "OVERDUE"] } }, orderBy: { dueAt: "asc" } }),
@@ -18,49 +20,49 @@ export default async function PortalHome() {
   return (
     <>
       <PageHead
-        title={`Hi ${user.client.company}`}
-        sub={`${active.length} project${active.length === 1 ? "" : "s"} in progress${review.length ? `, ${review.length} waiting for your approval` : ""}.`}
+        title={`${h.hi} ${user.client.company}`}
+        sub={[h.inProgress(active.length), review.length ? h.waiting(review.length) : ""].filter(Boolean).join(locale === "en" ? ", " : "، ") + "."}
       >
-        <Link href="/portal/ideas" className="btn-o btn-sm">Send a new idea</Link>
+        <Link href="/portal/ideas" className="btn-o btn-sm">{h.newIdea}</Link>
       </PageHead>
       <div className="grid gap-5 lg:grid-cols-[2fr_1fr]">
         <div className="grid content-start gap-4">
-          {projects.length === 0 && <Empty>No projects yet. Send us an idea and we will start.</Empty>}
+          {projects.length === 0 && <Empty>{h.noProjects}</Empty>}
           {projects.map((p) => (
             <Link key={p.id} href={`/portal/projects/${p.id}`} className="card block transition hover:border-teal">
               <div className="card-title">
                 <span>{p.title}</span>
                 <span className="flex gap-2">
-                  <span className={p.side === "DEV" ? "pill-o" : "pill-t"}>{SIDE_LABEL[p.side]}</span>
-                  {p.status === "REVIEW" && <span className="pill-o">Needs your review</span>}
-                  {p.status === "DELIVERED" && <span className="pill-g">Delivered</span>}
+                  <span className={p.side === "DEV" ? "pill-o" : "pill-t"}>{t.side[p.side]}</span>
+                  {p.status === "REVIEW" && <span className="pill-o">{h.needsReview}</span>}
+                  {p.status === "DELIVERED" && <span className="pill-g">{h.delivered}</span>}
                 </span>
               </div>
-              <Stages side={p.side} stage={p.stage} />
-              <p className="mt-2 text-xs text-ink-2">{p.code} · Due {day(p.dueDate)}</p>
+              <Stages side={p.side} stage={p.stage} labels={t.stages[p.side]} />
+              <p className="mt-2 text-xs text-ink-2">{p.code} · {h.due} {dateIn(locale, p.dueDate)}</p>
             </Link>
           ))}
         </div>
         <div className="grid content-start gap-4">
           <div className="card">
-            <div className="card-title">My packages</div>
-            {subs.length === 0 ? <p className="text-sm text-ink-2">No monthly package. <Link href="/packages" className="font-bold text-orange">See packages</Link></p> :
-              subs.map((s) => <div key={s.id} className="flex justify-between py-1 text-sm"><b>{s.package.nameEn}</b><span className="num">{usd(s.priceUsd)} / month</span></div>)}
+            <div className="card-title">{h.packages}</div>
+            {subs.length === 0 ? <p className="text-sm text-ink-2">{h.noPackage} <Link href="/packages" className="font-bold text-orange">{h.seePackages}</Link></p> :
+              subs.map((s) => <div key={s.id} className="flex justify-between py-1 text-sm"><b>{(locale === "ku" ? s.package.nameKu : locale === "ar" ? s.package.nameAr : null) || s.package.nameEn}</b><span className="num">{usd(s.priceUsd)} {h.perMonth}</span></div>)}
           </div>
           <div className="card">
-            <div className="card-title">To pay</div>
-            {invoices.length === 0 ? <p className="text-sm text-ink-2">Nothing to pay. Thank you.</p> : (
+            <div className="card-title">{h.toPay}</div>
+            {invoices.length === 0 ? <p className="text-sm text-ink-2">{h.nothingToPay}</p> : (
               <table className="tbl"><tbody>
                 {invoices.map((i) => (
-                  <tr key={i.id}><td>{i.number}</td><td>{i.status === "OVERDUE" ? <span className="pill-r">Late</span> : day(i.dueAt)}</td><td className="num text-end">{usd(i.totalUsd)}</td></tr>
+                  <tr key={i.id}><td>{i.number}</td><td>{i.status === "OVERDUE" ? <span className="pill-r">{h.late}</span> : dateIn(locale, i.dueAt)}</td><td className="num text-end">{usd(i.totalUsd)}</td></tr>
                 ))}
               </tbody></table>
             )}
-            {invoices.length > 0 && <Link href="/portal/invoices" className="btn-o btn-sm mt-3">Pay now</Link>}
+            {invoices.length > 0 && <Link href="/portal/invoices" className="btn-o btn-sm mt-3">{h.payNow}</Link>}
           </div>
           <div className="card bg-yellow-l">
-            <div className="card-title">Loyalty points <span className="num text-2xl">{user.client.points}</span></div>
-            <p className="text-sm text-ink-2">You earn 1 point for every $10. 500 points = a free reel.</p>
+            <div className="card-title">{h.points} <span className="num text-2xl">{user.client.points}</span></div>
+            <p className="text-sm text-ink-2">{h.pointsNote}</p>
           </div>
         </div>
       </div>

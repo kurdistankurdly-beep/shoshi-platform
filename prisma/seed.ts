@@ -286,10 +286,11 @@ async function main() {
   // Gear bookings for upcoming shoots
   const gear = await db.equipment.findMany();
   const g = (name: string) => gear.find((e) => e.name === name)!.id;
+  const droneTask = await db.task.findFirst({ where: { title: "Drone shots in Amedi" } });
   await db.equipmentBooking.createMany({
     data: [
-      { equipmentId: g("DJI Mavic 3 Pro"), userId: u.Aram.id, start: daysFromNow(1, 8), end: daysFromNow(1, 18), note: "Drone shots in Amedi" },
-      { equipmentId: g("Sony A7S III"), userId: u.Aram.id, start: daysFromNow(1, 8), end: daysFromNow(1, 18), note: "Drone shots in Amedi" },
+      { equipmentId: g("DJI Mavic 3 Pro"), userId: u.Aram.id, start: daysFromNow(1, 8), end: daysFromNow(1, 18), note: "Drone shots in Amedi", taskId: droneTask?.id },
+      { equipmentId: g("Sony A7S III"), userId: u.Aram.id, start: daysFromNow(1, 8), end: daysFromNow(1, 18), note: "Drone shots in Amedi", taskId: droneTask?.id },
       { equipmentId: g("Aputure 300d (x2)"), userId: u.Aram.id, start: daysFromNow(3, 9), end: daysFromNow(3, 15), note: "Menu board photos" },
     ],
   });

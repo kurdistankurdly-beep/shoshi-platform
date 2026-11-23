@@ -1,0 +1,197 @@
+import "server-only";
+import { getLocale, type Locale } from "./i18n";
+
+// Client portal texts in English, Kurdish (Sorani) and Arabic.
+// Have a native speaker check the Kurdish and Arabic before launch.
+const en = {
+  nav: { projects: "My projects", projectsShort: "Projects", content: "Content calendar", contentShort: "Content", ideas: "Ideas", studio: "Shoshi Studio", studioShort: "Studio", files: "Files", invoices: "Invoices", brand: "Brand kit", profile: "My profile", website: "Website", install: "Install the app", logout: "Log out", notifications: "Notifications", more: "More", points: "points", client: "Client" },
+  side: { PRODUCTION: "Production", DEV: "Dev", BOTH: "Production + Dev" },
+  stages: { PRODUCTION: ["Brief", "Shooting", "Editing", "Your review", "Delivered"], DEV: ["Plan", "Design", "Build", "Test", "Live"], BOTH: ["Brief", "Production", "Development", "Your review", "Delivered"] },
+  home: {
+    hi: "Hi", inProgress: (n: number) => `${n} project${n === 1 ? "" : "s"} in progress`, waiting: (n: number) => `${n} waiting for your approval`,
+    newIdea: "Send a new idea", noProjects: "No projects yet. Send us an idea and we will start.", needsReview: "Needs your review", delivered: "Delivered", due: "Due",
+    packages: "My packages", noPackage: "No monthly package.", seePackages: "See packages", perMonth: "/ month",
+    toPay: "To pay", nothingToPay: "Nothing to pay. Thank you.", late: "Late", payNow: "Pay now",
+    points: "Loyalty points", pointsNote: "You earn 1 point for every $10. 500 points = a free reel.",
+  },
+  project: {
+    waitingReview: "Waiting for your review", contact: "Your contact", review: "Review", approve: "Approve and finish", whatChange: "What should we change?", askChanges: "Ask for changes",
+    brief: "Brief", briefEmpty: "The team will add the brief here.", files: "Files", approved: "Approved", uploadRefs: "Upload references", uploading: "Uploading…", invoices: "Invoices",
+  },
+  player: {
+    empty: "Nothing to review yet. The team will upload the first version here.", pinHint: "Click to pin a comment to this moment",
+    videoHint: "Click the bar, or pause the video, to comment on that exact second.", download: "Download", noComments: "No comments yet.",
+    commentAt: "Comment at", commentSpot: "Comment on this spot", commentImage: "Write a comment (click the image to pin it)", send: "Send comment", you: "You", comments: "Comments",
+  },
+  ideas: {
+    title: "Ideas", sub: "Tell us what you want. Our AI helper writes a brief and a first price at once.", empty: "Your ideas will show here.",
+    status: { NEW: "Waiting for quote", QUOTED: "Quote ready", ACCEPTED: "Started", DECLINED: "Closed" }, aiBrief: "AI brief", quote: "Quote", openProject: "Open project",
+    form: {
+      title: "Send a new idea", name: "Title", namePh: "Hot chocolate launch video", body: "Tell us your idea",
+      bodyPh: "What do you want, where will you use it, any examples you like? Write in Kurdish, Arabic or English.",
+      type: "Type", prod: "Production (video, montage, design)", dev: "Dev (website, app, system, hardware)", budget: "Budget in USD (optional)",
+      links: "Links to examples (optional)", linksPh: "Instagram or YouTube links", files: "Photos, voice notes or files (optional)", send: "Send idea", sending: "Sending…",
+    },
+  },
+  files: { title: "Files", sub: "Everything we delivered, your uploads and your Studio edits.", upload: "Upload", uploading: "Uploading…", empty: "No files yet.", download: "Download",
+    kind: { deliverable: "Final", draft: "Draft", reference: "Reference", studio: "Studio", brand: "Brand" } as Record<string, string> },
+  invoices: {
+    title: "Invoices", sub: "Pay by FIB, Qi Card, ZainCash, bank transfer or cash.", empty: "No invoices yet.", invoice: "Invoice", for: "For", due: "Due", amount: "Amount", status: "Status",
+    print: "Print / PDF", paid: "Paid", youPaid: (m: string) => `You paid by ${m}. We are confirming.`, iPaid: "I paid", method: "Payment method",
+    gateway: "Online card payment (FIB / Qi Card gateway) will be switched on when Shoshi opens a merchant account.",
+    st: { DRAFT: "Draft", SENT: "Waiting", PAID: "Paid", OVERDUE: "Late", CANCELLED: "Cancelled" } as Record<string, string>,
+  },
+  brand: { title: "Brand kit", sub: "Your colours and fonts. Our designers and Shoshi Studio use them automatically.", colors: "Colours (hex codes, comma separated)", fonts: "Fonts", save: "Save brand kit" },
+  studio: { sub: "Edit your photos and videos. Your brand colours are ready in the colour picker." },
+  notes: { title: "Notifications", readAll: "Mark all as read", empty: "No notifications." },
+  content: {
+    title: "Content calendar", sub: "Every post we plan for you this month. Check the ones waiting for your OK.", waiting: "Waiting for your OK",
+    notePh: "Anything to change? (optional for approve)", approve: "Approve", change: "Ask for changes", empty: "No posts planned for this month yet.",
+    date: "Date", post: "Post", where: "Where", status: "Status", yourNote: "Your note",
+    st: { PLANNED: "Planned", IN_DESIGN: "Being made", CLIENT_REVIEW: "Waiting for you", APPROVED: "Approved", PUBLISHED: "Published" } as Record<string, string>,
+  },
+  profile: {
+    title: "My profile", details: "My details", name: "Name", email: "Email (used to log in)", phone: "Phone or WhatsApp", save: "Save",
+    pw: "Change password", current: "Current password", next: "New password (8+ characters)", again: "New password again",
+  },
+  error: { title: "Something went wrong", body: "Nothing was lost. Try again, and if it keeps happening tell the office.", retry: "Try again" },
+  auth: {
+    login: "Log in", loginSub: "Clients and Shoshi team use the same login.", email: "Email", password: "Password", loggingIn: "Logging in…",
+    newClient: "New client?", createLink: "Create an account", regTitle: "Create a client account", regSub: "Send ideas, follow your projects and edit your photos and videos.",
+    name: "Your name", company: "Company or brand", phone: "Phone or WhatsApp", pw8: "Password (8+ characters)", creating: "Creating…", create: "Create account", already: "Already have one?",
+  },
+};
+
+export type PortalDict = typeof en;
+
+const ku: PortalDict = {
+  nav: { projects: "پرۆژەکانم", projectsShort: "پرۆژەکان", content: "خشتەی ناوەڕۆک", contentShort: "ناوەڕۆک", ideas: "بیرۆکەکان", studio: "ستۆدیۆی شۆشی", studioShort: "ستۆدیۆ", files: "فایلەکان", invoices: "پسوولەکان", brand: "کیتی براند", profile: "پرۆفایلەکەم", website: "ماڵپەڕ", install: "دابەزاندنی ئەپ", logout: "چوونەدەرەوە", notifications: "ئاگادارکردنەوەکان", more: "زیاتر", points: "خاڵ", client: "کڕیار" },
+  side: { PRODUCTION: "بەرهەمهێنان", DEV: "پەرەپێدان", BOTH: "بەرهەمهێنان + پەرەپێدان" },
+  stages: { PRODUCTION: ["پوختە", "وێنەگرتن", "مۆنتاژ", "پێداچوونەوەی تۆ", "ڕادەستکرا"], DEV: ["پلان", "دیزاین", "دروستکردن", "تاقیکردنەوە", "کارا"], BOTH: ["پوختە", "بەرهەمهێنان", "پەرەپێدان", "پێداچوونەوەی تۆ", "ڕادەستکرا"] },
+  home: {
+    hi: "سڵاو", inProgress: (n) => `${n} پرۆژە لە کاردایە`, waiting: (n) => `${n} چاوەڕێی ڕەزامەندی تۆیە`,
+    newIdea: "بیرۆکەیەکی نوێ بنێرە", noProjects: "هێشتا پرۆژە نییە. بیرۆکەیەکمان بۆ بنێرە و دەست پێدەکەین.", needsReview: "پێویستی بە پێداچوونەوەی تۆیە", delivered: "ڕادەستکرا", due: "کۆتا وادە",
+    packages: "پاکێجەکانم", noPackage: "پاکێجی مانگانەت نییە.", seePackages: "پاکێجەکان ببینە", perMonth: "/ مانگ",
+    toPay: "بۆ پارەدان", nothingToPay: "هیچ پارەیەک نەماوە. سوپاس.", late: "دواکەوتوو", payNow: "ئێستا پارە بدە",
+    points: "خاڵی دڵسۆزی", pointsNote: "بۆ هەر ١٠ دۆلار ١ خاڵ وەردەگریت. ٥٠٠ خاڵ = ڕیڵێکی بەخۆڕایی.",
+  },
+  project: {
+    waitingReview: "چاوەڕێی پێداچوونەوەی تۆیە", contact: "پەیوەندیکاری تۆ", review: "پێداچوونەوە", approve: "ڕەزامەندی و تەواوکردن", whatChange: "چی بگۆڕین؟", askChanges: "داوای گۆڕانکاری",
+    brief: "پوختە", briefEmpty: "تیمەکە پوختەکە لێرە زیاد دەکات.", files: "فایلەکان", approved: "پەسەندکراو", uploadRefs: "بارکردنی نموونە", uploading: "بار دەکرێت…", invoices: "پسوولەکان",
+  },
+  player: {
+    empty: "هێشتا هیچ بۆ پێداچوونەوە نییە. تیمەکە یەکەم وەشان لێرە بار دەکات.", pinHint: "کرتە بکە بۆ دانانی تێبینی لەم ساتەدا",
+    videoHint: "کرتە لە هێڵەکە بکە، یان ڤیدیۆکە ڕابگرە، بۆ تێبینی لەسەر ئەو چرکەیە.", download: "داگرتن", noComments: "هێشتا تێبینی نییە.",
+    commentAt: "تێبینی لە", commentSpot: "تێبینی لەسەر ئەم شوێنە", commentImage: "تێبینییەک بنووسە (کرتە لە وێنەکە بکە بۆ دیاریکردنی شوێن)", send: "ناردنی تێبینی", you: "تۆ", comments: "تێبینییەکان",
+  },
+  ideas: {
+    title: "بیرۆکەکان", sub: "پێمان بڵێ چیت دەوێت. یاریدەدەری زیرەکمان یەکسەر پوختە و نرخێکی سەرەتایی دەنووسێت.", empty: "بیرۆکەکانت لێرە دەردەکەون.",
+    status: { NEW: "چاوەڕێی نرخ", QUOTED: "نرخ ئامادەیە", ACCEPTED: "دەستی پێکرد", DECLINED: "داخرا" }, aiBrief: "پوختەی زیرەک", quote: "نرخ", openProject: "کردنەوەی پرۆژە",
+    form: {
+      title: "بیرۆکەیەکی نوێ بنێرە", name: "ناونیشان", namePh: "ڤیدیۆی ناساندنی چۆکلێتی گەرم", body: "بیرۆکەکەت بۆمان باس بکە",
+      bodyPh: "چیت دەوێت، لە کوێ بەکاری دەهێنیت، نموونەیەکت هەیە کە بەدڵت بێت؟ بە کوردی، عەرەبی یان ئینگلیزی بنووسە.",
+      type: "جۆر", prod: "بەرهەمهێنان (ڤیدیۆ، مۆنتاژ، دیزاین)", dev: "پەرەپێدان (ماڵپەڕ، ئەپ، سیستەم، هاردوێر)", budget: "بودجە بە دۆلار (ئارەزوومەندانە)",
+      links: "لینکی نموونە (ئارەزوومەندانە)", linksPh: "لینکی ئینستاگرام یان یوتیوب", files: "وێنە، تۆماری دەنگ یان فایل (ئارەزوومەندانە)", send: "ناردنی بیرۆکە", sending: "دەنێردرێت…",
+    },
+  },
+  files: { title: "فایلەکان", sub: "هەموو ئەوەی ڕادەستمان کردووە، ئەوەی تۆ بارت کردووە و دەستکارییەکانی ستۆدیۆ.", upload: "بارکردن", uploading: "بار دەکرێت…", empty: "هێشتا فایل نییە.", download: "داگرتن",
+    kind: { deliverable: "کۆتایی", draft: "ڕەشنووس", reference: "نموونە", studio: "ستۆدیۆ", brand: "براند" } },
+  invoices: {
+    title: "پسوولەکان", sub: "پارەدان بە FIB، کارتی کی، زەین کاش، گواستنەوەی بانکی یان نەختینە.", empty: "هێشتا پسوولە نییە.", invoice: "پسوولە", for: "بۆ", due: "کۆتا وادە", amount: "بڕ", status: "دۆخ",
+    print: "چاپ / PDF", paid: "دراوە", youPaid: (m) => `بە ${m} پارەت داوە. پشتڕاستی دەکەینەوە.`, iPaid: "پارەم دا", method: "شێوازی پارەدان",
+    gateway: "پارەدانی ئۆنلاین (FIB / کارتی کی) کارا دەکرێت کاتێک شۆشی هەژماری بازرگانی دەکاتەوە.",
+    st: { DRAFT: "ڕەشنووس", SENT: "چاوەڕێ", PAID: "دراوە", OVERDUE: "دواکەوتوو", CANCELLED: "هەڵوەشاوە" },
+  },
+  brand: { title: "کیتی براند", sub: "ڕەنگ و فۆنتەکانت. دیزاینەرەکانمان و ستۆدیۆی شۆشی خۆکارانە بەکاریان دەهێنن.", colors: "ڕەنگەکان (کۆدی hex، بە فاریزە جیا بکەرەوە)", fonts: "فۆنتەکان", save: "پاشەکەوتکردنی کیتی براند" },
+  studio: { sub: "وێنە و ڤیدیۆکانت دەستکاری بکە. ڕەنگەکانی براندەکەت لە هەڵبژاردنی ڕەنگدا ئامادەن." },
+  notes: { title: "ئاگادارکردنەوەکان", readAll: "هەمووی وەک خوێندراوە دابنێ", empty: "ئاگادارکردنەوە نییە." },
+  content: {
+    title: "خشتەی ناوەڕۆک", sub: "هەموو ئەو پۆستانەی ئەم مانگە بۆت پلان دەکەین. ئەوانەی چاوەڕێی ڕەزامەندی تۆن بپشکنە.", waiting: "چاوەڕێی ڕەزامەندی تۆ",
+    notePh: "شتێک هەیە بگۆڕدرێت؟ (بۆ ڕەزامەندی پێویست نییە)", approve: "ڕەزامەندی", change: "داوای گۆڕانکاری", empty: "هێشتا بۆ ئەم مانگە پۆست پلان نەکراوە.",
+    date: "بەروار", post: "پۆست", where: "لە کوێ", status: "دۆخ", yourNote: "تێبینییەکەت",
+    st: { PLANNED: "پلانکراو", IN_DESIGN: "دروست دەکرێت", CLIENT_REVIEW: "چاوەڕێی تۆ", APPROVED: "پەسەندکرا", PUBLISHED: "بڵاوکرایەوە" },
+  },
+  profile: {
+    title: "پرۆفایلەکەم", details: "زانیارییەکانم", name: "ناو", email: "ئیمەیڵ (بۆ چوونەژوورەوە)", phone: "مۆبایل یان واتسئاپ", save: "پاشەکەوتکردن",
+    pw: "گۆڕینی وشەی نهێنی", current: "وشەی نهێنی ئێستا", next: "وشەی نهێنی نوێ (٨+ پیت)", again: "دووبارە وشەی نهێنی نوێ",
+  },
+  error: { title: "هەڵەیەک ڕوویدا", body: "هیچ شتێک لەدەست نەچوو. دووبارە هەوڵ بدەرەوە، ئەگەر بەردەوام بوو بە نووسینگە بڵێ.", retry: "دووبارە هەوڵ بدە" },
+  auth: {
+    login: "چوونەژوورەوە", loginSub: "کڕیاران و تیمی شۆشی هەمان چوونەژوورەوە بەکاردەهێنن.", email: "ئیمەیڵ", password: "وشەی نهێنی", loggingIn: "چوونەژوورەوە…",
+    newClient: "کڕیاری نوێیت؟", createLink: "هەژمارێک دروست بکە", regTitle: "دروستکردنی هەژماری کڕیار", regSub: "بیرۆکە بنێرە، پرۆژەکانت بەدوادا بچۆ و وێنە و ڤیدیۆکانت دەستکاری بکە.",
+    name: "ناوت", company: "کۆمپانیا یان براند", phone: "مۆبایل یان واتسئاپ", pw8: "وشەی نهێنی (٨+ پیت)", creating: "دروست دەکرێت…", create: "دروستکردنی هەژمار", already: "پێشتر هەژمارت هەیە؟",
+  },
+};
+
+const ar: PortalDict = {
+  nav: { projects: "مشاريعي", projectsShort: "المشاريع", content: "تقويم المحتوى", contentShort: "المحتوى", ideas: "الأفكار", studio: "استوديو شوشي", studioShort: "الاستوديو", files: "الملفات", invoices: "الفواتير", brand: "هوية العلامة", profile: "ملفي الشخصي", website: "الموقع", install: "تثبيت التطبيق", logout: "تسجيل الخروج", notifications: "الإشعارات", more: "المزيد", points: "نقطة", client: "عميل" },
+  side: { PRODUCTION: "الإنتاج", DEV: "التطوير", BOTH: "الإنتاج + التطوير" },
+  stages: { PRODUCTION: ["الملخص", "التصوير", "المونتاج", "مراجعتك", "تم التسليم"], DEV: ["الخطة", "التصميم", "البناء", "الاختبار", "يعمل"], BOTH: ["الملخص", "الإنتاج", "التطوير", "مراجعتك", "تم التسليم"] },
+  home: {
+    hi: "مرحباً", inProgress: (n) => `${n} مشروع قيد التنفيذ`, waiting: (n) => `${n} بانتظار موافقتك`,
+    newIdea: "أرسل فكرة جديدة", noProjects: "لا توجد مشاريع بعد. أرسل لنا فكرة وسنبدأ.", needsReview: "يحتاج مراجعتك", delivered: "تم التسليم", due: "الموعد",
+    packages: "باقاتي", noPackage: "لا توجد باقة شهرية.", seePackages: "شاهد الباقات", perMonth: "/ شهر",
+    toPay: "للدفع", nothingToPay: "لا يوجد ما تدفعه. شكراً لك.", late: "متأخر", payNow: "ادفع الآن",
+    points: "نقاط الولاء", pointsNote: "تحصل على نقطة لكل 10 دولار. 500 نقطة = ريلز مجاني.",
+  },
+  project: {
+    waitingReview: "بانتظار مراجعتك", contact: "مسؤول التواصل", review: "المراجعة", approve: "موافقة وإنهاء", whatChange: "ماذا نغيّر؟", askChanges: "طلب تعديلات",
+    brief: "الملخص", briefEmpty: "سيضيف الفريق الملخص هنا.", files: "الملفات", approved: "معتمد", uploadRefs: "رفع أمثلة", uploading: "جارٍ الرفع…", invoices: "الفواتير",
+  },
+  player: {
+    empty: "لا يوجد شيء للمراجعة بعد. سيرفع الفريق النسخة الأولى هنا.", pinHint: "انقر لتثبيت تعليق على هذه اللحظة",
+    videoHint: "انقر على الشريط، أو أوقف الفيديو، للتعليق على تلك الثانية بالضبط.", download: "تنزيل", noComments: "لا توجد تعليقات بعد.",
+    commentAt: "تعليق عند", commentSpot: "تعليق على هذا المكان", commentImage: "اكتب تعليقاً (انقر على الصورة لتحديد المكان)", send: "إرسال التعليق", you: "أنت", comments: "التعليقات",
+  },
+  ideas: {
+    title: "الأفكار", sub: "أخبرنا بما تريد. مساعدنا الذكي يكتب ملخصاً وسعراً أولياً فوراً.", empty: "ستظهر أفكارك هنا.",
+    status: { NEW: "بانتظار السعر", QUOTED: "السعر جاهز", ACCEPTED: "بدأ العمل", DECLINED: "مغلق" }, aiBrief: "الملخص الذكي", quote: "السعر", openProject: "فتح المشروع",
+    form: {
+      title: "أرسل فكرة جديدة", name: "العنوان", namePh: "فيديو إطلاق الشوكولاتة الساخنة", body: "أخبرنا بفكرتك",
+      bodyPh: "ماذا تريد، وأين ستستخدمه، وهل لديك أمثلة تعجبك؟ اكتب بالكردية أو العربية أو الإنجليزية.",
+      type: "النوع", prod: "الإنتاج (فيديو، مونتاج، تصميم)", dev: "التطوير (موقع، تطبيق، نظام، أجهزة)", budget: "الميزانية بالدولار (اختياري)",
+      links: "روابط أمثلة (اختياري)", linksPh: "روابط إنستغرام أو يوتيوب", files: "صور أو رسائل صوتية أو ملفات (اختياري)", send: "إرسال الفكرة", sending: "جارٍ الإرسال…",
+    },
+  },
+  files: { title: "الملفات", sub: "كل ما سلّمناه، وما رفعته أنت، وتعديلاتك في الاستوديو.", upload: "رفع", uploading: "جارٍ الرفع…", empty: "لا توجد ملفات بعد.", download: "تنزيل",
+    kind: { deliverable: "نهائي", draft: "مسودة", reference: "مثال", studio: "استوديو", brand: "هوية" } },
+  invoices: {
+    title: "الفواتير", sub: "ادفع عبر FIB أو كي كارد أو زين كاش أو تحويل بنكي أو نقداً.", empty: "لا توجد فواتير بعد.", invoice: "الفاتورة", for: "مقابل", due: "الاستحقاق", amount: "المبلغ", status: "الحالة",
+    print: "طباعة / PDF", paid: "مدفوعة", youPaid: (m) => `دفعت عبر ${m}. نحن نتحقق من ذلك.`, iPaid: "دفعت", method: "طريقة الدفع",
+    gateway: "سيتم تفعيل الدفع الإلكتروني (FIB / كي كارد) عندما تفتح شوشي حساب تاجر.",
+    st: { DRAFT: "مسودة", SENT: "بانتظار الدفع", PAID: "مدفوعة", OVERDUE: "متأخرة", CANCELLED: "ملغاة" },
+  },
+  brand: { title: "هوية العلامة", sub: "ألوانك وخطوطك. يستخدمها مصممونا واستوديو شوشي تلقائياً.", colors: "الألوان (رموز hex مفصولة بفواصل)", fonts: "الخطوط", save: "حفظ هوية العلامة" },
+  studio: { sub: "عدّل صورك وفيديوهاتك. ألوان علامتك جاهزة في منتقي الألوان." },
+  notes: { title: "الإشعارات", readAll: "تعليم الكل كمقروء", empty: "لا توجد إشعارات." },
+  content: {
+    title: "تقويم المحتوى", sub: "كل منشور نخطط له لك هذا الشهر. راجع المنشورات التي تنتظر موافقتك.", waiting: "بانتظار موافقتك",
+    notePh: "هل هناك ما يجب تغييره؟ (اختياري عند الموافقة)", approve: "موافقة", change: "طلب تعديلات", empty: "لا توجد منشورات مخططة لهذا الشهر بعد.",
+    date: "التاريخ", post: "المنشور", where: "المنصة", status: "الحالة", yourNote: "ملاحظتك",
+    st: { PLANNED: "مخطط", IN_DESIGN: "قيد التنفيذ", CLIENT_REVIEW: "بانتظارك", APPROVED: "معتمد", PUBLISHED: "منشور" },
+  },
+  profile: {
+    title: "ملفي الشخصي", details: "بياناتي", name: "الاسم", email: "البريد الإلكتروني (لتسجيل الدخول)", phone: "الهاتف أو واتساب", save: "حفظ",
+    pw: "تغيير كلمة المرور", current: "كلمة المرور الحالية", next: "كلمة مرور جديدة (8 أحرف أو أكثر)", again: "كلمة المرور الجديدة مرة أخرى",
+  },
+  error: { title: "حدث خطأ ما", body: "لم يضِع شيء. حاول مرة أخرى، وإذا تكرر الأمر أخبر المكتب.", retry: "حاول مرة أخرى" },
+  auth: {
+    login: "تسجيل الدخول", loginSub: "العملاء وفريق شوشي يستخدمون نفس صفحة الدخول.", email: "البريد الإلكتروني", password: "كلمة المرور", loggingIn: "جارٍ الدخول…",
+    newClient: "عميل جديد؟", createLink: "أنشئ حساباً", regTitle: "إنشاء حساب عميل", regSub: "أرسل أفكارك، وتابع مشاريعك، وعدّل صورك وفيديوهاتك.",
+    name: "اسمك", company: "الشركة أو العلامة", phone: "الهاتف أو واتساب", pw8: "كلمة المرور (8 أحرف أو أكثر)", creating: "جارٍ الإنشاء…", create: "إنشاء الحساب", already: "لديك حساب؟",
+  },
+};
+
+const DICTS: Record<Locale, PortalDict> = { en, ku, ar };
+
+export async function getPortalDict() {
+  const locale = await getLocale();
+  return { p: DICTS[locale], locale, dir: (locale === "en" ? "ltr" : "rtl") as "ltr" | "rtl" };
+}
+
+/** Dates in the visitor's language (Kurdish uses Arabic-script month names via ckb). */
+export function dateIn(locale: Locale, d: Date | null | undefined, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }) {
+  if (!d) return "—";
+  const tag = locale === "ku" ? "ckb-IQ" : locale === "ar" ? "ar-IQ" : "en-GB";
+  return new Date(d).toLocaleDateString(tag, { ...opts, numberingSystem: "latn" });
+}

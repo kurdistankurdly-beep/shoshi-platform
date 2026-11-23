@@ -119,6 +119,15 @@ check(await m.p.locator('nav[aria-label="Main"]').isVisible(), "phone tab bar mi
 await m.p.click('button:has-text("More")');
 check(await m.p.getByRole("link", { name: "Brand kit" }).last().isVisible(), "phone More menu did not open");
 
+// Client portal in Kurdish (right-to-left)
+const k = await b.newContext({ viewport: { width: 1360, height: 900 } });
+await k.addCookies([{ name: "lang", value: "ku", url: BASE }]);
+const kp = await k.newPage();
+await kp.goto(BASE + "/login"); await kp.fill("#email", "lana@client.local"); await kp.fill("#password", "shoshi123");
+await Promise.all([kp.waitForURL(/\/portal/), kp.click("form button.btn-o")]);
+check(await kp.locator("text=پرۆژەکانم").first().isVisible(), "Kurdish portal menu missing");
+check((await kp.locator("div[dir=rtl]").count()) > 0, "Kurdish portal is not right-to-left");
+
 console.log(problems.length ? `PROBLEMS (${problems.length}):\n` + problems.join("\n") : "ALL GOOD");
 await b.close();
 process.exit(problems.length ? 1 : 0);

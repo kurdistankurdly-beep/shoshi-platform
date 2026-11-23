@@ -26,7 +26,10 @@ export default async function AdminHome() {
 
   let overview: React.ReactNode = null;
   if (admin) {
-    const [rows, profits, overdue, newIdeas, newLeads, lateTasks, team] = await Promise.all([
+    const now = new Date();
+    const startToday = new Date(now); startToday.setHours(0, 0, 0, 0);
+    const in2 = new Date(startToday.getTime() + 3 * 864e5);
+    const [rows, profits, overdue, newIdeas, newLeads, lateTasks, team, soon, deadlines, postsWaiting, postsAtRisk, lateGear] = await Promise.all([
       monthly(2),
       projectProfits(),
       db.invoice.findMany({ where: { status: { in: ["OVERDUE", "SENT"] }, dueAt: { lt: new Date() } }, include: { client: true } }),
@@ -34,7 +37,13 @@ export default async function AdminHome() {
       db.lead.count({ where: { stage: "NEW" } }),
       db.task.findMany({ where: { status: { not: "DONE" }, dueAt: { lt: new Date() } }, include: { assignee: true, project: true }, orderBy: { dueAt: "asc" } }),
       db.user.findMany({ where: { role: { notIn: ["CLIENT", "OWNER"] }, active: true }, include: { tasks: { where: { status: { not: "DONE" } } } } }),
+      db.task.findMany({ where: { status: { not: "DONE" }, dueAt: { gte: startToday, lt: in2 }, OR: [{ role: "VIDEOGRAPHER" }, { location: { not: null } }] }, include: { assignee: true, bookings: { include: { equipment: true } } }, orderBy: { dueAt: "asc" } }),
+      db.project.findMany({ where: { status: { in: ["BRIEF", "IN_PROGRESS", "REVIEW"] }, dueDate: { gte: startToday, lt: in2 } }, include: { client: true }, orderBy: { dueDate: "asc" } }),
+      db.contentPost.count({ where: { status: "CLIENT_REVIEW" } }),
+      db.contentPost.findMany({ where: { status: { in: ["PLANNED", "IN_DESIGN"] }, date: { gte: now, lt: in2 } }, include: { client: true }, orderBy: { date: "asc" } }),
+      db.equipment.findMany({ where: { status: "CHECKED_OUT", returnBy: { lt: now } }, include: { holder: true } }),
     ]);
+    const when = (d: Date) => `${d.toDateString() === now.toDateString() ? "Today" : d.toLocaleDateString("en-GB", { weekday: "short" })} ${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
     const [prev, cur] = rows;
     const over = profits.filter((p) => p.overBudget && p.status !== "DELIVERED");
     overview = (
@@ -46,13 +55,41 @@ export default async function AdminHome() {
           <Kpi label="New ideas and leads" value={String(newIdeas + newLeads)} accent="border-t-ink" delta={`${newIdeas} ideas, ${newLeads} leads`} good />
         </div>
         <div className="mt-5 grid gap-5 lg:grid-cols-3">
+          <div className="card lg:col-span-2">
+            <div className="card-title">Next 3 days <Link href="/admin/calendar?who=all" className="text-xs font-bold text-orange">Calendar</Link></div>
+            {!soon.length && !deadlines.length ? <p className="text-sm text-ink-2">No shoots or deadlines in the next 3 days.</p> : (
+              <ul className="divide-y divide-line text-sm">
+                {soon.map((t) => (
+                  <li key={t.id} className="flex flex-wrap items-center gap-2 py-2">
+                    <span className="pill-o">Shoot</span><b className="num">{when(t.dueAt!)}</b><span>{t.title}</span>
+                    <span className="text-ink-2">{[t.assignee?.name, t.location].filter(Boolean).join(" · ")}</span>
+                    {t.bookings.length > 0 ? <span className="pill-g">{t.bookings.length} gear booked</span> : <Link href="/admin/equipment" className="pill-y">No gear booked</Link>}
+                  </li>
+                ))}
+                {deadlines.map((p) => (
+                  <li key={p.id} className="flex flex-wrap items-center gap-2 py-2">
+                    <span className="pill-k">Deadline</span><b className="num">{when(p.dueDate!)}</b>
+                    <Link href={`/admin/projects/${p.id}`} className="hover:text-orange">{p.code} {p.title}</Link><span className="text-ink-2">{p.client.company}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <Link href="/admin/content" className="card block hover:border-teal">
+            <div className="card-title">Content plan</div>
+            <div className="num text-4xl font-black">{postsWaiting}</div>
+            <p className="text-sm text-ink-2">post{postsWaiting === 1 ? "" : "s"} waiting for the client&apos;s OK</p>
+            {postsAtRisk.length > 0 && <p className="mt-2 text-sm font-semibold text-orange-d">{postsAtRisk.length} due in 3 days and not ready</p>}
+          </Link>
           <div className="card">
             <div className="card-title">Needs attention</div>
             <ul className="space-y-2 text-sm">
               {over.map((p) => <li key={p.id}><span className="pill-r me-2">Over budget</span><Link className="font-semibold hover:text-orange" href={`/admin/projects/${p.id}`}>{p.title}</Link> <span className="text-ink-2">{hours(p.hoursUsed * 60)} of {p.budgetHours} h</span></li>)}
               {overdue.map((i) => <li key={i.id}><span className="pill-r me-2">Late payment</span>{i.client.company} · {usd(i.totalUsd)} · due {day(i.dueAt)}</li>)}
+              {lateGear.map((e) => <li key={e.id}><span className="pill-r me-2">Gear not back</span>{e.name} · {e.holder?.name}</li>)}
+              {postsAtRisk.map((p) => <li key={p.id}><span className="pill-y me-2">Post not ready</span><Link className="hover:text-orange" href={`/admin/content?client=${p.clientId}`}>{p.client.company}: {p.title}</Link> · {when(p.date)}</li>)}
               {lateTasks.slice(0, 5).map((t) => <li key={t.id}><span className="pill-o me-2">Late task</span>{t.title} · {t.assignee?.name}</li>)}
-              {!over.length && !overdue.length && !lateTasks.length && <li className="text-ink-2">Nothing urgent. Good day.</li>}
+              {!over.length && !overdue.length && !lateTasks.length && !lateGear.length && !postsAtRisk.length && <li className="text-ink-2">Nothing urgent. Good day.</li>}
             </ul>
           </div>
           <div className="card lg:col-span-2">

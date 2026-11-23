@@ -1,8 +1,8 @@
 import type { Side } from "@prisma/client";
 import { STAGES } from "@/lib/constants";
 
-export function Stages({ side, stage }: { side: Side; stage: number }) {
-  const list = STAGES[side];
+export function Stages({ side, stage, labels }: { side: Side; stage: number; labels?: string[] }) {
+  const list = labels ?? STAGES[side];
   return (
     <ol className="my-2 flex">
       {list.map((s, i) => {

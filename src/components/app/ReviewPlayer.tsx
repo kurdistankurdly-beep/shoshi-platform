@@ -4,10 +4,17 @@ import { useRef, useState } from "react";
 type F = { id: string; name: string; mime: string };
 type C = { id: string; body: string; atSecond: number | null; x: number | null; y: number | null; fileId: string | null; author: string; mine: boolean; when: string };
 
+export type PlayerText = { empty: string; pinHint: string; videoHint: string; download: string; noComments: string; commentAt: string; commentSpot: string; commentImage: string; send: string };
+const EN: PlayerText = {
+  empty: "Nothing to review yet. The team will upload the first version here.", pinHint: "Click to pin a comment to this moment",
+  videoHint: "Click the bar, or pause the video, to comment on that exact second.", download: "Download", noComments: "No comments yet.",
+  commentAt: "Comment at", commentSpot: "Comment on this spot", commentImage: "Write a comment (click the image to pin it)", send: "Send comment",
+};
+
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 /** Shows a project's video or image with comments pinned to a second or a spot. */
-export function ReviewPlayer({ projectId, files, comments, action }: { projectId: string; files: F[]; comments: C[]; action: (f: FormData) => Promise<void> }) {
+export function ReviewPlayer({ projectId, files, comments, action, text: tx = EN }: { projectId: string; files: F[]; comments: C[]; action: (f: FormData) => Promise<void>; text?: PlayerText }) {
   const media = files.filter((f) => f.mime.startsWith("video") || f.mime.startsWith("image"));
   const [fileId, setFileId] = useState(media[0]?.id);
   const file = media.find((f) => f.id === fileId);
@@ -30,7 +37,7 @@ export function ReviewPlayer({ projectId, files, comments, action }: { projectId
           </div>
         )}
         {!file ? (
-          <div className="grid aspect-video place-items-center rounded-xl bg-ink text-sm text-[#9aa6ad]">Nothing to review yet. The team will upload the first version here.</div>
+          <div className="grid aspect-video place-items-center rounded-xl bg-ink text-sm text-[#9aa6ad]">{tx.empty}</div>
         ) : isVideo ? (
           <>
             <video
@@ -43,8 +50,9 @@ export function ReviewPlayer({ projectId, files, comments, action }: { projectId
               onTimeUpdate={(e) => setT(e.currentTarget.currentTime)}
             />
             <div
+              dir="ltr"
               className="relative mt-3 h-8 cursor-pointer rounded-lg bg-grid"
-              title="Click to pin a comment to this moment"
+              title={tx.pinHint}
               onClick={(e) => {
                 const r = e.currentTarget.getBoundingClientRect();
                 const s = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (dur || 1);
@@ -57,7 +65,7 @@ export function ReviewPlayer({ projectId, files, comments, action }: { projectId
               ))}
               {pin?.at != null && <span className="absolute -top-1 h-10 w-3 -translate-x-1/2 rounded bg-teal" style={{ left: `${dur ? (pin.at / dur) * 100 : 0}%` }} />}
             </div>
-            <p className="mt-1 text-xs text-ink-2">Click the bar, or pause the video, to comment on that exact second.</p>
+            <p className="mt-1 text-xs text-ink-2">{tx.videoHint}</p>
           </>
         ) : (
           <div
@@ -76,11 +84,11 @@ export function ReviewPlayer({ projectId, files, comments, action }: { projectId
             {pin?.x != null && <span className="absolute h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-teal" style={{ left: `${pin.x * 100}%`, top: `${(pin.y as number) * 100}%` }} />}
           </div>
         )}
-        {file && <a href={`/files/${file.id}?download=1`} className="btn-k btn-sm mt-3">Download</a>}
+        {file && <a href={`/files/${file.id}?download=1`} className="btn-k btn-sm mt-3">{tx.download}</a>}
       </div>
       <div className="flex flex-col">
         <div className="max-h-[420px] space-y-2 overflow-y-auto">
-          {list.length === 0 && <p className="text-sm text-ink-2">No comments yet.</p>}
+          {list.length === 0 && <p className="text-sm text-ink-2">{tx.noComments}</p>}
           {list.map((c, i) => (
             <div key={c.id} className={`rounded-lg p-2.5 text-sm ${c.mine ? "bg-teal-l" : "bg-panel"}`}>
               <div className="mb-0.5 flex items-center gap-2 text-xs text-ink-2">
@@ -103,8 +111,8 @@ export function ReviewPlayer({ projectId, files, comments, action }: { projectId
           <input type="hidden" name="atSecond" value={pin?.at ?? (isVideo && t > 0 ? t : "")} />
           <input type="hidden" name="x" value={pin?.x ?? ""} />
           <input type="hidden" name="y" value={pin?.y ?? ""} />
-          <textarea name="body" required className="input min-h-20" placeholder={isVideo ? `Comment at ${fmt(pin?.at ?? t)}` : pin ? "Comment on this spot" : "Write a comment (click the image to pin it)"} />
-          <button className="btn-d btn-sm mt-2">Send comment</button>
+          <textarea name="body" required className="input min-h-20" placeholder={isVideo ? `${tx.commentAt} ${fmt(pin?.at ?? t)}` : pin ? tx.commentSpot : tx.commentImage} />
+          <button className="btn-d btn-sm mt-2">{tx.send}</button>
         </form>
       </div>
     </div>

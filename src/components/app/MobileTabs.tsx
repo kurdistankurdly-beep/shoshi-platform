@@ -8,7 +8,7 @@ import type { NavItem } from "./Shell";
 const isOn = (path: string, href: string) => path === href || (href.split("/").length > 2 && path.startsWith(href + "/"));
 
 /** Phone layout: bottom tab bar with the main screens, and "More" for the rest. */
-export function MobileTabs({ tabs, nav, extra }: { tabs: NavItem[]; nav: NavItem[]; extra: React.ReactNode }) {
+export function MobileTabs({ tabs, nav, extra, more = "More" }: { tabs: NavItem[]; nav: NavItem[]; extra: React.ReactNode; more?: string }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
@@ -43,7 +43,7 @@ export function MobileTabs({ tabs, nav, extra }: { tabs: NavItem[]; nav: NavItem
         })}
         <button type="button" onClick={() => setOpen((o) => !o)} className={`flex flex-col items-center gap-1 py-2.5 ${open || moreOn ? "text-yellow" : ""}`} aria-expanded={open}>
           <Icon name="more" size={22} />
-          <span>More</span>
+          <span>{more}</span>
         </button>
       </nav>
     </>
