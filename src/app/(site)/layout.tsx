@@ -5,6 +5,9 @@ import { getDict, isRtl } from "@/lib/i18n";
 import { getSession } from "@/lib/auth";
 import { InstallButton } from "@/components/app/InstallButton";
 import { CONTACT, shoshiWhatsApp } from "@/lib/contact";
+import { JsonLd } from "@/components/site/JsonLd";
+
+const SITE_URL = process.env.SITE_URL ?? "http://localhost:3000";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const { t, locale } = await getDict();
@@ -33,6 +36,13 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           </div>
         </header>
         <main className="mx-auto max-w-6xl px-6 pb-16">{children}</main>
+        <JsonLd data={{
+          "@context": "https://schema.org", "@type": "ProfessionalService", name: "Shoshi", alternateName: ["Shoshi Production", "Shoshi Dev"],
+          url: SITE_URL, logo: `${SITE_URL}/logo-color.png`, image: `${SITE_URL}/icon-512.png`, telephone: CONTACT.phone, email: CONTACT.email,
+          address: { "@type": "PostalAddress", addressLocality: "Erbil", addressRegion: "Kurdistan Region", addressCountry: "IQ" },
+          areaServed: ["Kurdistan Region", "Iraq"], availableLanguage: ["ckb", "ar", "en"], priceRange: "$$",
+          knowsAbout: ["Video production", "Video editing", "Graphic design", "Web development", "Mobile apps", "Business software"],
+        }} />
       </div>
       <footer className="bg-ink py-10 text-sm text-[#cfd6da]">
         <div className="mx-auto grid max-w-6xl gap-6 px-6 md:grid-cols-3">

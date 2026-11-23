@@ -15,6 +15,19 @@ export async function getLocale(): Promise<Locale> {
 // Kurdish (Sorani) and Arabic texts should be checked by a native speaker before launch.
 const en = {
   nav: { production: "Production", dev: "Dev", packages: "Packages", work: "Work", quote: "Get a quote", login: "Client login", portal: "My portal", office: "Back office" },
+  faq: {
+    title: "Questions people ask",
+    items: [
+      ["How do I pay?", "FIB, Qi Card, ZainCash, bank transfer, or cash at our office in Erbil. You can pay in dollars or dinars, and every invoice is in your portal."],
+      ["How fast do I get my video?", "A reel is usually ready 3 to 5 working days after the shoot. Bigger films take 1 to 2 weeks. You can follow every step in your portal."],
+      ["How many changes can I ask for?", "Each package lists its rounds of changes. You leave comments on the video at the exact second you want changed, so nothing gets lost."],
+      ["Do you shoot outside Erbil?", "Yes, anywhere in the Kurdistan Region and Iraq. Travel outside Erbil is added to the quote, so you see it before you say yes."],
+      ["Who owns the photos and videos?", "You do, once the invoice is paid. We only show your work in our portfolio if you agree."],
+      ["Can one team do our content and our website or app?", "Yes. Shoshi Dev builds the website, app or system and the production team fills it with photos, videos and designs. One team, one plan."],
+      ["Do you work in Kurdish, Arabic and English?", "Yes. Scripts, subtitles, designs and websites in all three."],
+      ["How do I start?", "Send your idea on the quote page or message us on WhatsApp. We answer within one working day with a price range."],
+    ] as [string, string][],
+  },
   hero: {
     kick: "Get People",
     big: "TALKING",
@@ -122,6 +135,19 @@ type Dict = typeof en;
 
 const ku: Dict = {
   nav: { production: "بەرهەمهێنان", dev: "پەرەپێدان", packages: "پاکێجەکان", work: "کارەکان", quote: "نرخ وەربگرە", login: "چوونەژوورەوەی کڕیار", portal: "پۆرتاڵەکەم", office: "نووسینگە" },
+  faq: {
+    title: "پرسیارە باوەکان",
+    items: [
+      ["چۆن پارە بدەم؟", "FIB، کی کارد، زەین کاش، گواستنەوەی بانکی، یان نەختینە لە نووسینگەکەمان لە هەولێر. دەتوانیت بە دۆلار یان دینار پارە بدەیت، و هەموو پسوولەکان لە پۆرتاڵەکەتدان."],
+      ["ڤیدیۆکەم کەی ئامادە دەبێت؟", "ڕیلێک بەزۆری 3 بۆ 5 ڕۆژی کار دوای وێنەگرتن ئامادە دەبێت. فیلمە گەورەکان 1 بۆ 2 هەفتە دەخایەنن. هەموو هەنگاوێک لە پۆرتاڵەکەتدا دەبینیت."],
+      ["چەند جار دەتوانم داوای گۆڕانکاری بکەم؟", "هەر پاکێجێک ژمارەی خولەکانی گۆڕانکاری تێدا نووسراوە. تێبینییەکانت ڕێک لەسەر ئەو چرکەیەی ڤیدیۆکە دادەنێیت کە دەتەوێت بگۆڕدرێت، بۆیە هیچ شتێک ون نابێت."],
+      ["لە دەرەوەی هەولێر وێنە دەگرن؟", "بەڵێ، لە هەموو هەرێمی کوردستان و عێراق. هاتووچۆی دەرەوەی هەولێر دەخرێتە سەر نرخەکە، بۆیە پێش ڕەزامەندی دەیبینیت."],
+      ["وێنە و ڤیدیۆکان هی کێن؟", "هی تۆن، دوای دانی پسوولەکە. تەنها ئەگەر ڕازی بیت کارەکەت لە پۆرتفۆلیۆکەماندا پیشان دەدەین."],
+      ["دەتوانن هەم ناوەڕۆک و هەم ماڵپەڕ یان ئەپەکەمان دروست بکەن؟", "بەڵێ. شۆشی دێڤ ماڵپەڕ، ئەپ یان سیستەمەکە دروست دەکات و تیمی بەرهەمهێنان بە وێنە و ڤیدیۆ و دیزاین پڕی دەکاتەوە. یەک تیم، یەک پلان."],
+      ["بە کوردی، عەرەبی و ئینگلیزی کار دەکەن؟", "بەڵێ. سیناریۆ، ژێرنووس، دیزاین و ماڵپەڕ بە هەر سێ زمانەکە."],
+      ["چۆن دەست پێبکەم؟", "بیرۆکەکەت لە پەڕەی نرخ بنێرە یان لە واتسئاپ نامەمان بۆ بنێرە. لە ماوەی یەک ڕۆژی کاردا بە مەودای نرخێک وەڵامت دەدەینەوە."],
+    ] as [string, string][],
+  },
   hero: {
     kick: "خەڵک بخەرە",
     big: "قسەکردن",
@@ -227,6 +253,19 @@ const ku: Dict = {
 
 const ar: Dict = {
   nav: { production: "الإنتاج", dev: "التطوير", packages: "الباقات", work: "أعمالنا", quote: "اطلب سعراً", login: "دخول العملاء", portal: "بوابتي", office: "المكتب" },
+  faq: {
+    title: "أسئلة شائعة",
+    items: [
+      ["كيف أدفع؟", "FIB أو كي كارد أو زين كاش أو تحويل بنكي أو نقداً في مكتبنا في أربيل. يمكنك الدفع بالدولار أو بالدينار، وكل الفواتير في بوابتك."],
+      ["متى يصبح الفيديو جاهزاً؟", "الريل عادةً جاهز خلال 3 إلى 5 أيام عمل بعد التصوير. الأفلام الأكبر تأخذ من أسبوع إلى أسبوعين. تتابع كل خطوة في بوابتك."],
+      ["كم مرة يمكنني طلب تعديلات؟", "كل باقة تذكر عدد جولات التعديل. تضع ملاحظاتك على الفيديو عند الثانية التي تريد تعديلها بالضبط، فلا يضيع شيء."],
+      ["هل تصورون خارج أربيل؟", "نعم، في كل إقليم كردستان والعراق. تكلفة السفر خارج أربيل تُضاف إلى عرض السعر، فتراها قبل الموافقة."],
+      ["لمن الصور والفيديوهات؟", "لك، بعد دفع الفاتورة. لا نعرض عملك في معرض أعمالنا إلا بموافقتك."],
+      ["هل يمكن لفريق واحد أن يصنع المحتوى والموقع أو التطبيق؟", "نعم. شوشي ديف يبني الموقع أو التطبيق أو النظام، وفريق الإنتاج يملؤه بالصور والفيديو والتصاميم. فريق واحد وخطة واحدة."],
+      ["هل تعملون بالكردية والعربية والإنجليزية؟", "نعم. سيناريوهات وترجمات وتصاميم ومواقع باللغات الثلاث."],
+      ["كيف أبدأ؟", "أرسل فكرتك من صفحة عرض السعر أو راسلنا على واتساب. نرد خلال يوم عمل واحد بنطاق سعري."],
+    ] as [string, string][],
+  },
   hero: {
     kick: "اجعل الناس",
     big: "يتحدثون",

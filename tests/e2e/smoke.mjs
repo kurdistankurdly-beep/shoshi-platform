@@ -49,6 +49,12 @@ if (process.env.CRON_SECRET) {
 // Public website
 const pub = await session(null, ["/", "/production", "/dev", "/packages", "/packages?side=both", "/work", "/work/clinic-booking-app", "/about", "/contact", "/quote", "/register", "/sitemap.xml", "/robots.txt", "/nope"]);
 check((await (await pub.p.request.get(BASE + "/nope")).status()) === 404, "unknown page should be 404");
+// Questions and answers, and business details for Google
+await pub.p.goto(BASE + "/packages");
+await pub.p.click("#faq summary >> nth=0");
+check(await pub.p.locator("#faq details[open]", { hasText: "ZainCash" }).count(), "FAQ answer does not open");
+const ld = (await pub.p.locator('script[type="application/ld+json"]').allTextContents()).map((x) => JSON.parse(x)["@type"]);
+check(["ProfessionalService", "FAQPage", "OfferCatalog"].every((x) => ld.includes(x)), "structured data missing: " + ld.join(","));
 await pub.p.goto(BASE + "/contact");
 await pub.p.fill("input[name=name]", "E2E Contact"); await pub.p.fill("input[name=phone]", "07501234567");
 await pub.p.fill("textarea[name=message]", "We need a menu design and a website.");

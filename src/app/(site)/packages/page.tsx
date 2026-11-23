@@ -4,6 +4,9 @@ import { db } from "@/lib/db";
 import { getDict, sideName } from "@/lib/i18n";
 import { PackageCard } from "@/components/site/PackageCard";
 import { Offers } from "@/components/site/Offers";
+import { Faq } from "@/components/site/Faq";
+import { JsonLd } from "@/components/site/JsonLd";
+import { pick } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Packages and offers" };
@@ -31,6 +34,11 @@ export default async function Packages({ searchParams }: { searchParams: Promise
       <h2 className="sr-only">{sideName(t, side)}</h2>
       <div className="grid gap-5 md:grid-cols-3">{packages.map((p) => <PackageCard key={p.id} p={p} locale={locale} />)}</div>
       <Offers />
+      <Faq />
+      <JsonLd data={{
+        "@context": "https://schema.org", "@type": "OfferCatalog", name: `Shoshi · ${sideName(t, side)}`,
+        itemListElement: packages.filter((p) => p.priceUsd != null).map((p) => ({ "@type": "Offer", name: pick(p, "name", locale), price: p.priceUsd, priceCurrency: "USD", ...(p.priceUnit === "month" ? { priceSpecification: { "@type": "UnitPriceSpecification", price: p.priceUsd, priceCurrency: "USD", unitText: "MONTH" } } : {}) })),
+      }} />
     </>
   );
 }
