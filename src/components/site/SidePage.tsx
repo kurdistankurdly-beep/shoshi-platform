@@ -14,6 +14,10 @@ export async function SidePage({ side }: { side: Side }) {
     db.portfolioItem.findMany({ where: { side }, orderBy: { sortOrder: "asc" }, take: 4 }),
   ]);
   const accent = side === "PRODUCTION" ? "text-teal" : "text-orange";
+  const h = t.heads.side;
+  const steps = side === "PRODUCTION" ? h.prodSteps : h.devSteps;
+  const gets = side === "PRODUCTION" ? h.prodGets : h.devGets;
+  const col = side === "PRODUCTION" ? "var(--color-teal)" : "var(--color-orange)";
   const border = side === "PRODUCTION" ? "border-teal" : "border-orange";
   return (
     <>
@@ -23,6 +27,7 @@ export async function SidePage({ side }: { side: Side }) {
             <span className={`h-anim h-down ${side === "PRODUCTION" ? "pill-t" : "pill-o"}`}>{t[k].tag}</span>
             <h1 className={`h-anim mt-3 text-[clamp(38px,5.2vw,66px)] font-black leading-[1.02] tracking-tight ${accent}`} style={{ "--dl": ".1s" } as React.CSSProperties}>{t[k].title}</h1>
             <span className="ph-bar mt-5 block h-1.5 w-24 rounded-full" aria-hidden />
+            <p className="h-anim mt-5 max-w-lg text-lg text-ink-2" style={{ "--dl": ".2s" } as React.CSSProperties}>{side === "PRODUCTION" ? h.prodSub : h.devSub}</p>
             <div className="h-anim mt-7 flex flex-wrap gap-3" style={{ "--dl": ".3s" } as React.CSSProperties}><Link href="/quote" className="btn-o shine px-6 py-3 text-base shadow-[5px_5px_0_var(--color-yellow)]">{t.nav.quote}</Link><Link href="/register" className="btn-k px-6 py-3 text-base">{t.hero.c2}</Link></div>
           </div>
           <div className="h-anim min-w-0 md:rotate-[1.2deg]" style={{ "--dl": ".25s" } as React.CSSProperties}><SideVisual side={side === "PRODUCTION" ? "PRODUCTION" : "DEV"} /></div>
@@ -35,6 +40,33 @@ export async function SidePage({ side }: { side: Side }) {
               <p className="mt-1 text-sm text-ink-2">{b}</p>
             </div>
           ))}
+        </div>
+      </section>
+      <section className="py-8">
+        <h2 className="sec-h reveal mb-8 text-3xl font-black">{h.how}</h2>
+        <ol className="side-steps relative grid gap-6 md:grid-cols-4" style={{ "--c": col } as React.CSSProperties}>
+          {steps.map(([a, b], i) => (
+            <li key={a} className="reveal relative" style={{ "--d": `${i * 0.12}s` } as React.CSSProperties}>
+              <span className="side-dot relative z-[1] grid h-14 w-14 place-items-center rounded-2xl border-[3px] border-ink bg-white text-xl font-black shadow-[4px_4px_0_var(--color-yellow)]">{i + 1}</span>
+              <h3 className="mt-4 text-lg font-extrabold">{a}</h3>
+              <p className="mt-1 text-sm text-ink-2">{b}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section className="py-8">
+        <div className="reveal grid gap-8 rounded-[32px] bg-ink p-7 text-white md:grid-cols-[1fr_1.6fr] md:p-10">
+          <div>
+            <h2 className="text-3xl font-black leading-tight">{h.get}</h2>
+            <span className="ph-bar mt-4 block h-1.5 w-20 rounded-full" aria-hidden />
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {gets.map((g, i) => (
+              <li key={g} className="reveal flex items-start gap-3 rounded-2xl bg-white/[.06] p-4 font-bold" style={{ "--d": `${i * 0.06}s` } as React.CSSProperties}>
+                <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-sm text-ink" style={{ background: i % 3 === 0 ? "var(--color-teal)" : i % 3 === 1 ? "var(--color-orange)" : "var(--color-yellow)" }}>✓</span>{g}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
       <section className="py-8">
