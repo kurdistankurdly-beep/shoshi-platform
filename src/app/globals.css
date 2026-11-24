@@ -269,6 +269,9 @@ html.io .steps-line.reveal:not(.in) { opacity: 1; transform: scaleX(0); }
 .app-main .card { transition: box-shadow .25s, border-color .25s; }
 .app-main .card:hover { box-shadow: 0 14px 30px -22px rgb(31 36 40 / .45); }
 
+.navlink.on::after { transform: scaleX(1); }
+#faq details[open] > p { animation: h-down .3s ease-out both; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   html.io .reveal:not(.in) { opacity: 1; transform: none; }

@@ -6,6 +6,7 @@ import { getSession } from "@/lib/auth";
 import { InstallButton } from "@/components/app/InstallButton";
 import { CONTACT, shoshiWhatsApp } from "@/lib/contact";
 import { JsonLd } from "@/components/site/JsonLd";
+import { SiteNavLink } from "@/components/site/SiteNavLink";
 
 const SITE_URL = process.env.SITE_URL ?? "http://localhost:3000";
 
@@ -27,7 +28,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
             <Logo />
             <nav className="hidden items-center gap-6 text-sm font-semibold lg:flex">
-              {links.map(([href, label]) => <Link key={href} href={href} className="navlink hover:text-orange">{label}</Link>)}
+              {links.map(([href, label]) => <SiteNavLink key={href} href={href} label={label} />)}
             </nav>
             <div className="hidden items-center gap-3 lg:flex">
               <LangSwitch current={locale} />

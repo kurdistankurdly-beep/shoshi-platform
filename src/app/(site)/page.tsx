@@ -12,12 +12,18 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
   const { t, locale } = await getDict();
   const days = bookableDays(new Date(), 21);
-  const [work, packages, reviews, load] = await Promise.all([
+  const [work, packages, reviews, load, brands, nProjects, nClients, nTeam, rating] = await Promise.all([
     db.portfolioItem.findMany({ where: { featured: true }, orderBy: { sortOrder: "asc" }, take: 4 }),
     db.package.findMany({ where: { active: true, popular: true }, orderBy: [{ side: "asc" }, { sortOrder: "asc" }] }),
     db.review.findMany({ where: { approved: true }, orderBy: [{ rating: "desc" }, { createdAt: "desc" }], take: 3 }),
     shootLoad(days[0], new Date(days[days.length - 1].getTime() + 864e5)),
+    db.portfolioItem.findMany({ where: { client: { not: null } }, select: { client: true }, distinct: ["client"], orderBy: { sortOrder: "asc" } }),
+    db.project.count({ where: { status: "DELIVERED" } }).then(async (n) => n + (await db.portfolioItem.count())),
+    db.client.count(),
+    db.user.count({ where: { showOnSite: true, active: true, role: { not: "CLIENT" } } }),
+    db.review.aggregate({ where: { approved: true }, _avg: { rating: true }, _count: true }),
   ]);
+  const brandNames = brands.map((b) => b.client!).filter((c) => !/^private$/i.test(c));
   // The first day a shoot can still be booked: a small nudge that the calendar is real.
   const nextFree = days.find((d) => ["free", "busy"].includes(dayStatus(d, load.load.get(dayKey(d)) ?? 0, load.capacity, load.away.get(dayKey(d)) ?? 0)));
   const tag = locale === "ku" ? "ckb-IQ" : locale === "ar" ? "ar-IQ" : "en-GB";
@@ -105,14 +111,53 @@ export default async function Home() {
         <div className="grid grid-cols-2 gap-5 md:grid-cols-4">{work.map((w, i) => <WorkTile key={w.id} item={w} i={i} />)}</div>
       </section>
 
+      {/* Numbers and the brands we made work for */}
+      <section className="reveal my-6 overflow-hidden rounded-[34px_26px_38px_28px] bg-ink px-6 py-9 text-white md:px-10">
+        <div className="grid items-center gap-8 md:grid-cols-[1.1fr_1.4fr]">
+          <h2 className="text-[clamp(24px,3vw,34px)] font-black leading-tight">{t.heads.trust}</h2>
+          <div className="grid grid-cols-3 gap-3">
+            {([[nProjects, t.more.statProjects, "text-teal"], [nClients, t.more.statClients, "text-orange"], [nTeam, t.more.statTeam, "text-yellow"]] as const).map(([n, l, c]) => (
+              <div key={l} className="rounded-2xl bg-white/5 p-4 text-center">
+                <div className={`num text-4xl font-black ${c}`}><span data-count={n} suppressHydrationWarning>{n}</span>+</div>
+                <div className="mt-1 text-xs font-semibold text-white/70">{l}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        {brandNames.length > 0 && (
+          <div className="marquee -mx-6 mt-8 border-t border-white/10 pt-6 md:-mx-10" aria-label={brandNames.join(", ")}>
+            <div className="marquee-track" style={{ animationDuration: "40s" }}>
+              {[0, 1].map((k) => (
+                <div key={k} className="flex shrink-0 items-center" aria-hidden={k === 1}>
+                  {brandNames.map((b, i) => (
+                    <span key={b + k} className="flex items-center gap-6 px-6 text-2xl font-black tracking-tight whitespace-nowrap text-white/80">
+                      {b}<i className={`inline-block h-2.5 w-2.5 rounded-full ${["bg-teal", "bg-orange", "bg-yellow"][i % 3]}`} />
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
       {reviews.length > 0 && (
         <section className="py-10">
           <h2 className="sec-h reveal mb-6 text-[34px] font-black">{t.more.reviewsTitle}</h2>
           <div className="grid gap-5 md:grid-cols-3">
+            {reviews.length < 3 && rating._avg.rating && (
+              <div className="reveal pop flex flex-col justify-center rounded-3xl bg-yellow p-6 text-ink md:order-last">
+                <span className="text-sm font-extrabold uppercase tracking-wider">{t.heads.rating}</span>
+                <span className="num mt-1 text-6xl font-black leading-none">{rating._avg.rating.toFixed(1)}</span>
+                <span className="mt-2 text-xl tracking-widest" aria-hidden>★★★★★</span>
+                <span className="mt-1 text-sm font-semibold">{t.heads.from.replace("{n}", String(rating._count))}</span>
+                <Link href="/quote" className="btn-d btn-sm mt-4 self-start">{t.nav.quote}</Link>
+              </div>
+            )}
             {reviews.map((r, i) => (
               <figure key={r.id} style={{ "--d": `${i * 0.12}s` } as React.CSSProperties} className={`reveal lift rounded-3xl border-t-[6px] bg-white p-6 shadow-sm ${["border-teal", "border-orange", "border-yellow"][i % 3]}`}>
                 <div className="text-lg tracking-widest text-yellow" aria-label={`${r.rating} / 5`}>{"★".repeat(r.rating)}<span className="text-line">{"★".repeat(5 - r.rating)}</span></div>
-                <blockquote className="mt-2 text-ink">“{r.text}”</blockquote>
+                <blockquote className="relative mt-2 text-ink"><span aria-hidden className="pointer-events-none absolute -end-1 -top-9 text-7xl font-black leading-none text-line">”</span>“{r.text}”</blockquote>
                 <figcaption className="mt-3 text-sm font-bold text-ink-2">{r.name}</figcaption>
               </figure>
             ))}
@@ -139,7 +184,7 @@ export default async function Home() {
           <h2 className="sec-h reveal text-[34px] font-black">{t.packagesTitle}</h2>
           <Link className="btn-k btn-sm" href="/packages">{t.hero.c1}</Link>
         </div>
-        <div className="grid gap-5 md:grid-cols-3">{packages.map((p, i) => <PackageCard key={p.id} p={p} locale={locale} i={i} />)}</div>
+        <div className="grid gap-5 md:grid-cols-3">{packages.map((p, i) => <PackageCard key={p.id} p={p} locale={locale} i={i} feature={i === 1} />)}</div>
       </section>
       <Offers />
     </>

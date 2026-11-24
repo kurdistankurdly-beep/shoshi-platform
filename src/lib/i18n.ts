@@ -114,7 +114,7 @@ const en = {
   workTitle: "Our work",
   workCats: { reel: "Reels", brand: "Branding", event: "Events", web: "Websites", app: "Apps", system: "Systems", hardware: "Hardware" } as Record<string, string>,
   all: "All",
-  heads: { packages: "Clear prices", work: "Portfolio", workSub: "Reels, brands, events, websites, apps and systems we made for clients in Kurdistan.", contact: "Contact Shoshi", quote: "Price calculator", quoteSub: "Pick what you need and see a price range right away." },
+  heads: { trust: "Brands that work with us", rating: "Average rating", from: "from {n} reviews", play: "Watch the project", packages: "Clear prices", work: "Portfolio", workSub: "Reels, brands, events, websites, apps and systems we made for clients in Kurdistan.", contact: "Contact Shoshi", quote: "Price calculator", quoteSub: "Pick what you need and see a price range right away." },
   band: { title: "Got an idea? Let's get people talking about it.", sub: "Tell us what you need. We answer the same day with a plan and a price.", wa: "Message us on WhatsApp", menu: "Menu" },
   more: {
     reviewsTitle: "What clients say",
@@ -258,7 +258,7 @@ const ku: Dict = {
   workTitle: "کارەکانمان",
   workCats: { reel: "ڕیل", brand: "براندینگ", event: "بۆنەکان", web: "ماڵپەڕ", app: "ئەپ", system: "سیستەم", hardware: "هاردوێر" },
   all: "هەموو",
-  heads: { packages: "نرخی ڕوون", work: "پۆرتفۆلیۆ", workSub: "ڤیدیۆ، براند، بۆنە، ماڵپەڕ، ئەپ و سیستەم کە بۆ کڕیارانی کوردستان دروستمان کردوون.", contact: "پەیوەندی بە شۆشی", quote: "حیسابکەری نرخ", quoteSub: "ئەوەی پێویستتە هەڵبژێرە و دەستبەجێ مەودای نرخ ببینە." },
+  heads: { trust: "ئەو براندانەی لەگەڵمان کار دەکەن", rating: "تێکڕای هەڵسەنگاندن", from: "لە {n} هەڵسەنگاندن", play: "پڕۆژەکە ببینە", packages: "نرخی ڕوون", work: "پۆرتفۆلیۆ", workSub: "ڤیدیۆ، براند، بۆنە، ماڵپەڕ، ئەپ و سیستەم کە بۆ کڕیارانی کوردستان دروستمان کردوون.", contact: "پەیوەندی بە شۆشی", quote: "حیسابکەری نرخ", quoteSub: "ئەوەی پێویستتە هەڵبژێرە و دەستبەجێ مەودای نرخ ببینە." },
   band: { title: "بیرۆکەیەکت هەیە؟ با خەڵک قسەی لەسەر بکات.", sub: "پێمان بڵێ چیت پێویستە. هەر ئەو ڕۆژە بە پلان و نرخەوە وەڵامت دەدەینەوە.", wa: "لە واتسئاپ نامەمان بۆ بنێرە", menu: "لیست" },
   more: {
     reviewsTitle: "کڕیاران چی دەڵێن",
@@ -400,7 +400,7 @@ const ar: Dict = {
   workTitle: "أعمالنا",
   workCats: { reel: "ريلز", brand: "هوية بصرية", event: "مناسبات", web: "مواقع", app: "تطبيقات", system: "أنظمة", hardware: "أجهزة" },
   all: "الكل",
-  heads: { packages: "أسعار واضحة", work: "معرض الأعمال", workSub: "فيديوهات وهويات ومناسبات ومواقع وتطبيقات وأنظمة صنعناها لعملاء في كردستان.", contact: "تواصل مع شوشي", quote: "حاسبة السعر", quoteSub: "اختر ما تحتاجه وشاهد نطاق السعر فوراً." },
+  heads: { trust: "علامات تجارية تعمل معنا", rating: "متوسط التقييم", from: "من {n} تقييمات", play: "شاهد المشروع", packages: "أسعار واضحة", work: "معرض الأعمال", workSub: "فيديوهات وهويات ومناسبات ومواقع وتطبيقات وأنظمة صنعناها لعملاء في كردستان.", contact: "تواصل مع شوشي", quote: "حاسبة السعر", quoteSub: "اختر ما تحتاجه وشاهد نطاق السعر فوراً." },
   band: { title: "لديك فكرة؟ لنجعل الناس يتحدثون عنها.", sub: "أخبرنا بما تحتاجه. نرد في نفس اليوم بخطة وسعر.", wa: "راسلنا على واتساب", menu: "القائمة" },
   more: {
     reviewsTitle: "ماذا يقول عملاؤنا",
