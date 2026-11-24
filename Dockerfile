@@ -12,10 +12,12 @@ RUN npm ci
 FROM deps AS build
 COPY . .
 # The public address is baked into share previews of static pages, and the upload limit into the server.
-ARG SITE_URL=http://localhost:3000
+# On Render the address comes from RENDER_EXTERNAL_URL when SITE_URL is not set.
+ARG SITE_URL
+ARG RENDER_EXTERNAL_URL
 ARG MAX_UPLOAD_MB=50
-ENV NEXT_TELEMETRY_DISABLED=1 SITE_URL=$SITE_URL MAX_UPLOAD_MB=$MAX_UPLOAD_MB STANDALONE=1
-RUN npm run build
+ENV NEXT_TELEMETRY_DISABLED=1 MAX_UPLOAD_MB=$MAX_UPLOAD_MB STANDALONE=1
+RUN SITE_URL="${SITE_URL:-${RENDER_EXTERNAL_URL:-http://localhost:3000}}" npm run build
 
 # Only the database tools (migrations and demo data, which also needs bcryptjs), not the whole development toolbox.
 FROM node:22-bookworm-slim AS tools

@@ -1,5 +1,7 @@
 #!/bin/sh
 set -e
+# On Render the public address is given as RENDER_EXTERNAL_URL.
+[ -z "$SITE_URL" ] && [ -n "$RENDER_EXTERNAL_URL" ] && export SITE_URL="$RENDER_EXTERNAL_URL"
 # In the Docker image the database tools live in /tools; elsewhere use the project's own.
 if [ -x /tools/node_modules/.bin/prisma ]; then PRISMA=/tools/node_modules/.bin/prisma; TSX=/tools/node_modules/.bin/tsx; else PRISMA="npx prisma"; TSX="npx tsx"; fi
 # Create or update the database tables, then start the app.

@@ -38,6 +38,10 @@ docker compose exec -T db pg_restore -U shoshi -d shoshi --clean --if-exists < b
 Set `SEED_DEMO=1` only on a test server to load the demo data.
 The image is about 0.7 GB and holds only what the server needs. `SITE_URL` and `MAX_UPLOAD_MB` are built into it, so run `docker compose up -d --build` after changing them.
 
+## Free demo online (Render)
+
+`render.yaml` sets up a free demo with demo data: on render.com choose New > Blueprint, pick this repository and press Apply. It builds for about 10 minutes, then the link appears on the `shoshi` service. Free services sleep after 15 minutes without visitors, uploads are lost on restart and the free database is deleted after 30 days, so use it to show people, not for real clients.
+
 ## Run it locally
 
 Needs Node 20+ and PostgreSQL 14+.

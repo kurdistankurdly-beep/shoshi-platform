@@ -1,0 +1,37 @@
+# Free demo on Render (render.com): New > Blueprint > pick this repository > Apply.
+# Free web services sleep after 15 minutes without visitors (the first visit then takes about a minute),
+# uploaded files are lost on each restart, and the free database is deleted after 30 days.
+# For real use: turn SEED_DEMO and SHOW_DEMO_LOGINS off, use a paid plan with a disk, and set SITE_URL.
+services:
+  - type: web
+    name: shoshi
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: shoshi-db
+          property: connectionString
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+      - key: PORT
+        value: "3000"
+      - key: SEED_DEMO
+        value: "1"
+      - key: SHOW_DEMO_LOGINS
+        value: "1"
+      - key: USD_TO_IQD
+        value: "1310"
+      - key: MAX_UPLOAD_MB
+        value: "20"
+
+databases:
+  - name: shoshi-db
+    plan: free
+    region: frankfurt
+    databaseName: shoshi
+    user: shoshi
