@@ -2,7 +2,7 @@
  * The opening screen, like the first second of a film: a dark stage with a camera viewfinder, REC and a
  * running timecode (the production side) and a code tag (the dev side). The three blocks of the logo fly
  * in, a shutter flash, the name bounces in, then three curtains in the brand colours sweep over and lift
- * away to show the page. Shown once per visit (per browser tab), never with "reduce motion", and it never
+ * away to show the page. Shown when the site is opened or refreshed (not when clicking between pages), never with "reduce motion", and it never
  * blocks clicks. Pure CSS plus a few lines of script, so it works before the app's JavaScript loads.
  */
 export function Splash({ tagline }: { tagline: string }) {
@@ -11,7 +11,7 @@ export function Splash({ tagline }: { tagline: string }) {
       <script
         data-keep
         dangerouslySetInnerHTML={{
-          __html: `var d=document.documentElement;d.classList.add('js');if('IntersectionObserver' in window)d.classList.add('io');var seen=window.name.indexOf('shoshi-splash')>-1;try{seen=seen||!!sessionStorage.getItem('shoshi-splash');sessionStorage.setItem('shoshi-splash','1')}catch(e){}try{if(!seen)window.name=(window.name+' shoshi-splash').trim()}catch(e){}if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('nosplash');else{var t0=Date.now(),tc=setInterval(function(){var el=document.getElementById('sp-tc');if(!el)return;var f=Math.floor((Date.now()-t0)/40),p=function(n){return(n<10?'0':'')+n};el.textContent='00:00:'+p(Math.floor(f/25))+':'+p(f%25);var pc=document.getElementById('sp-pct');if(pc)pc.textContent=Math.min(100,Math.round((Date.now()-t0)/18))+'%'},40);setTimeout(function(){clearInterval(tc);d.classList.add('nosplash')},3100)}`,
+          __html: `var d=document.documentElement;d.classList.add('js');if('IntersectionObserver' in window)d.classList.add('io');var seen=window.name.indexOf('shoshi-splash')>-1;try{seen=seen||!!sessionStorage.getItem('shoshi-splash');sessionStorage.setItem('shoshi-splash','1')}catch(e){}try{if(!seen)window.name=(window.name+' shoshi-splash').trim()}catch(e){}try{var nv=performance.getEntriesByType('navigation')[0];var inside=document.referrer&&new URL(document.referrer).host===location.host;if((nv&&nv.type==='reload')||!inside)seen=false}catch(e){}if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('nosplash');else{var t0=Date.now(),tc=setInterval(function(){var el=document.getElementById('sp-tc');if(!el)return;var f=Math.floor((Date.now()-t0)/40),p=function(n){return(n<10?'0':'')+n};el.textContent='00:00:'+p(Math.floor(f/25))+':'+p(f%25);var pc=document.getElementById('sp-pct');if(pc)pc.textContent=Math.min(100,Math.round((Date.now()-t0)/18))+'%'},40);setTimeout(function(){clearInterval(tc);d.classList.add('nosplash')},3100)}`,
         }}
       />
       <div id="splash" aria-hidden="true">
