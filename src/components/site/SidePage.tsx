@@ -5,6 +5,7 @@ import { getDict } from "@/lib/i18n";
 import { PackageCard } from "./PackageCard";
 import { WorkTile } from "./WorkTile";
 import { SideVisual } from "./SideVisual";
+import { GradeSlider } from "./GradeSlider";
 
 export async function SidePage({ side }: { side: Side }) {
   const { t, locale } = await getDict();
@@ -54,6 +55,19 @@ export async function SidePage({ side }: { side: Side }) {
           ))}
         </ol>
       </section>
+      {side === "PRODUCTION" && (
+        <section className="py-8">
+          <div className="grid items-center gap-8 md:grid-cols-[1fr_1.5fr]">
+            <div className="reveal">
+              <span className="pill-t">{h.gradeKick}</span>
+              <h2 className="mt-3 text-3xl font-black leading-tight md:text-4xl">{h.gradeTitle}</h2>
+              <span className="ph-bar mt-4 block h-1.5 w-20 rounded-full" aria-hidden />
+              <p className="mt-4 text-ink-2">{h.gradeSub}</p>
+            </div>
+            <div className="reveal min-w-0" style={{ "--d": ".1s" } as React.CSSProperties}><GradeSlider raw={h.raw} graded={h.graded} label={h.gradeSub} /></div>
+          </div>
+        </section>
+      )}
       <section className="py-8">
         <div className="reveal grid gap-8 rounded-[32px] bg-ink p-7 text-white md:grid-cols-[1fr_1.6fr] md:p-10">
           <div>

@@ -174,6 +174,7 @@ const T: Record<string, [string, string]> = {
   "Gear booked: {n}": ["ئامێری حجزکراو: {n}", "معدات محجوزة: {n}"],
   "No gear booked": ["هیچ ئامێرێک حجز نەکراوە", "لم تُحجز معدات"],
   "Deadline": ["کاتی کۆتایی", "موعد التسليم"],
+  "Call": ["پەیوەندی", "مكالمة"],
   "posts waiting for the client's OK": ["پۆست چاوەڕێی ڕەزامەندی کڕیارە", "منشورات بانتظار موافقة العميل"],
   "{n} due in 3 days and not ready": ["{n} لە ٣ ڕۆژدا دەبێت ئامادە بێت و هێشتا نییە", "{n} مستحقة خلال 3 أيام وغير جاهزة"],
   "Needs attention": ["پێویستی بە سەرنجە", "يحتاج انتباهاً"],
@@ -624,6 +625,7 @@ const T: Record<string, [string, string]> = {
   "{company} wants changes: {title}": ["{company} گۆڕانکاری دەوێت: {title}", "{company} يريد تعديلات: {title}"],
   "New quote request from {name}": ["داواکاری نرخی نوێ لە {name}", "طلب عرض سعر جديد من {name}"],
   "New message from {name}": ["نامەی نوێ لە {name}", "رسالة جديدة من {name}"],
+  "{name} booked a call for {when}": ["{name} پەیوەندییەکی بۆ {when} حجز کرد", "{name} حجز مكالمة في {when}"],
   "New client signed up: {company}": ["کڕیارێکی نوێ تۆمار بوو: {company}", "سجّل عميل جديد: {company}"],
 
   // Login and sign-up

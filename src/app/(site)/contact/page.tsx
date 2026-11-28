@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getDict } from "@/lib/i18n";
 import { ContactForm } from "./ContactForm";
 import { CONTACT, shoshiWhatsApp } from "@/lib/contact";
@@ -26,6 +27,10 @@ export default async function Contact() {
           <p className="mt-1 text-2xl font-black" dir="ltr">{CONTACT.phone}</p>
           <p className="mt-1 text-sm text-white/70">{t.band.wa} {"→"}</p>
         </a>
+        <Link href="/book" style={{ "--d": ".15s", "--lift": "var(--color-teal)" } as React.CSSProperties} className="reveal lift group flex items-center gap-4 rounded-[28px] border-2 border-ink bg-yellow p-5">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-ink text-xl text-white transition-transform group-hover:-rotate-6" aria-hidden>☎</span>
+          <span><span className="block text-sm font-bold text-ink/70">{t.book.nudge}</span><b className="text-lg font-black">{t.book.cta} {"→"}</b></span>
+        </Link>
         <div style={{ "--d": ".2s" } as React.CSSProperties} className="reveal grid gap-4 rounded-[28px] border-2 border-line bg-white p-6">
           <h2 className="text-lg font-black">{m.visit}</h2>
           <div className="flex items-center gap-3"><Ico d={I.pin} c="bg-teal-l text-teal-d" /><p className="font-semibold">{m.address}</p></div>

@@ -306,6 +306,25 @@ html.io .steps-line.reveal:not(.in) { opacity: 1; transform: scaleX(0); }
 .side-steps li:hover .side-dot { transform: rotate(-6deg) scale(1.08); background: var(--c); color: #fff; }
 .side-dot { transition: transform .25s, background .25s, color .25s; }
 
+
+/* /book: day cards and time chips */
+.book-days { scrollbar-width: thin; }
+.book-day { position: relative; display: grid; justify-items: center; gap: 2px; min-width: 78px; padding: 12px 8px 10px; border-radius: 18px; border: 2px solid var(--color-line); background: #fff; transition: transform .2s, border-color .2s, box-shadow .2s, background .2s; }
+.book-day:not(:disabled):hover { transform: translateY(-3px); border-color: var(--color-ink); }
+.book-day:disabled { opacity: .45; cursor: not-allowed; background: var(--color-panel); }
+.book-day.on { border-color: var(--color-ink); background: var(--color-ink); color: #fff; box-shadow: 4px 4px 0 var(--color-orange); transform: translateY(-3px); }
+.book-time { padding: 10px 0; border-radius: 14px; border: 2px solid var(--color-line); background: #fff; font-weight: 800; font-variant-numeric: tabular-nums; transition: transform .15s, border-color .15s, background .15s, color .15s; animation: book-in .35s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 25ms); }
+.book-time:hover { border-color: var(--color-teal); transform: translateY(-2px); }
+.book-time.on { border-color: var(--color-teal); background: var(--color-teal); color: #fff; box-shadow: 3px 3px 0 var(--color-ink); }
+.book-tick { animation: book-pop .6s cubic-bezier(.34, 1.6, .64, 1) both; }
+@keyframes book-in { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+@keyframes book-pop { from { transform: scale(0) rotate(-30deg); } }
+
+
+.grade-knob { transition: transform .2s; }
+.grade:hover .grade-knob { transform: translate(-50%, -50%) scale(1.12); }
+.grade:has(input:focus-visible) { outline: 3px solid var(--color-orange); outline-offset: 4px; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   html.io .reveal:not(.in) { opacity: 1; transform: none; }

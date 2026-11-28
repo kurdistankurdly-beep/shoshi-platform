@@ -60,6 +60,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <p className="relative mx-auto mt-3 max-w-xl text-[#cfd6da]">{t.band.sub}</p>
             <div className="relative mt-7 flex flex-wrap justify-center gap-3">
               <Link href="/register" className="btn-o shine px-6 py-3 text-base">{t.hero.c2}</Link>
+              <Link href="/book" className="btn bg-yellow px-6 py-3 text-base text-ink hover:bg-white">{t.book.cta}</Link>
               <a href={shoshiWhatsApp()} className="btn border-2 border-white/70 px-6 py-3 text-base text-white hover:bg-white hover:text-ink">{t.band.wa}</a>
             </div>
           </div>
@@ -88,6 +89,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <Link href="/contact">{t.more.contactUs}</Link>
             <Link href="/careers">{t.jobs.kick}</Link>
             <Link href="/quote">{t.nav.quote}</Link>
+            <Link href="/book">{t.book.cta}</Link>
             <Link href="/login">{t.nav.login}</Link>
             <InstallButton className="btn-o btn-sm mt-2" label="Install the Shoshi app" />
           </div>

@@ -47,7 +47,7 @@ if (process.env.CRON_SECRET) {
 }
 
 // Public website
-const pub = await session(null, ["/", "/production", "/dev", "/packages", "/packages?side=both", "/work", "/work/clinic-booking-app", "/about", "/contact", "/quote", "/careers", "/register", "/sitemap.xml", "/robots.txt", "/nope"]);
+const pub = await session(null, ["/", "/production", "/dev", "/packages", "/packages?side=both", "/work", "/work/clinic-booking-app", "/about", "/contact", "/book", "/quote", "/careers", "/register", "/sitemap.xml", "/robots.txt", "/nope"]);
 check((await (await pub.p.request.get(BASE + "/nope")).status()) === 404, "unknown page should be 404");
 // Questions and answers, and business details for Google
 await pub.p.goto(BASE + "/packages");
@@ -69,6 +69,18 @@ await pub.p.fill("input[name=name]", "E2E Contact"); await pub.p.fill("input[nam
 await pub.p.fill("textarea[name=message]", "We need a menu design and a website.");
 await pub.p.click('button:has-text("Send message")'); await pub.p.waitForTimeout(1500);
 check(await pub.p.locator("text=Thank you").count(), "contact form thank-you missing");
+await pub.p.goto(BASE + "/book");
+await pub.p.locator(".book-day:not([disabled])").first().click();
+const bookSlot = (await pub.p.locator(".book-time").first().textContent()).trim();
+const bookDay = await pub.p.locator(".book-day.on").getAttribute("aria-pressed");
+check(bookDay === "true", "booking page did not select a day");
+await pub.p.locator(".book-time").first().click();
+await pub.p.fill("input[name=name]", "E2E Booker"); await pub.p.fill("input[name=phone]", "07509998877");
+await pub.p.click('button:has-text("Book my call")'); await pub.p.waitForTimeout(1500);
+check(await pub.p.locator("text=You're booked!").count(), "call booking confirmation missing");
+check(await pub.p.locator('a[download="shoshi-call.ics"]').count(), "calendar file link missing");
+await pub.p.goto(BASE + "/book"); await pub.p.locator(".book-day:not([disabled])").first().click();
+check(!(await pub.p.locator(".book-time", { hasText: bookSlot }).count()), "a booked time is still offered");
 await pub.p.goto(BASE + "/quote");
 await pub.p.fill("input[name=name]", "E2E Lead"); await pub.p.fill("input[name=phone]", "+9647501112233");
 await pub.p.click('button:has-text("Book a call")'); await pub.p.waitForTimeout(1500);
@@ -299,6 +311,7 @@ const csv = await o.p.request.get(BASE + "/admin/finance/export?type=transaction
 check(csv.ok() && (await csv.text()).includes("Amount USD"), "CSV export failed");
 await o.p.goto(BASE + "/admin/strategy");
 check(await o.p.locator("text=E2E Contact").count(), "contact message did not become a lead");
+check(await o.p.locator("text=E2E Booker").count(), "booked call did not become a lead");
 // client page: reset Nova Clinic's password, then log in with it
 await o.p.goto(BASE + "/admin/clients");
 await o.p.click('a:has-text("Nova Clinic")'); await o.p.waitForURL(/\/admin\/clients\/.+/);

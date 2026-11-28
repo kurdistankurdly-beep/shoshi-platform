@@ -62,7 +62,7 @@ export default async function Home() {
           </div>
         </div>
         {nextFree && (
-          <Link href="/quote" className="h-anim relative mt-6 inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-1.5 text-sm font-semibold hover:border-teal" id="next-free" style={{ "--dl": "1.1s" } as React.CSSProperties}>
+          <Link href={`/book?d=${dayKey(nextFree)}`} className="h-anim relative mt-6 inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-1.5 text-sm font-semibold hover:border-teal" id="next-free" style={{ "--dl": "1.1s" } as React.CSSProperties}>
             <span className="relative flex h-2 w-2" aria-hidden><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-good opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-good" /></span>
             {t.hero.nextFree.replace("{d}", nextFree.toLocaleDateString(tag, { weekday: "long", day: "numeric", month: "long", numberingSystem: "latn" }))}
             <span className="whitespace-nowrap text-orange-d">{t.hero.nextFreeCta} {locale === "en" ? "→" : "←"}</span>

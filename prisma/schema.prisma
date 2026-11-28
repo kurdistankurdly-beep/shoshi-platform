@@ -381,6 +381,7 @@ model Lead {
   source    String?   // website quote, instagram, referral, walk-in
   note      String?
   nextAt    DateTime? // when to call or message them again
+  callAt    DateTime? @unique // a free call the visitor booked on /book; one booking per time slot
   // Sent by a client's invite link; rewardedAt is set when they became a client and the referrer got points.
   referrerId String?
   referrer   Client?   @relation("LeadReferrer", fields: [referrerId], references: [id], onDelete: SetNull)

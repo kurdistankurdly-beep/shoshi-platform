@@ -70,6 +70,7 @@ export default async function AdminHome() {
     ]);
     const riskIds = [...health.entries()].filter(([, h]) => h.level === "risk").map(([id]) => id);
     const riskClients = riskIds.length ? await db.client.findMany({ where: { id: { in: riskIds } }, select: { id: true, company: true } }) : [];
+    const calls = await db.lead.findMany({ where: { callAt: { gte: now, lt: in2 }, stage: { notIn: ["WON", "LOST"] } }, orderBy: { callAt: "asc" }, select: { id: true, name: true, phone: true, callAt: true } });
     const when = (d: Date) => `${d.toDateString() === now.toDateString() ? t("Today") : L.weekday(d)} ${L.time(d)}`;
     const [prev, cur] = rows;
     const over = profits.filter((p) => p.overBudget && p.status !== "DELIVERED");
@@ -84,13 +85,20 @@ export default async function AdminHome() {
         <div className="mt-5 grid gap-5 lg:grid-cols-3">
           <div className="card lg:col-span-2">
             <div className="card-title">{t("Next 3 days")} <Link href="/admin/calendar?who=all" className="text-xs font-bold text-orange">{t("Calendar")}</Link></div>
-            {!soon.length && !deadlines.length ? <p className="text-sm text-ink-2">{t("No shoots or deadlines in the next 3 days.")}</p> : (
+            {!soon.length && !deadlines.length && !calls.length ? <p className="text-sm text-ink-2">{t("No shoots or deadlines in the next 3 days.")}</p> : (
               <ul className="divide-y divide-line text-sm">
                 {soon.map((s) => (
                   <li key={s.id} className="flex flex-wrap items-center gap-2 py-2">
                     <span className="pill-o">{t("Shoot")}</span><b className="num">{when(s.dueAt!)}</b><span>{s.title}</span>
                     <span className="text-ink-2">{[s.assignee?.name, s.location].filter(Boolean).join(" · ")}</span>
                     {s.bookings.length > 0 ? <span className="pill-g">{t("Gear booked: {n}", { n: s.bookings.length })}</span> : <Link href="/admin/equipment" className="pill-y">{t("No gear booked")}</Link>}
+                  </li>
+                ))}
+                {calls.map((c) => (
+                  <li key={c.id} className="flex flex-wrap items-center gap-2 py-2">
+                    <span className="pill-t">{t("Call")}</span><b className="num">{when(c.callAt!)}</b>
+                    <Link href="/admin/strategy" className="hover:text-orange">{c.name}</Link>
+                    {c.phone && <a href={`tel:${c.phone.replace(/[^\d+]/g, "")}`} className="text-ink-2 hover:text-teal-d" dir="ltr">{c.phone}</a>}
                   </li>
                 ))}
                 {deadlines.map((p) => (
