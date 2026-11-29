@@ -89,7 +89,7 @@ export function BookForm({ days, initial, b, prod, dev, wa }: { days: BookDay[];
           <label><span className="label">{b.about}</span><textarea className="input min-h-20" name="about" maxLength={500} /></label>
           <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
           {state?.error && <p className="mt-3 text-sm font-semibold text-bad" role="alert">{state.error}</p>}
-          <button className="btn-o shine mt-4 w-full py-3 text-base" disabled={pending || !time}>{b.send}</button>
+          <button className="btn-o mt-4 w-full py-3 text-base" disabled={pending || !time}>{b.send}</button>
         </div>
       </div>
     </form>

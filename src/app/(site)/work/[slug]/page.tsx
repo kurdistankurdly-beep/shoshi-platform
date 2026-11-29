@@ -43,7 +43,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
             {w.year && <div className="rounded-2xl border-2 border-line bg-white px-4 py-2.5"><dt className="text-xs font-semibold text-ink-2">{m.year}</dt><dd className="num font-extrabold">{w.year}</dd></div>}
           </dl>
         </div>
-        <div className={`h-anim group relative aspect-[4/3] overflow-hidden rounded-[34px_26px_40px_28px] border-4 shadow-[10px_10px_0_var(--color-yellow)] md:rotate-[1deg] ${RING[w.color] ?? "border-teal"}`} style={{ "--dl": ".15s" } as React.CSSProperties}>
+        <div className={`h-anim group relative aspect-[4/3] overflow-hidden rounded-[28px] border-4 shadow-[10px_10px_0_var(--color-yellow)] ${RING[w.color] ?? "border-teal"}`} style={{ "--dl": ".15s" } as React.CSSProperties}>
           <Art kind={w.category} color={w.color} className="absolute inset-0 h-full w-full transition-transform duration-700 group-hover:scale-105" />
           {w.side !== "DEV" && (
             <div className="pointer-events-none absolute inset-4" aria-hidden dir="ltr">
@@ -83,7 +83,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
 
       <div className="reveal mt-10 flex flex-wrap items-center justify-between gap-4 rounded-[28px] bg-orange p-6 text-white shadow-[8px_8px_0_var(--color-yellow)] md:p-8">
         <b className="text-2xl font-black">{m.startSimilar}</b>
-        <div className="flex gap-3"><Link href="/quote" className="btn shine bg-white px-6 py-3 text-ink hover:bg-yellow">{t.nav.quote}</Link><Link href="/contact" className="btn border-2 border-white px-6 py-3 text-white hover:bg-white hover:text-ink">{m.contactUs}</Link></div>
+        <div className="flex gap-3"><Link href="/quote" className="btn bg-white px-6 py-3 text-ink hover:bg-yellow">{t.nav.quote}</Link><Link href="/contact" className="btn border-2 border-white px-6 py-3 text-white hover:bg-white hover:text-ink">{m.contactUs}</Link></div>
       </div>
 
       {more.length > 0 && (

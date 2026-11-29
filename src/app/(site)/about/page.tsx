@@ -63,7 +63,7 @@ export default async function About() {
 
       <div className="mt-12 flex flex-wrap justify-center gap-3">
         <Link href="/work" className="btn-k">{t.nav.work}</Link>
-        <Link href="/contact" className="btn-o shine">{m.contactUs}</Link>
+        <Link href="/contact" className="btn-o">{m.contactUs}</Link>
       </div>
     </>
   );

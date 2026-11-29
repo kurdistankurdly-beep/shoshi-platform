@@ -21,7 +21,6 @@ export default async function Contact() {
       </div>
       <aside className="flex flex-col gap-4">
         <a href={shoshiWhatsApp()} style={{ "--d": ".1s", "--lift": "var(--color-yellow)" } as React.CSSProperties} className="reveal lift relative block overflow-hidden rounded-[28px] bg-ink p-6 text-white">
-          <svg className="float-a pointer-events-none absolute -end-5 -top-5 h-24 w-24 text-[#25d366] opacity-30" viewBox="0 0 100 100" aria-hidden><circle cx="50" cy="50" r="34" fill="none" stroke="currentColor" strokeWidth="14" /></svg>
           <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#25d366]"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z" /></svg></span>
           <h2 className="mt-4 text-sm font-bold uppercase tracking-widest text-white/60">WhatsApp</h2>
           <p className="mt-1 text-2xl font-black" dir="ltr">{CONTACT.phone}</p>

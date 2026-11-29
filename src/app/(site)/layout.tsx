@@ -52,16 +52,12 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         </div>
         <main className="mx-auto max-w-6xl px-6 pb-16">{children}</main>
         <section className="mx-auto max-w-6xl px-6 pb-16">
-          <div className="reveal pop relative overflow-hidden rounded-[34px_28px_38px_26px] bg-ink px-6 py-12 text-center text-white md:px-12">
-            <svg className="float-a pointer-events-none absolute -start-6 -top-6 h-28 w-28 text-teal opacity-90" viewBox="0 0 100 100" aria-hidden><circle cx="50" cy="50" r="34" fill="none" stroke="currentColor" strokeWidth="14" /></svg>
-            <svg className="float-b pointer-events-none absolute -bottom-8 end-10 h-24 w-24 text-orange" viewBox="0 0 100 100" aria-hidden><rect x="18" y="18" width="64" height="64" rx="12" fill="currentColor" /></svg>
-            <svg className="spin-slow pointer-events-none absolute end-6 top-6 h-14 w-14 text-yellow" viewBox="0 0 100 100" aria-hidden><path d="M50 8 L58 42 L92 50 L58 58 L50 92 L42 58 L8 50 L42 42 Z" fill="currentColor" /></svg>
+          <div className="reveal relative overflow-hidden rounded-[28px] bg-ink px-6 py-12 text-center text-white md:px-12">
             <h2 className="relative mx-auto max-w-2xl text-[clamp(28px,4.4vw,46px)] font-black leading-tight">{t.band.title}</h2>
             <p className="relative mx-auto mt-3 max-w-xl text-[#cfd6da]">{t.band.sub}</p>
             <div className="relative mt-7 flex flex-wrap justify-center gap-3">
-              <Link href="/register" className="btn-o shine px-6 py-3 text-base">{t.hero.c2}</Link>
+              <Link href="/register" className="btn-o px-6 py-3 text-base">{t.hero.c2}</Link>
               <Link href="/book" className="btn bg-yellow px-6 py-3 text-base text-ink hover:bg-white">{t.book.cta}</Link>
-              <a href={shoshiWhatsApp()} className="btn border-2 border-white/70 px-6 py-3 text-base text-white hover:bg-white hover:text-ink">{t.band.wa}</a>
             </div>
           </div>
         </section>
