@@ -29,7 +29,7 @@ export default async function About() {
         </div>
         <div className="grid grid-cols-3 gap-3">
           {stats.map(([n, l], i) => (
-            <div key={l} style={{ "--d": `${0.2 + i * 0.12}s`, "--lift": ["var(--color-teal)", "var(--color-orange)", "var(--color-yellow)"][i] } as React.CSSProperties} className={`reveal pop lift rounded-3xl border-4 bg-white p-4 text-center ${["border-teal", "border-orange", "border-yellow"][i]} ${["-rotate-2", "rotate-1", "-rotate-1"][i]}`}>
+            <div key={l} style={{ "--d": `${0.2 + i * 0.12}s`, "--lift": ["var(--color-teal)", "var(--color-orange)", "var(--color-yellow)"][i] } as React.CSSProperties} className={`reveal lift rounded-3xl border-[3px] bg-white p-4 text-center ${["border-teal", "border-orange", "border-yellow"][i]}`}>
               <div className="num text-4xl font-black"><span data-count={n} suppressHydrationWarning>{n}</span>+</div>
               <div className="text-xs font-semibold text-ink-2">{l}</div>
             </div>
@@ -51,7 +51,7 @@ export default async function About() {
       <div className="grid grid-cols-2 gap-5 md:grid-cols-3">
         {team.map((p, i) => (
           <div key={p.id} style={{ "--d": `${(i % 3) * 0.08}s`, "--lift": ["var(--color-teal)", "var(--color-orange)", "var(--color-yellow)"][i % 3] } as React.CSSProperties} className="reveal lift group card flex gap-4 rounded-3xl p-5">
-            <div className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-[22px_16px_24px_18px] text-2xl font-black text-white transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 ${COLORS[i % 3]}`} aria-hidden>{p.name.slice(0, 1)}</div>
+            <div className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl text-2xl font-black text-white ${COLORS[i % 3]}`} aria-hidden>{p.name.slice(0, 1)}</div>
             <div>
               <b className="text-lg">{p.name}</b>
               <div className="text-sm font-semibold text-orange-d">{p.jobTitle ?? ROLE_LABEL[p.role]}</div>

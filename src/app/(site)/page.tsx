@@ -31,7 +31,7 @@ export default async function Home() {
       <section className="relative py-12 text-center md:py-16">
         <div className="relative">
           <div className="h-anim h-down text-[clamp(22px,3vw,34px)] font-medium text-orange" style={{ "--dl": ".05s" } as React.CSSProperties}>{t.hero.kick}</div>
-          <h1 className="text-[clamp(48px,9vw,112px)] font-black leading-[.95] tracking-tight text-teal" aria-label={t.hero.big}>
+          <h1 className="text-[clamp(56px,9vw,112px)] font-black leading-[.95] tracking-tight text-teal" aria-label={t.hero.big}>
             {(locale === "en" ? [...t.hero.big] : t.hero.big.split(/(\s+)/)).map((ch, i) => (
               <span key={i} aria-hidden className={/\s/.test(ch) ? "" : "h-ch"} style={{ "--dl": `${0.18 + i * 0.05}s` } as React.CSSProperties}>{/\s/.test(ch) ? "\u00a0" : ch}</span>
             ))}
@@ -41,7 +41,7 @@ export default async function Home() {
             <span className="relative">{t.hero.sub}</span>
           </div>
           <p className="h-anim mx-auto mt-5 max-w-xl text-ink-2 md:text-lg" style={{ "--dl": ".8s" } as React.CSSProperties}>{t.hero.p}</p>
-          <div className="h-anim mt-7 flex flex-wrap justify-center gap-3" style={{ "--dl": ".95s" } as React.CSSProperties}>
+          <div className="h-anim mx-auto mt-7 grid max-w-xs gap-3 sm:flex sm:max-w-none sm:justify-center" style={{ "--dl": ".95s" } as React.CSSProperties}>
             <Link className="btn-o px-6 py-3 text-base shadow-[5px_5px_0_var(--color-yellow)] hover:shadow-[7px_7px_0_var(--color-yellow)]" href="/packages">{t.hero.c1}</Link>
             <Link className="btn-k px-6 py-3 text-base" href="/register">{t.hero.c2}</Link>
           </div>
@@ -96,8 +96,8 @@ export default async function Home() {
           </div>
         </div>
         {brandNames.length > 0 && (
-          <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-white/10 pt-6">
-            {brandNames.map((b) => <span key={b} className="text-xl font-black tracking-tight text-white/75">{b}</span>)}
+          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/10 pt-6 md:gap-x-8">
+            {brandNames.map((b) => <span key={b} className="text-base font-black tracking-tight text-white/75 md:text-xl">{b}</span>)}
           </div>
         )}
       </section>
@@ -107,7 +107,7 @@ export default async function Home() {
           <h2 className="sec-h reveal mb-6 text-[34px] font-black">{t.more.reviewsTitle}</h2>
           <div className="grid gap-5 md:grid-cols-3">
             {reviews.length < 3 && rating._avg.rating && (
-              <div className="reveal pop flex flex-col justify-center rounded-3xl bg-yellow p-6 text-ink md:order-last">
+              <div className="reveal pop order-last flex flex-col justify-center rounded-3xl bg-yellow p-6 text-ink">
                 <span className="text-sm font-extrabold uppercase tracking-wider">{t.heads.rating}</span>
                 <span className="num mt-1 text-6xl font-black leading-none">{rating._avg.rating.toFixed(1)}</span>
                 <span className="mt-2 text-xl tracking-widest" aria-hidden>★★★★★</span>

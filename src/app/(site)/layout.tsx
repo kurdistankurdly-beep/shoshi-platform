@@ -78,7 +78,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <p dir="ltr">{CONTACT.email}</p>
             <p>{t.more.address}</p>
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-1 md:grid-cols-1">
             <Link href="/packages">{t.nav.packages}</Link>
             <Link href="/work">{t.nav.work}</Link>
             <Link href="/about">{t.more.about}</Link>
@@ -87,7 +87,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <Link href="/quote">{t.nav.quote}</Link>
             <Link href="/book">{t.book.cta}</Link>
             <Link href="/login">{t.nav.login}</Link>
-            <InstallButton className="btn-o btn-sm mt-2" label="Install the Shoshi app" />
+            <InstallButton className="btn-o btn-sm col-span-2 mt-2 justify-self-start md:col-span-1" label="Install the Shoshi app" />
           </div>
         </div>
         <div className="foot-word mx-auto mt-10 max-w-6xl overflow-hidden px-6" aria-hidden dir="ltr">{"SHOSHI".split("").map((c, i) => <span key={i}>{c}</span>)}</div>

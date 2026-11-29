@@ -30,7 +30,7 @@ export default async function Packages({ searchParams }: { searchParams: Promise
   return (
     <>
       <PageHead kick={t.heads.packages} title={t.packagesTitle} sub={t.packagesNote} tone="y">
-        <div className="inline-flex rounded-full border-2 border-ink bg-white p-1 shadow-[5px_5px_0_var(--color-teal)]">
+        <div className="inline-flex rounded-full border-2 border-ink bg-white p-1">
           {(["PRODUCTION", "DEV", "BOTH"] as Side[]).map((s) => (
             <Link key={s} href={`/packages?side=${s.toLowerCase()}`} className={`rounded-full px-4 py-2 text-sm font-bold transition ${s === side ? "bg-ink text-white" : "hover:bg-panel"}`}>
               {sideName(t, s)}
