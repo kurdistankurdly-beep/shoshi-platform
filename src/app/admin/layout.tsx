@@ -53,7 +53,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       jump={{
         text: { placeholder: t("Go to a page or search…"), searchAll: t("Search everything for “{q}”"), none: t("Nothing matches."), close: t("Close menu") },
         groups: { pages: t("Pages"), actions: t("Quick add"), account: t("Account") },
-        actions: [...quick, ...(admin ? [{ href: "/admin/clients#add-client", label: t("Add client") }, { href: "/admin/projects#new-project", label: t("New project") }] : [])],
+        actions: [...quick, ...(admin ? [{ href: "/admin/clients#add-client", label: t("Add client") }, { href: "/admin/projects#new-project", label: t("New project") }, { href: "/admin/finance#new-invoice", label: t("New invoice") }, { href: "/admin/finance/statements", label: t("Statements") }] : [])],
       }}
       text={{ notifications: t("Notifications"), profile: t("My profile"), website: t("Website"), install: t("Install the app"), logout: t("Log out"), more: t("More"), search: t("Search…") }}
     >

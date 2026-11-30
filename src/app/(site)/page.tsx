@@ -1,21 +1,13 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { getDict } from "@/lib/i18n";
-import { WorkTile } from "@/components/site/WorkTile";
-import { PackageCard } from "@/components/site/PackageCard";
-import { bookableDays, dayKey, dayStatus } from "@/lib/shoots";
-import { shootLoad } from "@/lib/shoot-load";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const { t, locale } = await getDict();
-  const days = bookableDays(new Date(), 21);
-  const [work, packages, reviews, load, brands, nProjects, nClients, nTeam, rating] = await Promise.all([
-    db.portfolioItem.findMany({ where: { featured: true }, orderBy: { sortOrder: "asc" }, take: 4 }),
-    db.package.findMany({ where: { active: true, popular: true }, orderBy: [{ side: "asc" }, { sortOrder: "asc" }] }),
+  const [reviews, brands, nProjects, nClients, nTeam, rating] = await Promise.all([
     db.review.findMany({ where: { approved: true }, orderBy: [{ rating: "desc" }, { createdAt: "desc" }], take: 3 }),
-    shootLoad(days[0], new Date(days[days.length - 1].getTime() + 864e5)),
     db.portfolioItem.findMany({ where: { client: { not: null } }, select: { client: true }, distinct: ["client"], orderBy: { sortOrder: "asc" } }),
     db.project.count({ where: { status: "DELIVERED" } }).then(async (n) => n + (await db.portfolioItem.count())),
     db.client.count(),
@@ -23,12 +15,9 @@ export default async function Home() {
     db.review.aggregate({ where: { approved: true }, _avg: { rating: true }, _count: true }),
   ]);
   const brandNames = brands.map((b) => b.client!).filter((c) => !/^private$/i.test(c));
-  // The first day a shoot can still be booked: a small nudge that the calendar is real.
-  const nextFree = days.find((d) => ["free", "busy"].includes(dayStatus(d, load.load.get(dayKey(d)) ?? 0, load.capacity, load.away.get(dayKey(d)) ?? 0)));
-  const tag = locale === "ku" ? "ckb-IQ" : locale === "ar" ? "ar-IQ" : "en-GB";
   return (
     <>
-      <section className="relative py-12 text-center md:py-16">
+      <section className="relative py-16 text-center md:py-24">
         <div className="relative">
           <div className="h-anim h-down text-[clamp(22px,3vw,34px)] font-medium text-orange" style={{ "--dl": ".05s" } as React.CSSProperties}>{t.hero.kick}</div>
           <h1 className="text-[clamp(56px,9vw,112px)] font-black leading-[.95] tracking-tight text-teal" aria-label={t.hero.big}>
@@ -40,22 +29,10 @@ export default async function Home() {
             <span className="h-mark absolute inset-x-[8%] top-[74%] -z-0 h-2.5 rounded-full bg-yellow" aria-hidden />
             <span className="relative">{t.hero.sub}</span>
           </div>
-          <p className="h-anim mx-auto mt-5 max-w-xl text-ink-2 md:text-lg" style={{ "--dl": ".8s" } as React.CSSProperties}>{t.hero.p}</p>
-          <div className="h-anim mx-auto mt-7 grid max-w-xs gap-3 sm:flex sm:max-w-none sm:justify-center" style={{ "--dl": ".95s" } as React.CSSProperties}>
-            <Link className="btn-o px-6 py-3 text-base shadow-[5px_5px_0_var(--color-yellow)] hover:shadow-[7px_7px_0_var(--color-yellow)]" href="/packages">{t.hero.c1}</Link>
-            <Link className="btn-k px-6 py-3 text-base" href="/register">{t.hero.c2}</Link>
-          </div>
         </div>
-        {nextFree && (
-          <Link href={`/book?d=${dayKey(nextFree)}`} className="h-anim relative mt-6 inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-1.5 text-sm font-semibold hover:border-teal" id="next-free" style={{ "--dl": "1.1s" } as React.CSSProperties}>
-            <span className="relative flex h-2 w-2" aria-hidden><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-good opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-good" /></span>
-            {t.hero.nextFree.replace("{d}", nextFree.toLocaleDateString(tag, { weekday: "long", day: "numeric", month: "long", numberingSystem: "latn" }))}
-            <span className="whitespace-nowrap text-orange-d">{t.hero.nextFreeCta} {locale === "en" ? "→" : "←"}</span>
-          </Link>
-        )}
       </section>
 
-      <section className="grid gap-6 py-10 md:grid-cols-2">
+      <section className="grid gap-6 pb-10 pt-4 md:grid-cols-2">
         {([["prod", "border-teal", "bg-teal-d", "text-teal-d", "", "/production"], ["dev", "border-orange", "bg-orange-d", "text-orange-d", "", "/dev"]] as const).map(
           ([k, border, bg, text, tilt, href]) => (
             <Link href={href} key={k} style={{ "--lift": k === "prod" ? "var(--color-teal)" : "var(--color-orange)", "--d": k === "prod" ? "0s" : ".12s" } as React.CSSProperties} className={`reveal lift relative block rounded-[28px] border-[3px] ${border} bg-white p-7 ${tilt}`}>
@@ -72,14 +49,6 @@ export default async function Home() {
             </Link>
           ),
         )}
-      </section>
-
-      <section className="py-10">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-          <h2 className="sec-h reveal text-[34px] font-black">{t.latest}</h2>
-          <Link className="btn-k btn-sm" href="/work">{t.allWork}</Link>
-        </div>
-        <div className="grid grid-cols-2 gap-5 md:grid-cols-4">{work.map((w, i) => <WorkTile key={w.id} item={w} i={i} />)}</div>
       </section>
 
       {/* Numbers and the brands we made work for */}
@@ -126,13 +95,6 @@ export default async function Home() {
         </section>
       )}
 
-      <section className="py-10">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-          <h2 className="sec-h reveal text-[34px] font-black">{t.packagesTitle}</h2>
-          <Link className="btn-k btn-sm" href="/packages">{t.hero.c1}</Link>
-        </div>
-        <div className="grid gap-5 md:grid-cols-3">{packages.map((p, i) => <PackageCard key={p.id} p={p} locale={locale} i={i} feature={i === 1} />)}</div>
-      </section>
     </>
   );
 }

@@ -189,11 +189,14 @@ async function main() {
   const inv = async (clientId: string, projectId: string | null, text: string, total: number, issuedDaysAgo: number, dueIn: number, paid: boolean, side: Side, method = "FIB", bill?: { subscriptionId: string; period: string }) => {
     const i = await db.invoice.create({
       data: {
-        number: `INV-${n++}`, clientId, projectId, ...bill, items: [{ text, qty: 1, priceUsd: total }], totalUsd: total,
+        number: `INV-${n++}`, clientId, projectId, ...bill, items: [{ text, qty: 1, priceUsd: total }], totalUsd: total, termsDays: 14, rateIqd: 1310,
         status: paid ? "PAID" : dueIn < 0 ? "OVERDUE" : "SENT", issuedAt: daysFromNow(-issuedDaysAgo), dueAt: daysFromNow(dueIn), paidAt: paid ? daysFromNow(-issuedDaysAgo + 3) : null, method: paid ? method : null,
       },
     });
-    if (paid) await db.transaction.create({ data: { type: "INCOME", side, category: projectId ? "project" : "package", amountUsd: total, date: daysFromNow(-issuedDaysAgo + 3), projectId, invoiceId: i.id, note: i.number } });
+    if (paid) {
+      const p = await db.payment.create({ data: { number: `RC-${n + 960}`, invoiceId: i.id, amountUsd: total, method, date: daysFromNow(-issuedDaysAgo + 3) } });
+      await db.transaction.create({ data: { type: "INCOME", side, category: projectId ? "project" : "package", amountUsd: total, date: daysFromNow(-issuedDaysAgo + 3), projectId, invoiceId: i.id, paymentId: p.id, note: `${p.number} · ${i.number}` } });
+    }
   };
   // This month's Brand Boost bill is already sent; Zagros Motors' Starter Social is left for the "Bill packages" button.
   const thisPeriod = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;

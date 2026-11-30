@@ -40,7 +40,7 @@ const en = {
     kind: { deliverable: "Final", draft: "Draft", reference: "Reference", studio: "Studio", brand: "Brand" } as Record<string, string> },
   invoices: {
     title: "Invoices", sub: "Pay by FIB, Qi Card, ZainCash, bank transfer or cash.", empty: "No invoices yet.", invoice: "Invoice", for: "For", due: "Due", amount: "Amount", status: "Status",
-    print: "Print / PDF", paid: "Paid", youPaid: (m: string) => `You paid by ${m}. We are confirming.`, iPaid: "I paid", method: "Payment method",
+    print: "Print / PDF", paid: "Paid", partly: "Partly paid", balance: "Still to pay", paidSoFar: "Paid so far", toPay: "Total to pay", youPaid: (m: string) => `You paid by ${m}. We are confirming.`, iPaid: "I paid", method: "Payment method",
     gateway: "Online card payment (FIB / Qi Card gateway) will be switched on when Shoshi opens a merchant account.",
     st: { DRAFT: "Draft", SENT: "Waiting", PAID: "Paid", OVERDUE: "Late", CANCELLED: "Cancelled" } as Record<string, string>,
   },
@@ -109,7 +109,7 @@ const ku: PortalDict = {
     kind: { deliverable: "کۆتایی", draft: "ڕەشنووس", reference: "نموونە", studio: "ستۆدیۆ", brand: "براند" } },
   invoices: {
     title: "پسوولەکان", sub: "پارەدان بە FIB، کارتی کی، زەین کاش، گواستنەوەی بانکی یان نەختینە.", empty: "هێشتا پسوولە نییە.", invoice: "پسوولە", for: "بۆ", due: "کۆتا وادە", amount: "بڕ", status: "دۆخ",
-    print: "چاپ / PDF", paid: "دراوە", youPaid: (m) => `بە ${m} پارەت داوە. پشتڕاستی دەکەینەوە.`, iPaid: "پارەم دا", method: "شێوازی پارەدان",
+    print: "چاپ / PDF", paid: "دراوە", partly: "بەشێکی دراوە", balance: "ماوە بۆ دان", paidSoFar: "تا ئێستا دراوە", toPay: "کۆی پارەی دان", youPaid: (m) => `بە ${m} پارەت داوە. پشتڕاستی دەکەینەوە.`, iPaid: "پارەم دا", method: "شێوازی پارەدان",
     gateway: "پارەدانی ئۆنلاین (FIB / کارتی کی) کارا دەکرێت کاتێک شۆشی هەژماری بازرگانی دەکاتەوە.",
     st: { DRAFT: "ڕەشنووس", SENT: "چاوەڕێ", PAID: "دراوە", OVERDUE: "دواکەوتوو", CANCELLED: "هەڵوەشاوە" },
   },
@@ -176,7 +176,7 @@ const ar: PortalDict = {
     kind: { deliverable: "نهائي", draft: "مسودة", reference: "مثال", studio: "استوديو", brand: "هوية" } },
   invoices: {
     title: "الفواتير", sub: "ادفع عبر FIB أو كي كارد أو زين كاش أو تحويل بنكي أو نقداً.", empty: "لا توجد فواتير بعد.", invoice: "الفاتورة", for: "مقابل", due: "الاستحقاق", amount: "المبلغ", status: "الحالة",
-    print: "طباعة / PDF", paid: "مدفوعة", youPaid: (m) => `دفعت عبر ${m}. نحن نتحقق من ذلك.`, iPaid: "دفعت", method: "طريقة الدفع",
+    print: "طباعة / PDF", paid: "مدفوعة", partly: "مدفوعة جزئياً", balance: "المتبقي للدفع", paidSoFar: "المدفوع حتى الآن", toPay: "إجمالي المستحق", youPaid: (m) => `دفعت عبر ${m}. نحن نتحقق من ذلك.`, iPaid: "دفعت", method: "طريقة الدفع",
     gateway: "سيتم تفعيل الدفع الإلكتروني (FIB / كي كارد) عندما تفتح شوشي حساب تاجر.",
     st: { DRAFT: "مسودة", SENT: "بانتظار الدفع", PAID: "مدفوعة", OVERDUE: "متأخرة", CANCELLED: "ملغاة" },
   },

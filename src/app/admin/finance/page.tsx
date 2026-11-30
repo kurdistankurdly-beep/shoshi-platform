@@ -4,7 +4,7 @@ import { requireAdmin } from "@/lib/auth";
 import { PageHead } from "@/components/app/Shell";
 import { Kpi, MoneyChart } from "@/components/app/Charts";
 import { Submit } from "@/components/app/Submit";
-import { addOwnerDraw, deleteOwnerDraw, addTransaction, saveBudgets, saveRecurring, toggleRecurring, deleteRecurring, billPackages, createInvoice, deleteTransaction, recordSalaries, setInvoiceStatus } from "@/app/actions/admin";
+import { addOwnerDraw, deleteOwnerDraw, addTransaction, saveBudgets, saveRecurring, toggleRecurring, deleteRecurring, billPackages, createInvoice, deleteTransaction, recordSalaries, setInvoiceStatus, recordPayment } from "@/app/actions/admin";
 import { periodOf, salarySide, sideShare } from "@/lib/money";
 import { forecast } from "@/lib/forecast";
 import { budgetState } from "@/lib/budget";
@@ -13,6 +13,8 @@ import { ownerPay } from "@/lib/owner-pay";
 import { costBreakdown, monthly, projectProfits, type SideFilter } from "@/lib/finance";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, INVOICE_STATUS_LABEL, PAYMENT_METHODS, SIDE_LABEL } from "@/lib/constants";
 import { iqd, usd } from "@/lib/format";
+import { invoiceBalance, lateFee, TERMS } from "@/lib/invoice-math";
+import { moneySettings } from "@/lib/money-settings";
 import { getAdminT } from "@/lib/admin-i18n";
 
 export const metadata = { title: "Money and profit" };
@@ -44,7 +46,7 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
     monthly(6, side),
     costBreakdown(side),
     projectProfits(side === "ALL" ? {} : { side }),
-    db.invoice.findMany({ where: { status: { not: "CANCELLED" } }, include: { client: true }, orderBy: [{ status: "asc" }, { dueAt: "asc" }], take: 30 }),
+    db.invoice.findMany({ where: { status: { not: "CANCELLED" } }, include: { client: true, payments: true }, orderBy: [{ status: "asc" }, { dueAt: "asc" }], take: 30 }),
     db.transaction.findMany({ orderBy: { date: "desc" }, take: 15, include: { project: true, receipt: { select: { id: true } } } }),
     db.client.findMany({ orderBy: { company: "asc" } }),
     db.project.findMany({ where: { status: { not: "CANCELLED" } }, orderBy: { createdAt: "desc" } }),
@@ -78,7 +80,9 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
   const L = rows.length - 1, cur = rows[L], prev = rows[L - 1];
   const delta = (a: number, b: number) => (b ? t("{p}% vs last month", { p: `${a >= b ? "+" : ""}${Math.round((a / b - 1) * 100)}` }) : "");
   const margin = cur.income ? Math.round((cur.profit / cur.income) * 100) : 0;
-  const toCollect = invoices.filter((i) => i.status === "SENT" || i.status === "OVERDUE");
+  const set = await moneySettings();
+  const bal = new Map(invoices.map((i) => [i.id, invoiceBalance(i, i.payments)]));
+  const toCollect = invoices.reduce((a, i) => a + (bal.get(i.id)?.due ?? 0), 0);
   const maxCost = Math.max(1, ...costs.map((c) => c.amount));
   // Limits are for the whole company, so they only show when both sides are shown.
   const costRows = [...costs, ...(side === "ALL" ? [...budgets.keys()].filter((c) => !costs.some((x) => x.category === c)).map((category) => ({ category, amount: 0 })) : [])]
@@ -103,11 +107,13 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
           <Link className={toggle(side === "DEV")} href={q({ side: "dev" })}>{t("Dev")}</Link>
         </div>
         <a href={`/report/${periodOf(new Date())}`} className="btn-k btn-sm">{t("Monthly report")}</a>
+        <Link href="/admin/finance/statements" className="btn-k btn-sm">{t("Statements")}</Link>
         <details className="relative">
           <summary className="btn-ghost btn-sm cursor-pointer list-none">{t("Export CSV")}</summary>
           <div className="absolute end-0 z-20 mt-1 grid w-56 gap-1 rounded-2xl border border-line bg-white p-2 text-sm shadow-xl">
             <a className="rounded-lg px-3 py-2 hover:bg-panel" href="/admin/finance/export?type=transactions">{t("Income and expenses")}</a>
             <a className="rounded-lg px-3 py-2 hover:bg-panel" href="/admin/finance/export?type=invoices">{t("Invoices")}</a>
+            <a className="rounded-lg px-3 py-2 hover:bg-panel" href="/admin/finance/export?type=payments">{t("Payments, refunds and credit notes")}</a>
             <a className="rounded-lg px-3 py-2 hover:bg-panel" href="/admin/finance/export?type=projects">{t("Profit per project")}</a>
           </div>
         </details>
@@ -275,29 +281,58 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[2fr_1fr]">
         <div className="card overflow-x-auto">
-          <div className="card-title">{t("Invoices")} <span className="text-xs font-semibold text-ink-2">{t("To collect:")} <b className="num text-ink">{m(toCollect.reduce((a, i) => a + i.totalUsd, 0))}</b></span></div>
-          <table className="tbl">
-            <thead><tr><th>{t("Number")}</th><th>{t("Client")}</th><th>{t("Due")}</th><th className="text-end">{t("Amount")}</th><th>{t("Status")}</th><th></th></tr></thead>
+          <div className="card-title">{t("Invoices")} <span className="text-xs font-semibold text-ink-2">{t("To collect:")} <b className="num text-ink">{m(toCollect)}</b></span></div>
+          <table className="tbl" id="invoices">
+            <thead><tr><th>{t("Number")}</th><th>{t("Client")}</th><th>{t("Due")}</th><th className="text-end">{t("Total")}</th><th className="text-end">{t("Balance due")}</th><th>{t("Status")}</th><th></th></tr></thead>
             <tbody>
               {invoices.map((i) => {
-                const late = i.status === "SENT" && i.dueAt < new Date();
+                const b = bal.get(i.id)!;
+                const late = b.due > 0 && i.dueAt < new Date();
+                const fee = late ? lateFee(b.due, i.dueAt, new Date(), set.lateFeePct).fee : 0;
+                const pill = b.state === "paid" ? ["pill-g", t("Paid")] : late ? ["pill-r", b.state === "partial" ? t("Partly paid, late") : t("Late")] : b.state === "partial" ? ["pill-y", t("Partly paid")] : [PILL[i.status], t(INVOICE_STATUS_LABEL[i.status])];
                 return (
-                  <tr key={i.id}>
+                  <tr key={i.id} data-invoice={i.number}>
                     <td className="font-semibold"><a href={`/invoice/${i.id}`} target="_blank" className="hover:text-orange-d hover:underline">{i.number}</a></td>
-                    <td>{i.client.company}{i.method && i.status !== "PAID" && <span className="block text-xs text-orange-d">{t("Client says paid by {m}", { m: t(i.method) })}</span>}</td>
+                    <td>{i.client.company}{i.method && b.due > 0 && <span className="block text-xs text-orange-d">{t("Client says paid by {m}", { m: t(i.method) })}</span>}</td>
                     <td>{day(i.dueAt)}</td>
-                    <td className="num text-end">{m(i.totalUsd)}</td>
-                    <td><span className={late ? "pill-r" : PILL[i.status]}>{late ? t("Late") : t(INVOICE_STATUS_LABEL[i.status])}</span></td>
+                    <td className="num text-end">{m(i.totalUsd)}{(b.net > 0 && b.due > 0) && <span className="block text-xs text-ink-2">{t("paid {a}", { a: m(b.net) })}</span>}</td>
+                    <td className={`num text-end font-bold ${b.due ? (late ? "text-bad" : "") : "text-ink-2"}`}>{m(b.due)}{fee > 0 && <span className="block text-xs font-semibold text-bad">{t("+ late fee {a}", { a: m(fee) })}</span>}</td>
+                    <td><span className={pill[0]}>{pill[1]}</span></td>
                     <td>
-                      {i.status !== "PAID" && (
+                      {b.due > 0 && (
                         <form action={setInvoiceStatus} className="flex gap-1">
                           <input type="hidden" name="id" value={i.id} /><input type="hidden" name="status" value="PAID" />
                           <select name="method" defaultValue={i.method ?? "Cash"} className="input w-auto px-2 py-1 text-xs" aria-label={t("Payment method")}>{PAYMENT_METHODS.map((x) => <option key={x} value={x}>{t(x)}</option>)}</select>
                           <Submit className="btn-t btn-sm">{t("Paid")}</Submit>
                         </form>
                       )}
-                      {i.status !== "PAID" && i.client.phone && (
-                        <a className="text-xs font-bold text-good" target="_blank" href={`https://wa.me/${i.client.phone.replace(/\D/g, "")}?text=${encodeURIComponent(t("Hello {name}, a friendly reminder from Shoshi: invoice {no} for ${amount} was due on {d}. Thank you!", { name: i.client.contact, no: i.number, amount: i.totalUsd, d: day(i.dueAt) }))}`}>{t("WhatsApp reminder")}</a>
+                      <details className="inv-more mt-1">
+                        <summary className="cursor-pointer text-xs font-bold text-teal-d">{t("Part payment, refund…")}</summary>
+                        <form action={recordPayment} className="mt-2 grid gap-1.5 rounded-xl bg-panel p-2 text-xs">
+                          <input type="hidden" name="id" value={i.id} />
+                          <select name="kind" className="input px-2 py-1 text-xs" aria-label={t("What happened")}>
+                            {b.due > 0 && <option value="PAYMENT">{t("Payment received (all or part)")}</option>}
+                            {me.role === "OWNER" && b.net > 0 && <option value="REFUND">{t("Refund to the client")}</option>}
+                            {me.role === "OWNER" && b.due > 0 && <option value="CREDIT">{t("Credit note (take off what they owe)")}</option>}
+                          </select>
+                          <div className="flex gap-1">
+                            <input name="amount" type="number" min="1" required defaultValue={b.due || undefined} className="input min-w-0 px-2 py-1 text-xs" aria-label={t("Amount")} dir="ltr" />
+                            <select name="cur" className="input w-16 px-1 py-1 text-xs" aria-label={t("Currency")}><option>USD</option><option>IQD</option></select>
+                          </div>
+                          <select name="method" className="input px-2 py-1 text-xs" aria-label={t("Payment method")} defaultValue={i.method ?? "Cash"}>{PAYMENT_METHODS.map((x) => <option key={x} value={x}>{t(x)}</option>)}</select>
+                          <input name="date" type="date" className="input px-2 py-1 text-xs" aria-label={t("Date")} />
+                          <input name="note" maxLength={200} className="input px-2 py-1 text-xs" placeholder={t("Note (optional)")} aria-label={t("Note (optional)")} />
+                          <Submit className="btn-k btn-sm justify-self-start">{t("Save")}</Submit>
+                        </form>
+                        {b.net === 0 && b.due > 0 && (
+                          <form action={setInvoiceStatus} className="mt-1.5">
+                            <input type="hidden" name="id" value={i.id} /><input type="hidden" name="status" value="CANCELLED" />
+                            <button className="text-xs font-bold text-bad hover:underline">{t("Cancel this invoice")}</button>
+                          </form>
+                        )}
+                      </details>
+                      {b.due > 0 && i.client.phone && (
+                        <a className="text-xs font-bold text-good" target="_blank" href={`https://wa.me/${i.client.phone.replace(/\D/g, "")}?text=${encodeURIComponent(t("Hello {name}, a friendly reminder from Shoshi: invoice {no} for ${amount} was due on {d}. Thank you!", { name: i.client.contact, no: i.number, amount: b.due, d: day(i.dueAt) }))}`}>{t("WhatsApp reminder")}</a>
                       )}
                     </td>
                   </tr>
@@ -330,14 +365,21 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
               </form>
             )}
           </div>
-          <form action={createInvoice} className="card">
+          <form action={createInvoice} className="card" id="new-invoice">
             <div className="card-title">{t("New invoice")}</div>
             <select name="clientId" className="input" required aria-label={t("Client")}><option value="">{t("Choose client")}</option>{clients.map((c) => <option key={c.id} value={c.id}>{c.company}</option>)}</select>
             <select name="projectId" className="input mt-2" aria-label={t("Project")}><option value="">{t("No project")}</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.code} {p.title}</option>)}</select>
             <label className="label" htmlFor="items">{t("Lines (one per line, price at the end)")}</label>
-            <textarea id="items" name="items" className="input min-h-20" placeholder={t("Brand Boost, December 1200\nExtra drone day 150")} required />
-            <label className="label" htmlFor="dueAt">{t("Due date")}</label>
-            <input id="dueAt" name="dueAt" type="date" className="input" />
+            <textarea id="items" name="items" className="input min-h-20" placeholder={t("Brand Boost, December 1200\n3 x Extra photo 40")} required />
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <label className="text-xs font-semibold text-ink-2">{t("Discount ($)")}<input name="discountUsd" type="number" min="0" className="input mt-1" placeholder="0" dir="ltr" /></label>
+              <label className="text-xs font-semibold text-ink-2">{t("Tax (%)")}<input name="taxPct" type="number" min="0" max="100" step="0.5" className="input mt-1" placeholder={String(set.taxPct)} dir="ltr" /></label>
+              <label className="text-xs font-semibold text-ink-2">{t("Payment terms")}
+                <select name="termsDays" className="input mt-1" defaultValue={String(set.termsDays)}>{[...new Set([...TERMS, set.termsDays])].sort((x, y) => x - y).map((d) => <option key={d} value={d}>{d === 0 ? t("Due on receipt") : t("{n} days", { n: d })}</option>)}</select>
+              </label>
+              <label className="text-xs font-semibold text-ink-2">{t("Due date")}<input id="dueAt" name="dueAt" type="date" className="input mt-1" /></label>
+            </div>
+            <textarea name="note" maxLength={300} className="input mt-2 min-h-12 text-sm" placeholder={set.bankNote || t("Note on the invoice (optional)")} aria-label={t("Note on the invoice (optional)")} />
             <div className="mt-3"><Submit>{t("Create and send")}</Submit></div>
           </form>
           <form action={addTransaction} className="card scroll-mt-24 target:ring-2 target:ring-orange" id="add-money">

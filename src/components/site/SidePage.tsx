@@ -10,7 +10,9 @@ import { GradeSlider } from "./GradeSlider";
 export async function SidePage({ side }: { side: Side }) {
   const { t, locale } = await getDict();
   const k = side === "PRODUCTION" ? "prod" : "dev";
-  const [packages, work] = await Promise.all([
+  // The Production page is kept short: no illustration, packages or work list (they have their own pages).
+  const lean = side === "PRODUCTION";
+  const [packages, work] = lean ? [[], []] : await Promise.all([
     db.package.findMany({ where: { active: true, side }, orderBy: { sortOrder: "asc" } }),
     db.portfolioItem.findMany({ where: { side }, orderBy: { sortOrder: "asc" }, take: 4 }),
   ]);
@@ -22,7 +24,7 @@ export async function SidePage({ side }: { side: Side }) {
   return (
     <>
       <section className="py-10 md:py-14">
-        <div className="grid items-center gap-10 md:grid-cols-[1.15fr_1fr]">
+        <div className={lean ? "max-w-3xl" : "grid items-center gap-10 md:grid-cols-[1.15fr_1fr]"}>
           <div>
             <span className={`h-anim h-down ${side === "PRODUCTION" ? "pill-t" : "pill-o"}`}>{t[k].tag}</span>
             <h1 className={`h-anim mt-3 text-[clamp(38px,5.2vw,66px)] font-black leading-[1.02] tracking-tight ${accent}`} style={{ "--dl": ".1s" } as React.CSSProperties}>{t[k].title}</h1>
@@ -30,7 +32,7 @@ export async function SidePage({ side }: { side: Side }) {
             <p className="h-anim mt-5 max-w-lg text-lg text-ink-2" style={{ "--dl": ".2s" } as React.CSSProperties}>{side === "PRODUCTION" ? h.prodSub : h.devSub}</p>
             <div className="h-anim mt-7 flex flex-wrap gap-3" style={{ "--dl": ".3s" } as React.CSSProperties}><Link href="/quote" className="btn-o px-6 py-3 text-base shadow-[5px_5px_0_var(--color-yellow)]">{t.nav.quote}</Link><Link href="/register" className="btn-k px-6 py-3 text-base">{t.hero.c2}</Link></div>
           </div>
-          <div className="h-anim min-w-0" style={{ "--dl": ".25s" } as React.CSSProperties}><SideVisual side={side === "PRODUCTION" ? "PRODUCTION" : "DEV"} /></div>
+          {!lean && <div className="h-anim min-w-0" style={{ "--dl": ".25s" } as React.CSSProperties}><SideVisual side="DEV" /></div>}
         </div>
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {t[k].items.map(([a, b], i) => (
@@ -67,14 +69,14 @@ export async function SidePage({ side }: { side: Side }) {
           </div>
         </section>
       )}
-      <section className="py-8">
+      {!lean && <section className="py-8">
         <h2 className="sec-h reveal mb-5 text-3xl font-black">{t.packagesTitle}</h2>
         <div className="grid gap-5 md:grid-cols-3">{packages.map((p, i) => <PackageCard key={p.id} p={p} locale={locale} i={i} />)}</div>
-      </section>
-      <section className="py-8">
+      </section>}
+      {!lean && <section className="py-8">
         <div className="mb-5 flex items-end justify-between gap-4"><h2 className="sec-h reveal text-3xl font-black">{t.latest}</h2><Link href="/work" className="btn-k btn-sm">{t.allWork}</Link></div>
         <div className="grid grid-cols-2 gap-5 md:grid-cols-4">{work.map((w, i) => <WorkTile key={w.id} item={w} i={i} />)}</div>
-      </section>
+      </section>}
     </>
   );
 }

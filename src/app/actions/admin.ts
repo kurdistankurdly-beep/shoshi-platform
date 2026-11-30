@@ -1,7 +1,9 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import type { Role, Side, TaskStatus, LeadStage, Priority, GoalStatus, InvoiceStatus, PostStatus } from "@prisma/client";
+import type { Role, Side, TaskStatus, LeadStage, Priority, GoalStatus, InvoiceStatus, PostStatus, PaymentKind } from "@prisma/client";
+import { invoiceBalance, invoiceTotals, nextNumber, parseLines } from "@/lib/invoice-math";
+import { moneySettings, saveMoneySettings } from "@/lib/money-settings";
 import { db } from "@/lib/db";
 import { requireStaff, requireAdmin, requireUser, hashPassword, ADMIN_ROLES } from "@/lib/auth";
 import { msg, notify, notifyRoles } from "@/lib/notify";
@@ -365,18 +367,92 @@ export async function deleteTransaction(form: FormData) {
 
 export async function createInvoice(form: FormData) {
   const me = await requireAdmin();
-  const lines = s(form, "items").split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
-    const m = l.match(/^(.*?)[\s,;:]+\$?(\d+)$/);
-    return m ? { text: m[1], qty: 1, priceUsd: Number(m[2]) } : { text: l, qty: 1, priceUsd: 0 };
-  });
-  const total = lines.reduce((a, l) => a + l.priceUsd * l.qty, 0);
+  const set = await moneySettings();
+  const lines = parseLines(s(form, "items"));
+  const discountUsd = Math.max(0, Math.round(Number(s(form, "discountUsd")) || 0));
+  const taxPct = s(form, "taxPct") === "" ? set.taxPct : Math.min(100, Math.max(0, Number(s(form, "taxPct")) || 0));
+  const termsDays = s(form, "termsDays") === "" ? set.termsDays : Math.max(0, Math.round(Number(s(form, "termsDays")) || 0));
+  const total = invoiceTotals(lines, discountUsd, taxPct).total;
   const inv = await db.invoice.create({
-    data: { number: await newInvoiceNumber(), clientId: s(form, "clientId"), projectId: opt(form, "projectId"), items: lines, totalUsd: total, status: "SENT", dueAt: date(form, "dueAt") ?? new Date(Date.now() + 14 * 864e5) },
+    data: {
+      number: await newInvoiceNumber(), clientId: s(form, "clientId"), projectId: opt(form, "projectId"), items: lines, totalUsd: total, status: "SENT",
+      dueAt: date(form, "dueAt") ?? new Date(Date.now() + termsDays * 864e5), discountUsd, taxPct, termsDays, note: opt(form, "note") ?? (set.bankNote || null), rateIqd: iqdRate(),
+    },
     include: { client: true },
   });
   await notify([inv.client.userId], msg(k("New invoice {no}: ${amount}"), { no: inv.number, amount: total }), "/portal/invoices");
   await logActivity(me.id, k("Made invoice {no} for {company}: ${amount}"), { no: inv.number, company: inv.client.company, amount: total }, `/invoice/${inv.id}`);
   revalidatePath("/admin/finance");
+}
+
+/**
+ * Money on an invoice: a payment (all or part), a refund back to the client, or a credit note that lowers what they owe.
+ * Payments and refunds are recorded as income (a refund as negative income); a credit note moves no money.
+ */
+async function invoiceMoney(me: { id: string }, invoiceId: string, kind: PaymentKind, amountUsd: number, method: string | null, note: string | null, when: Date | null) {
+  const inv = await db.invoice.findUniqueOrThrow({ where: { id: invoiceId }, include: { payments: true, project: true, subscription: { include: { package: true } } } });
+  if (inv.status === "CANCELLED" || amountUsd <= 0) return null;
+  const before = invoiceBalance(inv, inv.payments);
+  // Never take more than is owed, or give back more than was paid.
+  const amount = kind === "PAYMENT" ? amountUsd : kind === "REFUND" ? Math.min(amountUsd, before.net) : Math.min(amountUsd, before.due);
+  if (amount <= 0) return null;
+  const prefix = kind === "PAYMENT" ? "RC" : "CN";
+  const number = nextNumber(prefix, (await db.payment.findMany({ where: { number: { startsWith: prefix + "-" } }, select: { number: true } })).map((p) => p.number));
+  const at = when ?? new Date();
+  // Older invoices marked paid before payments were recorded: write that payment down first, so refunds add up.
+  const legacy = inv.status === "PAID" && inv.payments.length === 0;
+  const after = invoiceBalance({ ...inv, status: legacy ? "SENT" : inv.status }, [...(legacy ? [{ kind: "PAYMENT" as const, amountUsd: inv.totalUsd }] : []), ...inv.payments, { kind, amountUsd: amount }]);
+  const side = inv.project?.side ?? inv.subscription?.package.side ?? "PRODUCTION";
+  await db.$transaction(async (tx) => {
+    if (legacy) await tx.payment.create({ data: { number: `RC-${inv.number}`, invoiceId, amountUsd: inv.totalUsd, method: inv.method, date: inv.paidAt ?? at } });
+    const p = await tx.payment.create({ data: { number, kind, invoiceId, amountUsd: amount, method, note, date: at } });
+    if (kind !== "CREDIT") {
+      await tx.transaction.create({ data: {
+        type: "INCOME", side, category: kind === "REFUND" ? "refund" : inv.projectId ? "project" : "package", amountUsd: kind === "REFUND" ? -amount : amount,
+        projectId: inv.projectId, invoiceId, paymentId: p.id, date: at, note: `${number} · ${inv.number}`,
+      } });
+    }
+    const paidNow = after.due === 0;
+    await tx.invoice.update({ where: { id: invoiceId }, data: {
+      status: paidNow ? "PAID" : inv.dueAt < new Date() ? "OVERDUE" : "SENT",
+      paidAt: paidNow ? (inv.paidAt && inv.status === "PAID" ? inv.paidAt : at) : null,
+      method: kind === "PAYMENT" ? method ?? inv.method : inv.method,
+    } });
+  });
+  return { inv, number, amount, after };
+}
+
+export async function recordPayment(form: FormData) {
+  const me = await requireAdmin();
+  const raw = Number(s(form, "amount")) || 0;
+  const amountUsd = Math.round(s(form, "cur") === "IQD" ? raw / iqdRate() : raw);
+  const kind = (["PAYMENT", "REFUND", "CREDIT"].includes(s(form, "kind")) ? s(form, "kind") : "PAYMENT") as PaymentKind;
+  if (kind !== "PAYMENT" && me.role !== "OWNER") return;
+  const r = await invoiceMoney(me, s(form, "id"), kind, amountUsd, kind === "CREDIT" ? null : opt(form, "method") ?? "Cash", opt(form, "note"), date(form, "date"));
+  if (!r) return;
+  const what = kind === "PAYMENT" ? k("Recorded payment {no} on {inv}: ${amount}") : kind === "REFUND" ? k("Refunded {no} on {inv}: ${amount}") : k("Credit note {no} on {inv}: ${amount}");
+  await logActivity(me.id, what, { no: r.number, inv: r.inv.number, amount: r.amount }, `/invoice/${r.inv.id}`);
+  if (kind === "PAYMENT" && r.after.due > 0) {
+    const c = await db.client.findUnique({ where: { id: r.inv.clientId } });
+    await notify([c?.userId], msg(k("We received ${amount} for {no}. Still to pay: ${due}"), { amount: r.amount, no: r.inv.number, due: r.after.due }), "/portal/invoices");
+  }
+  revalidatePath("/admin/finance");
+  revalidatePath("/portal/invoices");
+}
+
+export async function saveMoneySettingsForm(form: FormData) {
+  const me = await requireUser(["OWNER"]);
+  const n = (key: string, min: number, max: number, def: number) => { const v = Number(s(form, key)); return Number.isFinite(v) && s(form, key) !== "" ? Math.min(max, Math.max(min, v)) : def; };
+  const cur = await moneySettings();
+  await saveMoneySettings({
+    openingCash: Math.round(n("openingCash", -1e9, 1e9, cur.openingCash)),
+    openingDate: /^\d{4}-\d{2}-\d{2}$/.test(s(form, "openingDate")) ? s(form, "openingDate") : cur.openingDate,
+    taxPct: n("taxPct", 0, 100, cur.taxPct), termsDays: Math.round(n("termsDays", 0, 120, cur.termsDays)), lateFeePct: n("lateFeePct", 0, 20, cur.lateFeePct),
+    bankNote: s(form, "bankNote").slice(0, 300),
+  });
+  await logActivity(me.id, k("Changed money settings"), {}, "/admin/finance/statements");
+  revalidatePath("/admin/finance");
+  revalidatePath("/admin/finance/statements");
 }
 
 /** Bills a project from its page: half up front, or whatever is still not billed. */
@@ -390,7 +466,7 @@ export async function billProject(form: FormData) {
   const { t } = await getAdminT();
   const text = deposit ? t("{title}, deposit 50%", { title: p.title }) : b.invoiced ? t("{title}, final payment", { title: p.title }) : p.title;
   const inv = await db.invoice.create({
-    data: { number: await newInvoiceNumber(), clientId: p.clientId, projectId: p.id, items: [{ text, qty: 1, priceUsd: amount }], totalUsd: amount, status: "SENT", dueAt: new Date(Date.now() + 7 * 864e5) },
+    data: { number: await newInvoiceNumber(), clientId: p.clientId, projectId: p.id, items: [{ text, qty: 1, priceUsd: amount }], totalUsd: amount, status: "SENT", dueAt: new Date(Date.now() + 7 * 864e5), termsDays: 7, rateIqd: iqdRate() },
   });
   await notify([p.client.userId], msg(k("New invoice {no}: ${amount}"), { no: inv.number, amount }), "/portal/invoices");
   await logActivity(me.id, k("Made invoice {no} for {company}: ${amount}"), { no: inv.number, company: p.client.company, amount }, `/invoice/${inv.id}`);
@@ -416,7 +492,7 @@ export async function billPackages(form: FormData) {
     const inv = await db.invoice.create({
       data: {
         number: await newInvoiceNumber(), clientId: sub.clientId, subscriptionId: sub.id, period,
-        items: [{ text: `${sub.package.nameEn}, ${label}`, qty: 1, priceUsd: sub.priceUsd }], totalUsd: sub.priceUsd, status: "SENT",
+        items: [{ text: `${sub.package.nameEn}, ${label}`, qty: 1, priceUsd: sub.priceUsd }], totalUsd: sub.priceUsd, status: "SENT", rateIqd: iqdRate(),
         dueAt: new Date(Math.max(Date.now(), new Date(y, m - 1, 1).getTime()) + 10 * 864e5),
       },
     });
@@ -456,14 +532,16 @@ export async function setInvoiceStatus(form: FormData) {
   const me = await requireAdmin();
   const id = s(form, "id");
   const status = s(form, "status") as InvoiceStatus;
-  const inv = await db.invoice.findUniqueOrThrow({ where: { id }, include: { project: true, subscription: { include: { package: true } } } });
+  const inv = await db.invoice.findUniqueOrThrow({ where: { id }, include: { payments: true } });
   if (status === "PAID" && inv.status !== "PAID") {
-    await db.$transaction([
-      db.invoice.update({ where: { id }, data: { status, paidAt: new Date(), method: opt(form, "method") ?? inv.method ?? "Cash" } }),
-      db.transaction.create({ data: { type: "INCOME", side: inv.project?.side ?? inv.subscription?.package.side ?? "PRODUCTION", category: inv.projectId ? "project" : "package", amountUsd: inv.totalUsd, projectId: inv.projectId, invoiceId: id, note: inv.number } }),
-    ]);
-    await logActivity(me.id, k("Marked invoice {no} paid: ${amount} by {method}"), { no: inv.number, amount: inv.totalUsd, method: opt(form, "method") ?? inv.method ?? "Cash" }, `/invoice/${id}`, ["method"]);
+    // "Paid" means the rest of the balance came in: recorded as one payment with a receipt number.
+    const due = invoiceBalance(inv, inv.payments).due;
+    const method = opt(form, "method") ?? inv.method ?? "Cash";
+    const r = await invoiceMoney(me, id, "PAYMENT", due, method, null, null);
+    if (r) await logActivity(me.id, k("Marked invoice {no} paid: ${amount} by {method}"), { no: inv.number, amount: r.amount, method }, `/invoice/${id}`, ["method"]);
   } else if (status !== inv.status) {
+    // An invoice with money on it is settled with a refund or credit note, not cancelled.
+    if (status === "CANCELLED" && invoiceBalance(inv, inv.payments).net > 0) return;
     await db.invoice.update({ where: { id }, data: { status } });
     await logActivity(me.id, k("Changed invoice {no} to \"{status}\""), { no: inv.number, status: INVOICE_STATUS_LABEL[status] }, `/invoice/${id}`, ["status"]);
   }
