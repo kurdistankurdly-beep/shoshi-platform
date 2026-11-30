@@ -31,6 +31,7 @@ export default async function PortalLayout({ children }: { children: React.React
       home="/portal" who={user.client.company} role={`${n.client} · ${user.client.points} ${n.points}`} unread={unread} nav={nav}
       tabs={[projects, posts ? content : ideas, studio, files]} profile="/portal/profile" dir={dir} lang={locale}
       text={{ notifications: n.notifications, profile: n.profile, website: n.website, install: n.install, logout: n.logout, more: n.more }}
+      jump={{ text: p.jump, groups: { pages: p.jump.pages, actions: p.jump.actions, account: p.jump.account } }}
     >
       {children}
     </Shell>

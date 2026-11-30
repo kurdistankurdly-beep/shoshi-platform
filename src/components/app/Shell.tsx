@@ -6,6 +6,9 @@ import { MobileTabs } from "./MobileTabs";
 import { InstallButton } from "./InstallButton";
 import { Icon } from "./Icon";
 import { LangSwitch } from "@/components/LangSwitch";
+import { CommandMenu, JumpHint, type JumpItem, type JumpText } from "./CommandMenu";
+
+export type JumpSetup = { text: JumpText; groups: { pages: string; actions: string; account: string }; actions?: { href: string; label: string }[] };
 
 export type ShellText = { notifications: string; profile: string; website: string; install: string; logout: string; more: string; search?: string };
 const EN: ShellText = { notifications: "Notifications", profile: "My profile", website: "Website", install: "Install the app", logout: "Log out", more: "More" };
@@ -13,11 +16,20 @@ const EN: ShellText = { notifications: "Notifications", profile: "My profile", w
 export type NavItem = { href: string; label: string; section?: string; icon?: string; short?: string };
 
 export function Shell({
-  nav, tabs, who, role, unread, home, children, dir = "ltr", search, profile, text = EN, lang,
+  nav, tabs, who, role, unread, home, children, dir = "ltr", search, profile, text = EN, lang, jump,
 }: {
   nav: NavItem[]; tabs: NavItem[]; who: string; role: string; unread: number; home: string; children: React.ReactNode; dir?: "ltr" | "rtl";
-  search?: string; profile?: string; text?: ShellText; lang?: string;
+  search?: string; profile?: string; text?: ShellText; lang?: string; jump?: JumpSetup;
 }) {
+  const jumpItems: JumpItem[] = jump
+    ? [
+        ...nav.map((n) => ({ href: n.href, label: n.label, group: jump.groups.pages, icon: n.icon })),
+        ...(jump.actions ?? []).map((a) => ({ href: a.href, label: a.label, group: jump.groups.actions, icon: "plus" })),
+        { href: `${home}/notifications`, label: text.notifications, group: jump.groups.account, icon: "bell" },
+        ...(profile ? [{ href: profile, label: text.profile, group: jump.groups.account, icon: "user" }] : []),
+        { href: "/", label: text.website, group: jump.groups.account, icon: "web" },
+      ]
+    : [];
   let lastSection: string | undefined;
   const row = "flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-[#cfd6da] hover:bg-ink-3";
   const extras = (
@@ -44,6 +56,7 @@ export function Shell({
             <label className="flex items-center gap-2 rounded-xl bg-ink-3 px-3 py-2 text-sm text-[#9aa6ad]">
               <Icon name="search" size={16} />
               <input name="q" placeholder={text.search ?? "Search…"} className="w-full bg-transparent text-white outline-none placeholder:text-[#7d8a92]" aria-label={text.search ?? "Search"} />
+              {jump && <JumpHint label={jump.text.placeholder} />}
             </label>
           </form>
         )}
@@ -79,6 +92,7 @@ export function Shell({
 
       <main className="app-main min-w-0 bg-panel px-4 pb-28 pt-5 md:px-8 md:py-7 print:bg-white print:p-0">{children}</main>
       <MobileTabs tabs={tabs} nav={nav} extra={extras} more={text.more} />
+      {jump && <CommandMenu items={jumpItems} search={search} text={jump.text} />}
     </div>
   );
 }

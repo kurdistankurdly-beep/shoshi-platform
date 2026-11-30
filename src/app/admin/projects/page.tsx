@@ -48,7 +48,7 @@ export default async function Projects({ searchParams }: { searchParams: Promise
           ))}
         </div>
         {admin && (
-          <form action={createProject} className="card self-start">
+          <form action={createProject} id="new-project" className="card self-start scroll-mt-6">
             <div className="card-title">{t("New project")}</div>
             <input name="title" className="input" placeholder={t("Project title")} aria-label={t("Title")} required />
             <select name="clientId" className="input mt-2" required aria-label={t("Client")}><option value="">{t("Choose client")}</option>{clients.map((c) => <option key={c.id} value={c.id}>{c.company}</option>)}</select>

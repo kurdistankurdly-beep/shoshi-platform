@@ -40,20 +40,26 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         ]
       : [{ href: "/admin/strategy", label: t("Goals"), section: W, icon: "strategy" }]),
   ];
+  const quick = [
+    { href: "/admin/tasks#new-task", label: t("New task") },
+    { href: "/admin#log-hours", label: t("Log hours") },
+    ...(admin ? [{ href: "/admin/finance#add-money", label: t("Add income or expense") }, { href: "/admin/strategy#new-lead", label: t("New lead") }] : []),
+    { href: "/admin/time-off", label: t("Ask for days off") },
+  ];
   const tabs = admin ? [home, tasks, projects, money] : [home, tasks, calendar, projects];
   return (
     <Shell home="/admin" who={user.name} role={user.jobTitle ?? t(ROLE_LABEL[user.role])} unread={unread} nav={nav} tabs={tabs} search="/admin/search" profile="/admin/profile"
       dir={dir} lang={locale}
+      jump={{
+        text: { placeholder: t("Go to a page or search…"), searchAll: t("Search everything for “{q}”"), none: t("Nothing matches."), close: t("Close menu") },
+        groups: { pages: t("Pages"), actions: t("Quick add"), account: t("Account") },
+        actions: [...quick, ...(admin ? [{ href: "/admin/clients#add-client", label: t("Add client") }, { href: "/admin/projects#new-project", label: t("New project") }] : [])],
+      }}
       text={{ notifications: t("Notifications"), profile: t("My profile"), website: t("Website"), install: t("Install the app"), logout: t("Log out"), more: t("More"), search: t("Search…") }}
     >
       {timed && <RunningTimer title={timed.title} start={user.timerStart!.toISOString()} label={t("Timer running")} stop={t("Stop timer")} href={timed.projectId ? `/admin/projects/${timed.projectId}` : "/admin/tasks"} />}
       {children}
-      <QuickAdd label={t("Add")} items={[
-        { href: "/admin/tasks#new-task", label: t("New task") },
-        { href: "/admin#log-hours", label: t("Log hours") },
-        ...(admin ? [{ href: "/admin/finance#add-money", label: t("Add income or expense") }, { href: "/admin/strategy#new-lead", label: t("New lead") }] : []),
-        { href: "/admin/time-off", label: t("Ask for days off") },
-      ]} />
+      <QuickAdd label={t("Add")} items={quick} />
     </Shell>
   );
 }

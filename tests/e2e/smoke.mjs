@@ -297,7 +297,7 @@ check(await o.p.locator("text=We added caching").count() && await o.p.locator(".
 
 // The owner makes a new password for a team member who forgot theirs; it works at once
 await o.p.goto(BASE + "/admin/team");
-await o.p.locator("tr", { hasText: "karwan@shoshi.local" }).locator('button:has-text("Forgot password?")').click(); await o.p.waitForTimeout(1500);
+await o.p.locator("tr", { hasText: "karwan@shoshi.local" }).locator(".pay-edit summary").click(); await o.p.locator("tr", { hasText: "karwan@shoshi.local" }).locator('button:has-text("Forgot password?")').click(); await o.p.waitForTimeout(1500);
 const karwanPw = (await o.p.locator("tr", { hasText: "karwan@shoshi.local" }).locator("b.num").textContent())?.trim();
 check(/^[a-z]+-\d{4}-[a-z]+$/.test(karwanPw ?? ""), `staff password reset did not show a new password (${karwanPw})`);
 {

@@ -5,6 +5,7 @@ import { getLocale, type Locale } from "./i18n";
 // Have a native speaker check the Kurdish and Arabic before launch.
 const en = {
   nav: { support: "Support", projects: "My projects", projectsShort: "Projects", content: "Content calendar", contentShort: "Content", ideas: "Ideas", studio: "Shoshi Studio", studioShort: "Studio", files: "Files", invoices: "Invoices", brand: "Brand kit", profile: "My profile", website: "Website", install: "Install the app", logout: "Log out", notifications: "Notifications", more: "More", points: "points", client: "Client", shoot: "Book a shoot", shootShort: "Shoot", refer: "Invite a business" },
+  jump: { placeholder: "Go to a page…", searchAll: "Search for “{q}”", none: "Nothing matches.", close: "Close", pages: "Pages", actions: "Quick", account: "Account" },
   side: { PRODUCTION: "Production", DEV: "Dev", BOTH: "Production + Dev" },
   stages: { PRODUCTION: ["Brief", "Shooting", "Editing", "Your review", "Delivered"], DEV: ["Plan", "Design", "Build", "Test", "Live"], BOTH: ["Brief", "Production", "Development", "Your review", "Delivered"] },
   home: {
@@ -73,6 +74,7 @@ export type PortalDict = typeof en;
 
 const ku: PortalDict = {
   nav: { support: "پشتگیری", projects: "پرۆژەکانم", projectsShort: "پرۆژەکان", content: "خشتەی ناوەڕۆک", contentShort: "ناوەڕۆک", ideas: "بیرۆکەکان", studio: "ستۆدیۆی شۆشی", studioShort: "ستۆدیۆ", files: "فایلەکان", invoices: "پسوولەکان", brand: "کیتی براند", profile: "پرۆفایلەکەم", website: "ماڵپەڕ", install: "دابەزاندنی ئەپ", logout: "چوونەدەرەوە", notifications: "ئاگادارکردنەوەکان", more: "زیاتر", points: "خاڵ", client: "کڕیار", shoot: "حجزکردنی وێنەگرتن", shootShort: "وێنەگرتن", refer: "بانگهێشتی بازرگانییەک بکە" },
+  jump: { placeholder: "بڕۆ بۆ پەڕەیەک…", searchAll: "گەڕان بە دوای «{q}»", none: "هیچ شتێک نەدۆزرایەوە.", close: "داخستن", pages: "پەڕەکان", actions: "خێرا", account: "هەژمار" },
   side: { PRODUCTION: "بەرهەمهێنان", DEV: "پەرەپێدان", BOTH: "بەرهەمهێنان + پەرەپێدان" },
   stages: { PRODUCTION: ["پوختە", "وێنەگرتن", "مۆنتاژ", "پێداچوونەوەی تۆ", "ڕادەستکرا"], DEV: ["پلان", "دیزاین", "دروستکردن", "تاقیکردنەوە", "کارا"], BOTH: ["پوختە", "بەرهەمهێنان", "پەرەپێدان", "پێداچوونەوەی تۆ", "ڕادەستکرا"] },
   home: {
@@ -139,6 +141,7 @@ const ku: PortalDict = {
 
 const ar: PortalDict = {
   nav: { support: "الدعم", projects: "مشاريعي", projectsShort: "المشاريع", content: "تقويم المحتوى", contentShort: "المحتوى", ideas: "الأفكار", studio: "استوديو شوشي", studioShort: "الاستوديو", files: "الملفات", invoices: "الفواتير", brand: "هوية العلامة", profile: "ملفي الشخصي", website: "الموقع", install: "تثبيت التطبيق", logout: "تسجيل الخروج", notifications: "الإشعارات", more: "المزيد", points: "نقطة", client: "عميل", shoot: "احجز تصويراً", shootShort: "تصوير", refer: "ادعُ نشاطاً تجارياً" },
+  jump: { placeholder: "انتقل إلى صفحة…", searchAll: "ابحث عن «{q}»", none: "لا توجد نتائج.", close: "إغلاق", pages: "الصفحات", actions: "سريع", account: "الحساب" },
   side: { PRODUCTION: "الإنتاج", DEV: "التطوير", BOTH: "الإنتاج + التطوير" },
   stages: { PRODUCTION: ["الملخص", "التصوير", "المونتاج", "مراجعتك", "تم التسليم"], DEV: ["الخطة", "التصميم", "البناء", "الاختبار", "يعمل"], BOTH: ["الملخص", "الإنتاج", "التطوير", "مراجعتك", "تم التسليم"] },
   home: {
