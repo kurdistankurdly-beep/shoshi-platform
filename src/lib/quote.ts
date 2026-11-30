@@ -28,3 +28,21 @@ export function quoteRange(service: string, qty: number, extras: string[]) {
   const round = (n: number) => Math.round(n / 10) * 10;
   return { low: round(total * 0.9), high: round(total * 1.15), side: s.side };
 }
+
+/** The WhatsApp message for a quote request, in the visitor's language. */
+export function quoteMessage(
+  q: { msg: string; estimate: string; nameL: string; phoneL: string; units: Record<string, string> },
+  locale: "en" | "ku" | "ar", service: string, qty: number, extras: string[], name: string, phone: string,
+) {
+  const s = QUOTE_SERVICES.find((x) => x.key === service) ?? QUOTE_SERVICES[0];
+  const r = quoteRange(service, qty, extras);
+  const ext = QUOTE_EXTRAS.filter((e) => extras.includes(e.key)).map((e) => e.label[locale]);
+  return [
+    q.msg,
+    `• ${s.label[locale]}: ${qty} ${q.units[s.key] ?? ""}`.trim(),
+    ...ext.map((e) => `• ${e}`),
+    `${q.estimate}: $${r.low.toLocaleString("en-US")} – $${r.high.toLocaleString("en-US")}`,
+    name.trim() && `${q.nameL}: ${name.trim()}`,
+    phone.trim() && `${q.phoneL}: ${phone.trim()}`,
+  ].filter(Boolean).join("\n");
+}

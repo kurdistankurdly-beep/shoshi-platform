@@ -82,9 +82,18 @@ check(await pub.p.locator('a[download="shoshi-call.ics"]').count(), "calendar fi
 await pub.p.goto(BASE + "/book"); await pub.p.locator(".book-day:not([disabled])").first().click();
 check(!(await pub.p.locator(".book-time", { hasText: bookSlot }).count()), "a booked time is still offered");
 await pub.p.goto(BASE + "/quote");
+// Calculator: empty send shows what is missing; service, slider and extras change the price; WhatsApp link carries the request
+await pub.p.click('button:has-text("Book a call")');
+check(await pub.p.locator("text=Please write your name").count() && await pub.p.locator("text=at least 7 digits").count(), "quote form does not say what is missing");
+const q0 = await pub.p.locator("#q-range").innerText();
+await pub.p.click('[data-svc="website"]'); await pub.p.locator("#qty").fill("6"); await pub.p.click('[data-ext="hosting"]');
+const q1 = await pub.p.locator("#q-range").innerText();
+check(q1 !== q0 && /6/.test(await pub.p.locator("#qty-n").innerText()) && /pages/.test(await pub.p.locator("#qty-u").innerText()), "quote price did not follow the choices: " + q0 + " / " + q1);
+const waHref = decodeURIComponent((await pub.p.locator("#q-wa").getAttribute("href")) ?? "");
+check(/wa\.me\/\d+/.test(waHref) && waHref.includes("Website: 6 pages") && waHref.includes("1 year hosting") && waHref.includes(q1.replace(/\s+/g, " ").split(" ")[0]), "WhatsApp quote message is wrong: " + waHref.slice(0, 160));
 await pub.p.fill("input[name=name]", "E2E Lead"); await pub.p.fill("input[name=phone]", "+9647501112233");
 await pub.p.click('button:has-text("Book a call")'); await pub.p.waitForTimeout(1500);
-check(await pub.p.locator("text=Thank you").count(), "quote thank-you missing");
+check(await pub.p.locator("#q-done", { hasText: "Thank you" }).count() && await pub.p.locator('#q-done a[href*="wa.me"]').count(), "quote thank-you missing");
 // Careers: open roles listed, "Apply" picks the role, the form sends
 await pub.p.goto(BASE + "/careers");
 check((await pub.p.locator("#openings li").count()) >= 2, "careers page has no open roles");
