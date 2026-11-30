@@ -1,3 +1,4 @@
+import { SHOW_WORK } from "@/lib/site-flags";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const w = await load((await params).slug);
   if (!w) return { title: "Not found" };
   const title = `${w.title}${w.client ? ` for ${w.client}` : ""}`;
-  return pageMeta(title, w.summary ?? w.challenge ?? "A Shoshi case study.");
+  return { ...pageMeta(title, w.summary ?? w.challenge ?? "A Shoshi case study."), ...(SHOW_WORK ? {} : { robots: { index: false } }) };
 }
 
 const RING: Record<string, string> = { teal: "border-teal", orange: "border-orange", yellow: "border-yellow" };

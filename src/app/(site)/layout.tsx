@@ -8,16 +8,17 @@ import { InstallButton } from "@/components/app/InstallButton";
 import { CONTACT, shoshiWhatsApp } from "@/lib/contact";
 import { JsonLd } from "@/components/site/JsonLd";
 import { SiteNavLink } from "@/components/site/SiteNavLink";
+import { SHOW_PACKAGES, SHOW_WORK } from "@/lib/site-flags";
 
 const SITE_URL = process.env.SITE_URL ?? "http://localhost:3000";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const { t, locale } = await getDict();
   const s = await getSession();
-  const links: [string, string][] = [
-    ["/production", t.nav.production], ["/dev", t.nav.dev], ["/packages", t.nav.packages], ["/work", t.nav.work],
+  const links = ([
+    ["/production", t.nav.production], ["/dev", t.nav.dev], SHOW_PACKAGES && ["/packages", t.nav.packages], SHOW_WORK && ["/work", t.nav.work],
     ["/about", t.more.about], ["/contact", t.more.contactUs], ["/quote", t.nav.quote],
-  ];
+  ] as const).filter(Boolean) as [string, string][];
   const account = s
     ? <Link className="btn-d btn-sm" href={s.role === "CLIENT" ? "/portal" : "/admin"}>{s.role === "CLIENT" ? t.nav.portal : t.nav.office}</Link>
     : <Link className="btn-d btn-sm" href="/login">{t.nav.login}</Link>;
@@ -80,8 +81,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <p>{t.more.address}</p>
           </div>
           <div className="grid grid-cols-2 gap-x-6 gap-y-1 md:grid-cols-1">
-            <Link href="/packages">{t.nav.packages}</Link>
-            <Link href="/work">{t.nav.work}</Link>
+            {SHOW_PACKAGES && <Link href="/packages">{t.nav.packages}</Link>}
+            {SHOW_WORK && <Link href="/work">{t.nav.work}</Link>}
             <Link href="/about">{t.more.about}</Link>
             <Link href="/contact">{t.more.contactUs}</Link>
             <Link href="/careers">{t.jobs.kick}</Link>

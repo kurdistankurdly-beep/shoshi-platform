@@ -1,3 +1,4 @@
+import { SHOW_WORK } from "@/lib/site-flags";
 import { pageMeta } from "@/lib/og";
 import Link from "next/link";
 import { db } from "@/lib/db";
@@ -6,7 +7,7 @@ import { WorkTile } from "@/components/site/WorkTile";
 import { PageHead } from "@/components/site/PageHead";
 
 export const dynamic = "force-dynamic";
-export const metadata = pageMeta("Our work", "Videos, brands, websites and apps Shoshi made for clients in Kurdistan and beyond.");
+export const metadata = { ...pageMeta("Our work", "Videos, brands, websites and apps Shoshi made for clients in Kurdistan and beyond."), ...(SHOW_WORK ? {} : { robots: { index: false } }) };
 const CATS = ["reel", "brand", "event", "web", "app", "system", "hardware"];
 
 export default async function Work({ searchParams }: { searchParams: Promise<{ c?: string }> }) {

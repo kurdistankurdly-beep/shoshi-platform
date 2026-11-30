@@ -28,7 +28,7 @@ export default async function Contact() {
           <p className="mt-1 text-sm text-white/70">{t.band.wa} {"→"}</p>
         </a>
         <Link href="/book" style={{ "--d": ".15s", "--lift": "var(--color-teal)" } as React.CSSProperties} className="reveal lift group flex items-center gap-4 rounded-[28px] border-2 border-ink bg-yellow p-5">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-ink text-xl text-white transition-transform group-hover:-rotate-6" aria-hidden>☎</span>
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-ink text-xl text-white transition-transform duration-300 group-hover:-translate-y-0.5" aria-hidden>☎</span>
           <span><span className="block text-sm font-bold text-ink/70">{t.book.nudge}</span><b className="text-lg font-black">{t.book.cta} {"→"}</b></span>
         </Link>
         <div style={{ "--d": ".2s" } as React.CSSProperties} className="reveal grid gap-4 rounded-[28px] border-2 border-line bg-white p-6">

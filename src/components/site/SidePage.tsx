@@ -6,15 +6,17 @@ import { PackageCard } from "./PackageCard";
 import { WorkTile } from "./WorkTile";
 import { SideVisual } from "./SideVisual";
 import { GradeSlider } from "./GradeSlider";
+import { SHOW_PACKAGES, SHOW_WORK } from "@/lib/site-flags";
 
 export async function SidePage({ side }: { side: Side }) {
   const { t, locale } = await getDict();
   const k = side === "PRODUCTION" ? "prod" : "dev";
-  // The Production page is kept short: no illustration, packages or work list (they have their own pages).
+  // The Production page is kept short: no illustration, packages or work list.
   const lean = side === "PRODUCTION";
-  const [packages, work] = lean ? [[], []] : await Promise.all([
-    db.package.findMany({ where: { active: true, side }, orderBy: { sortOrder: "asc" } }),
-    db.portfolioItem.findMany({ where: { side }, orderBy: { sortOrder: "asc" }, take: 4 }),
+  const showPk = !lean && SHOW_PACKAGES, showWork = !lean && SHOW_WORK;
+  const [packages, work] = await Promise.all([
+    showPk ? db.package.findMany({ where: { active: true, side }, orderBy: { sortOrder: "asc" } }) : [],
+    showWork ? db.portfolioItem.findMany({ where: { side }, orderBy: { sortOrder: "asc" }, take: 4 }) : [],
   ]);
   const accent = side === "PRODUCTION" ? "text-teal" : "text-orange";
   const h = t.heads.side;
@@ -37,7 +39,7 @@ export async function SidePage({ side }: { side: Side }) {
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {t[k].items.map(([a, b], i) => (
             <div key={a} style={{ "--d": `${i * 0.1}s`, "--lift": side === "PRODUCTION" ? "var(--color-teal)" : "var(--color-orange)" } as React.CSSProperties} className={`reveal lift group relative rounded-3xl border-[3px] ${border} bg-white p-6`}>
-              <span className="inline-block text-4xl font-black text-yellow transition-transform group-hover:-rotate-6 group-hover:scale-110">0{i + 1}</span>
+              <span className="inline-block text-4xl font-black text-yellow transition-transform duration-300 group-hover:-translate-y-1">0{i + 1}</span>
               <h2 className="mt-1 text-xl font-extrabold">{a}</h2>
               <p className="mt-1 text-sm text-ink-2">{b}</p>
             </div>
@@ -69,11 +71,11 @@ export async function SidePage({ side }: { side: Side }) {
           </div>
         </section>
       )}
-      {!lean && <section className="py-8">
+      {showPk && <section className="py-8">
         <h2 className="sec-h reveal mb-5 text-3xl font-black">{t.packagesTitle}</h2>
         <div className="grid gap-5 md:grid-cols-3">{packages.map((p, i) => <PackageCard key={p.id} p={p} locale={locale} i={i} />)}</div>
       </section>}
-      {!lean && <section className="py-8">
+      {showWork && <section className="py-8">
         <div className="mb-5 flex items-end justify-between gap-4"><h2 className="sec-h reveal text-3xl font-black">{t.latest}</h2><Link href="/work" className="btn-k btn-sm">{t.allWork}</Link></div>
         <div className="grid grid-cols-2 gap-5 md:grid-cols-4">{work.map((w, i) => <WorkTile key={w.id} item={w} i={i} />)}</div>
       </section>}

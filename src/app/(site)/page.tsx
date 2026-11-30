@@ -87,7 +87,7 @@ export default async function Home() {
             {reviews.map((r, i) => (
               <figure key={r.id} style={{ "--d": `${i * 0.12}s` } as React.CSSProperties} className={`reveal lift rounded-3xl border-t-[6px] bg-white p-6 shadow-sm ${["border-teal", "border-orange", "border-yellow"][i % 3]}`}>
                 <div className="text-lg tracking-widest text-yellow" aria-label={`${r.rating} / 5`}>{"★".repeat(r.rating)}<span className="text-line">{"★".repeat(5 - r.rating)}</span></div>
-                <blockquote className="relative mt-2 text-ink"><span aria-hidden className="pointer-events-none absolute -end-1 -top-9 text-7xl font-black leading-none text-line">”</span>“{r.text}”</blockquote>
+                <blockquote dir="auto" className="relative mt-2 text-start text-ink"><span aria-hidden className="pointer-events-none absolute -end-1 -top-9 text-7xl font-black leading-none text-line">”</span>“{r.text}”</blockquote>
                 <figcaption className="mt-3 text-sm font-bold text-ink-2">{r.name}</figcaption>
               </figure>
             ))}

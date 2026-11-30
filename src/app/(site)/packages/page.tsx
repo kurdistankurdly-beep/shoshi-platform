@@ -1,3 +1,4 @@
+import { SHOW_PACKAGES } from "@/lib/site-flags";
 import { pageMeta } from "@/lib/og";
 import Link from "next/link";
 import type { Side } from "@prisma/client";
@@ -13,7 +14,7 @@ import { pick } from "@/lib/i18n";
 import { PageHead } from "@/components/site/PageHead";
 
 export const dynamic = "force-dynamic";
-export const metadata = pageMeta("Packages and offers", "Clear monthly and one-off packages for video, design, websites and apps. Compare and pick the one that fits.");
+export const metadata = { ...pageMeta("Packages and offers", "Clear monthly and one-off packages for video, design, websites and apps. Compare and pick the one that fits."), ...(SHOW_PACKAGES ? {} : { robots: { index: false } }) };
 
 export default async function Packages({ searchParams }: { searchParams: Promise<{ side?: string }> }) {
   const { t, locale } = await getDict();

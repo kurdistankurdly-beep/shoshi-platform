@@ -1,5 +1,6 @@
 import { pageMeta } from "@/lib/og";
 import Link from "next/link";
+import { SHOW_WORK } from "@/lib/site-flags";
 import { db } from "@/lib/db";
 import { getDict } from "@/lib/i18n";
 import { ROLE_LABEL } from "@/lib/constants";
@@ -63,7 +64,7 @@ export default async function About() {
       </div>
 
       <div className="mt-12 flex flex-wrap justify-center gap-3">
-        <Link href="/work" className="btn-k">{t.nav.work}</Link>
+        {SHOW_WORK && <Link href="/work" className="btn-k">{t.nav.work}</Link>}
         <Link href="/contact" className="btn-o">{m.contactUs}</Link>
       </div>
     </>
