@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/og";
 import Link from "next/link";
 import type { Side } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -12,7 +13,7 @@ import { pick } from "@/lib/i18n";
 import { PageHead } from "@/components/site/PageHead";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Packages and offers" };
+export const metadata = pageMeta("Packages and offers", "Clear monthly and one-off packages for video, design, websites and apps. Compare and pick the one that fits.");
 
 export default async function Packages({ searchParams }: { searchParams: Promise<{ side?: string }> }) {
   const { t, locale } = await getDict();

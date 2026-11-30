@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/og";
 import { db } from "@/lib/db";
 import { getDict } from "@/lib/i18n";
 import { PageHead } from "@/components/site/PageHead";
@@ -8,7 +9,7 @@ import { shoshiWhatsApp } from "@/lib/contact";
 import { BookForm, type BookDay } from "./BookForm";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Book a free call", description: "Pick a time and Shoshi calls you for 20 minutes, free, to talk about your video, design, website or app." };
+export const metadata = pageMeta("Book a free call", "Pick a time and Shoshi calls you for 20 minutes, free, to talk about your video, design, website or app.");
 
 export default async function Book({ searchParams }: { searchParams: Promise<{ d?: string }> }) {
   const { t, locale } = await getDict();

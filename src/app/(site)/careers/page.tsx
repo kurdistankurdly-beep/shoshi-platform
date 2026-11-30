@@ -1,9 +1,10 @@
+import { pageMeta } from "@/lib/og";
 import { db } from "@/lib/db";
 import { getDict, pick, sideName } from "@/lib/i18n";
 import { ApplyForm } from "./ApplyForm";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Careers", description: "Join Shoshi in Erbil: videographers, editors, designers and developers. See open roles and apply online." };
+export const metadata = pageMeta("Careers", "Join Shoshi in Erbil: videographers, editors, designers and developers. See open roles and apply online.");
 
 export default async function Careers({ searchParams }: { searchParams: Promise<{ role?: string }> }) {
   const picked = (await searchParams).role ?? "";

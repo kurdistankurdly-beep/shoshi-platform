@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/og";
 import Link from "next/link";
 import { getDict } from "@/lib/i18n";
 import { ContactForm } from "./ContactForm";
@@ -7,7 +8,7 @@ import { PageHead } from "@/components/site/PageHead";
 const I = { pin: "M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z", clock: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.4 3.5 2.1-.9 1.5L11 13V7h2z", mail: "M3 5h18v14H3zm2 2v.5l7 4.5 7-4.5V7l-7 4.5z" };
 const Ico = ({ d, c }: { d: string; c: string }) => <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${c}`}><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden><path d={d} /></svg></span>;
 
-export const metadata = { title: "Contact", description: "Call, WhatsApp or write to Shoshi in Erbil. We answer within one working day." };
+export const metadata = pageMeta("Contact", "Call, WhatsApp or write to Shoshi in Erbil. We answer within one working day.");
 
 export default async function Contact() {
   const { t } = await getDict();

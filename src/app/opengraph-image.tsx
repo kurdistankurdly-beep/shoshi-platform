@@ -1,15 +1,16 @@
 import { ImageResponse } from "next/og";
+import { ogFonts } from "@/lib/og";
 
 export const alt = "Shoshi · Production and Dev";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 /* Social share card (WhatsApp, Facebook, X): brand grid, rails and the slogan. */
-export default function OgImage() {
+export default async function OgImage() {
   const grid = "linear-gradient(#e3eef1 2px, transparent 2px), linear-gradient(90deg, #e3eef1 2px, transparent 2px)";
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", background: "#fff", backgroundImage: grid, backgroundSize: "48px 48px", position: "relative" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", background: "#fff", backgroundImage: grid, backgroundSize: "48px 48px", position: "relative", fontFamily: "Montserrat" }}>
         <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 28, background: "#4BB8D0" }} />
         <div style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: 28, background: "#E8622C" }} />
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", width: "100%", fontWeight: 900 }}>
@@ -25,6 +26,6 @@ export default function OgImage() {
         </div>
       </div>
     ),
-    size,
+    { ...size, fonts: await ogFonts() },
   );
 }

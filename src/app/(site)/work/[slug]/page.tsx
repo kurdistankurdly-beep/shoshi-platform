@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
+import { pageMeta } from "@/lib/og";
 import { getDict } from "@/lib/i18n";
 import { Art } from "@/components/Art";
 import { WorkTile } from "@/components/site/WorkTile";
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const w = await load((await params).slug);
   if (!w) return { title: "Not found" };
   const title = `${w.title}${w.client ? ` for ${w.client}` : ""}`;
-  return { title, description: w.summary ?? w.challenge ?? undefined, openGraph: { title, description: w.summary ?? undefined } };
+  return pageMeta(title, w.summary ?? w.challenge ?? "A Shoshi case study.");
 }
 
 const RING: Record<string, string> = { teal: "border-teal", orange: "border-orange", yellow: "border-yellow" };

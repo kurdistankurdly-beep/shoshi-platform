@@ -1,10 +1,11 @@
+import { pageMeta } from "@/lib/og";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { getDict } from "@/lib/i18n";
 import { ROLE_LABEL } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "About us", description: "Shoshi is a production and development team in Erbil, Kurdistan: video, montage, design, websites, apps and systems." };
+export const metadata = pageMeta("About us", "Shoshi is a production and development team in Erbil, Kurdistan: video, montage, design, websites, apps and systems.");
 
 const COLORS = ["bg-teal", "bg-orange", "bg-yellow"];
 
