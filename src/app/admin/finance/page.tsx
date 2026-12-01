@@ -209,7 +209,7 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
                 {draws.slice(0, 5).map((d) => (
                   <li key={d.id} className="flex items-center gap-2 py-1.5" data-draw={d.amountUsd}>
                     <span className="text-ink-2">{day(d.date)}</span><span className="flex-1">{d.note}</span><b className="num">{m(d.amountUsd)}</b>
-                    <form action={deleteOwnerDraw}><input type="hidden" name="id" value={d.id} /><button className="text-xs text-ink-2 hover:text-bad" aria-label={t("Remove {name}", { name: m(d.amountUsd) })}>✕</button></form>
+                    <form action={deleteOwnerDraw}><input type="hidden" name="id" value={d.id} /><button data-confirm="" className="text-xs text-ink-2 hover:text-bad" aria-label={t("Remove {name}", { name: m(d.amountUsd) })}>✕</button></form>
                   </li>
                 ))}
               </ul>
@@ -233,7 +233,7 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
                 {me.role === "OWNER" && (
                   <span className="flex gap-1">
                     <form action={toggleRecurring}><input type="hidden" name="id" value={b.id} /><button className="btn-ghost btn-sm">{b.active ? t("Pause") : t("Start again")}</button></form>
-                    <form action={deleteRecurring}><input type="hidden" name="id" value={b.id} /><button className="btn-ghost btn-sm text-bad" aria-label={t("Remove {name}", { name: b.label })}>✕</button></form>
+                    <form action={deleteRecurring}><input type="hidden" name="id" value={b.id} /><button data-confirm="" className="btn-ghost btn-sm text-bad" aria-label={t("Remove {name}", { name: b.label })}>✕</button></form>
                   </span>
                 )}
               </li>
@@ -327,7 +327,7 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
                         {b.net === 0 && b.due > 0 && (
                           <form action={setInvoiceStatus} className="mt-1.5">
                             <input type="hidden" name="id" value={i.id} /><input type="hidden" name="status" value="CANCELLED" />
-                            <button className="text-xs font-bold text-bad hover:underline">{t("Cancel this invoice")}</button>
+                            <button data-confirm="" className="text-xs font-bold text-bad hover:underline">{t("Cancel this invoice")}</button>
                           </form>
                         )}
                       </details>
@@ -417,7 +417,7 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
                 <td className="text-ink-2">{x.note ?? x.project?.title ?? ""}{x.receipt && <a className="ms-2 text-xs font-bold text-teal-d" href={`/files/${x.receipt.id}`} target="_blank">🧾 {t("Receipt")}</a>}</td>
                 <td>{t(SIDE_LABEL[x.side])}</td>
                 <td className={`num text-end font-bold ${x.type === "INCOME" ? "text-good" : "text-bad"}`}>{x.type === "INCOME" ? "+" : "−"}{m(x.amountUsd)}</td>
-                <td>{me.role === "OWNER" && !x.invoiceId && <form action={deleteTransaction}><input type="hidden" name="id" value={x.id} /><button className="text-xs text-ink-2 hover:text-bad">{t("Delete")}</button></form>}</td>
+                <td>{me.role === "OWNER" && !x.invoiceId && <form action={deleteTransaction}><input type="hidden" name="id" value={x.id} /><button data-confirm="" className="text-xs text-ink-2 hover:text-bad">{t("Delete")}</button></form>}</td>
               </tr>
             ))}
           </tbody>

@@ -57,7 +57,7 @@ export default async function OfferPage({ params }: { params: Promise<{ id: stri
                     <div className="mt-2 flex flex-wrap gap-2">
                       <a href={`/p/${o.token}`} target="_blank" className="btn-ghost btn-sm">{t("Open")}</a>
                       {wa && <a href={wa} target="_blank" rel="noopener" className="btn-o btn-sm">{t("Send on WhatsApp")}</a>}
-                      {!o.acceptedAt && <form action={deleteProposal}><input type="hidden" name="id" value={o.id} /><button className="text-xs font-bold text-bad hover:underline">{t("Delete")}</button></form>}
+                      {!o.acceptedAt && <form action={deleteProposal}><input type="hidden" name="id" value={o.id} /><button data-confirm="" className="text-xs font-bold text-bad hover:underline">{t("Delete")}</button></form>}
                     </div>
                     <input readOnly value={url} dir="ltr" className="input mt-2 py-1.5 text-xs" aria-label={t("Link")} />
                   </li>

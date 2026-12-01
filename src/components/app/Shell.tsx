@@ -7,6 +7,8 @@ import { InstallButton } from "./InstallButton";
 import { Icon } from "./Icon";
 import { LangSwitch } from "@/components/LangSwitch";
 import { CommandMenu, JumpHint, type JumpItem, type JumpText } from "./CommandMenu";
+import { ActionFeedback } from "./ActionFeedback";
+import { NavProgress } from "./NavProgress";
 
 export type JumpSetup = { text: JumpText; groups: { pages: string; actions: string; account: string }; actions?: { href: string; label: string }[] };
 
@@ -31,7 +33,7 @@ export function Shell({
       ]
     : [];
   let lastSection: string | undefined;
-  const row = "flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-[#cfd6da] hover:bg-ink-3";
+  const row = "app-row flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-[#cfd6da] hover:bg-ink-3";
   const extras = (
     <>
       {profile && <Link href={profile} className={row}><Icon name="user" size={18} />{text.profile}</Link>}
@@ -93,6 +95,8 @@ export function Shell({
       <main className="app-main min-w-0 bg-panel px-4 pb-28 pt-5 md:px-8 md:py-7 print:bg-white print:p-0">{children}</main>
       <MobileTabs tabs={tabs} nav={nav} extra={extras} more={text.more} />
       {jump && <CommandMenu items={jumpItems} search={search} text={jump.text} />}
+      <ActionFeedback lang={lang} />
+      <NavProgress />
     </div>
   );
 }

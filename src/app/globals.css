@@ -211,11 +211,17 @@ html.io .reveal:not(.in) .sec-h::after, html.io .sec-h.reveal:not(.in)::after { 
 .navlink:hover::after { transform: scaleX(1); }
 
 /* Header: sticks to the top and gets a soft glass background once you scroll */
-.site-head { position: sticky; top: 0; z-index: 30; transition: background-color .3s, box-shadow .3s; }
+.site-head { position: sticky; top: 0; z-index: 30; }
+.site-head { transition: transform .35s cubic-bezier(.2, .8, .2, 1), background-color .3s, box-shadow .3s; }
+html.head-up .site-head { transform: translateY(-100%); }
 html.scrolled .site-head { background: rgb(255 255 255 / .9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 10px 24px -18px rgb(31 36 40 / .45); }
 .menu > summary { list-style: none; }
 .menu > summary::-webkit-details-marker { display: none; }
-.menu[open] .menu-panel { animation: h-down .25s ease-out both; }
+.menu[open] .menu-panel { animation: h-down .3s cubic-bezier(.16, 1, .3, 1) both; }
+.menu[open] .menu-panel nav a { animation: h-up .4s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(.05s + var(--i, 0) * 40ms); }
+.menu[open] > summary::before { content: ""; position: fixed; inset: 0; z-index: -1; background: rgb(31 36 40 / .28); animation: fade-in .25s ease-out both; cursor: default; }
+@keyframes fade-in { from { opacity: 0; } }
+.menu-link.on { background: var(--color-panel); color: var(--color-orange); }
 .menu .bars i { display: block; height: 3px; border-radius: 2px; transition: transform .25s, opacity .25s; }
 .menu[open] .bars i:nth-child(1) { transform: translateY(6px) rotate(45deg); }
 .menu[open] .bars i:nth-child(2) { opacity: 0; }
@@ -289,6 +295,8 @@ html.io .steps-line.reveal:not(.in) { opacity: 1; translate: none; transform: sc
 .app-nav { transition: background-color .2s, color .2s, padding .2s; }
 .app-nav:hover { padding-inline-start: 1rem; }
 .app-nav.on::before { content: ""; position: absolute; inset-inline-start: -4px; top: 8px; bottom: 8px; width: 4px; border-radius: 3px; background: var(--color-orange); }
+.app-side { scrollbar-width: thin; scrollbar-color: #46505a transparent; }
+@media (max-height: 960px) { .app-nav, .app-row { padding-block: 4px; } }
 .app-tab.on::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--color-yellow); }
 .app-main { background-image: linear-gradient(rgb(75 184 208 / .05) 1px, transparent 1px), linear-gradient(90deg, rgb(75 184 208 / .05) 1px, transparent 1px); background-size: 28px 28px; }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
@@ -348,6 +356,19 @@ html.io .work-cell .reveal:not(.in) { opacity: 1; transform: none; }
 @keyframes lh-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .lang-hint:not([hidden]) { animation: lh-in .4s cubic-bezier(.2, .8, .2, 1) both; }
 .lang-hint.out { opacity: 0; transform: translateY(10px); transition: opacity .25s, transform .25s; }
+
+/* Save status: one small pill at the bottom centre for every save in the office and portal */
+.save-pill { position: fixed; left: 50%; bottom: 22px; z-index: 80; display: flex; align-items: center; gap: 8px; max-width: min(90vw, 420px); padding: 9px 16px; border-radius: 999px; background: var(--color-ink); color: #fff; font-size: 13px; font-weight: 700; box-shadow: 0 12px 28px -12px rgb(31 36 40 / .55); pointer-events: none; opacity: 0; translate: -50% 12px; transition: opacity .2s, translate .3s cubic-bezier(.2, .8, .2, 1); }
+.save-pill.on { opacity: 1; translate: -50% 0; }
+.save-pill.saved span { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--color-good); font-size: 11px; }
+.save-pill.failed { background: var(--color-bad); border-radius: 16px; }
+.save-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgb(255 255 255 / .3); border-top-color: #fff; animation: spin-slow .7s linear infinite; }
+@media (max-width: 1023px) { .save-pill { bottom: 84px; } }
+button[aria-busy="true"] { cursor: progress; opacity: .65; }
+/* Page-opening bar across the top of the office and portal */
+.nav-progress { position: fixed; inset-inline: 0; top: 0; z-index: 90; height: 3px; pointer-events: none; background: linear-gradient(90deg, var(--color-teal), var(--color-orange), var(--color-yellow)); transform-origin: left; transform: scaleX(0); opacity: 0; transition: transform .25s ease-out, opacity .3s ease .15s; }
+[dir="rtl"] .nav-progress { transform-origin: right; }
+.nav-progress.on { opacity: 1; transform: scaleX(.85); transition: transform 2.4s cubic-bezier(.1, .7, .2, 1), opacity .1s; }
 
 /* Quick jump menu (Ctrl+K) and tucked-away add forms */
 @keyframes jump-in { from { opacity: 0; transform: translateY(-8px) scale(.98); } to { opacity: 1; transform: none; } }

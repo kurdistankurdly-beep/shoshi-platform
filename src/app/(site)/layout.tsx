@@ -42,7 +42,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
               </summary>
               <div className="menu-panel absolute end-0 top-14 z-40 w-[min(84vw,320px)] rounded-3xl border-2 border-ink bg-white p-4 shadow-[8px_8px_0_var(--color-yellow)]">
                 <nav className="grid gap-0.5 text-base font-bold">
-                  {links.map(([href, label]) => <Link key={href} href={href} className="rounded-xl px-3 py-2.5 hover:bg-panel hover:text-orange">{label}</Link>)}
+                  {links.map(([href, label], i) => <SiteNavLink key={href} href={href} label={label} menu i={i} />)}
                 </nav>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
                   <LangSwitch current={locale} />

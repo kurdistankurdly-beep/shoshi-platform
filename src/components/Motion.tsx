@@ -15,8 +15,9 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isInter
 function scan(){var n=document.querySelectorAll('.reveal:not(.in):not([data-io])');for(var i=0;i<n.length;i++){n[i].setAttribute('data-io','');io.observe(n[i])}}
 scan();d.classList.add('io-ok');new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('.menu a');if(a){var m=a.closest('details');if(m)m.removeAttribute('open')}});
-var calm=matchMedia('(prefers-reduced-motion: reduce)').matches,tk=0;
+var calm=matchMedia('(prefers-reduced-motion: reduce)').matches,tk=0,ly=window.scrollY;
 function sc(){tk=0;var y=window.scrollY,h=document.documentElement.scrollHeight-innerHeight;d.classList.toggle('scrolled',y>8);
+var mo=document.querySelector('details.menu[open]');if(Math.abs(y-ly)>6){d.classList.toggle('head-up',y>ly&&y>240&&!mo);ly=y}
 var bar=document.getElementById('sprog');if(bar)bar.style.setProperty('--p',h>0?Math.min(1,y/h).toFixed(4):'0');
 if(!calm){var px=document.querySelectorAll('[data-parallax]');for(var i=0;i<px.length;i++)px[i].style.setProperty('--sy',Math.min(y,1200))}}
 sc();addEventListener('scroll',function(){if(!tk)tk=requestAnimationFrame(sc)},{passive:true});addEventListener('resize',sc);

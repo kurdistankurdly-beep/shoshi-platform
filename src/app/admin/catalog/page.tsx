@@ -73,7 +73,7 @@ export default async function Catalog() {
             <p className="mt-2 text-xs font-bold text-ink-2">{r.name}{r.project ? ` · ${r.project.title}` : ""}</p>
             <div className="mt-3 flex gap-2">
               <form action={setReview}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="act" value={r.approved ? "hide" : "show"} /><Submit className={r.approved ? "btn-ghost btn-sm" : "btn-t btn-sm"}>{r.approved ? t("Hide") : t("Show on website")}</Submit></form>
-              <form action={setReview}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="act" value="delete" /><button className="text-xs text-ink-2 hover:text-bad">{t("Delete")}</button></form>
+              <form action={setReview}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="act" value="delete" /><button data-confirm="" className="text-xs text-ink-2 hover:text-bad">{t("Delete")}</button></form>
             </div>
           </div>
         ))}
@@ -137,7 +137,7 @@ export default async function Catalog() {
                 <Submit className="btn-d btn-sm ms-auto">{w ? t("Save") : t("Add")}</Submit>
               </div>
             </form>
-            {w && <form action={deletePortfolio} className="mt-1 text-end"><input type="hidden" name="id" value={w.id} /><button className="text-xs text-ink-2 hover:text-bad">{t("Remove")}</button></form>}
+            {w && <form action={deletePortfolio} className="mt-1 text-end"><input type="hidden" name="id" value={w.id} /><button data-confirm="" className="text-xs text-ink-2 hover:text-bad">{t("Remove")}</button></form>}
           </div>
         ))}
       </div>

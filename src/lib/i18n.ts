@@ -40,7 +40,7 @@ const en = {
     items: [
       ["How do I pay?", "FIB, Qi Card, ZainCash, bank transfer, or cash at our office in Erbil. You can pay in dollars or dinars, and every invoice is in your portal."],
       ["How fast do I get my video?", "A reel is usually ready 3 to 5 working days after the shoot. Bigger films take 1 to 2 weeks. You can follow every step in your portal."],
-      ["How many changes can I ask for?", "Each package lists its rounds of changes. You leave comments on the video at the exact second you want changed, so nothing gets lost."],
+      ["How many changes can I ask for?", "Two rounds of changes are included, and more can be added to the quote. You leave comments on the video at the exact second you want changed, so nothing gets lost."],
       ["Do you shoot outside Erbil?", "Yes, anywhere in the Kurdistan Region and Iraq. Travel outside Erbil is added to the quote, so you see it before you say yes."],
       ["Who owns the photos and videos?", "You do, once the invoice is paid. We only show your work in our portfolio if you agree."],
       ["Can one team do our content and our website or app?", "Yes. Shoshi Dev builds the website, app or system and the production team fills it with photos, videos and designs. One team, one plan."],
@@ -186,7 +186,7 @@ const ku: Dict = {
     items: [
       ["چۆن پارە بدەم؟", "FIB، کی کارد، زەین کاش، گواستنەوەی بانکی، یان نەختینە لە نووسینگەکەمان لە هەولێر. دەتوانیت بە دۆلار یان دینار پارە بدەیت، و هەموو پسوولەکان لە پۆرتاڵەکەتدان."],
       ["ڤیدیۆکەم کەی ئامادە دەبێت؟", "ڕیلێک بەزۆری 3 بۆ 5 ڕۆژی کار دوای وێنەگرتن ئامادە دەبێت. فیلمە گەورەکان 1 بۆ 2 هەفتە دەخایەنن. هەموو هەنگاوێک لە پۆرتاڵەکەتدا دەبینیت."],
-      ["چەند جار دەتوانم داوای گۆڕانکاری بکەم؟", "هەر پاکێجێک ژمارەی خولەکانی گۆڕانکاری تێدا نووسراوە. تێبینییەکانت ڕێک لەسەر ئەو چرکەیەی ڤیدیۆکە دادەنێیت کە دەتەوێت بگۆڕدرێت، بۆیە هیچ شتێک ون نابێت."],
+      ["چەند جار دەتوانم داوای گۆڕانکاری بکەم؟", "دوو جار گۆڕانکاری لەناو نرخەکەدایە، و دەتوانرێت زیاتر بخرێتە سەر نرخەکە. تێبینییەکانت ڕێک لەسەر ئەو چرکەیەی ڤیدیۆکە دادەنێیت کە دەتەوێت بگۆڕدرێت، بۆیە هیچ شتێک ون نابێت."],
       ["لە دەرەوەی هەولێر وێنە دەگرن؟", "بەڵێ، لە هەموو هەرێمی کوردستان و عێراق. هاتووچۆی دەرەوەی هەولێر دەخرێتە سەر نرخەکە، بۆیە پێش ڕەزامەندی دەیبینیت."],
       ["وێنە و ڤیدیۆکان هی کێن؟", "هی تۆن، دوای دانی پسوولەکە. تەنها ئەگەر ڕازی بیت کارەکەت لە پۆرتفۆلیۆکەماندا پیشان دەدەین."],
       ["دەتوانن هەم ناوەڕۆک و هەم ماڵپەڕ یان ئەپەکەمان دروست بکەن؟", "بەڵێ. شۆشی دێڤ ماڵپەڕ، ئەپ یان سیستەمەکە دروست دەکات و تیمی بەرهەمهێنان بە وێنە و ڤیدیۆ و دیزاین پڕی دەکاتەوە. یەک تیم، یەک پلان."],
@@ -330,7 +330,7 @@ const ar: Dict = {
     items: [
       ["كيف أدفع؟", "FIB أو كي كارد أو زين كاش أو تحويل بنكي أو نقداً في مكتبنا في أربيل. يمكنك الدفع بالدولار أو بالدينار، وكل الفواتير في بوابتك."],
       ["متى يصبح الفيديو جاهزاً؟", "الريل عادةً جاهز خلال 3 إلى 5 أيام عمل بعد التصوير. الأفلام الأكبر تأخذ من أسبوع إلى أسبوعين. تتابع كل خطوة في بوابتك."],
-      ["كم مرة يمكنني طلب تعديلات؟", "كل باقة تذكر عدد جولات التعديل. تضع ملاحظاتك على الفيديو عند الثانية التي تريد تعديلها بالضبط، فلا يضيع شيء."],
+      ["كم مرة يمكنني طلب تعديلات؟", "جولتان من التعديلات مشمولتان، ويمكن إضافة المزيد إلى عرض السعر. تضع ملاحظاتك على الفيديو عند الثانية التي تريد تعديلها بالضبط، فلا يضيع شيء."],
       ["هل تصورون خارج أربيل؟", "نعم، في كل إقليم كردستان والعراق. تكلفة السفر خارج أربيل تُضاف إلى عرض السعر، فتراها قبل الموافقة."],
       ["لمن الصور والفيديوهات؟", "لك، بعد دفع الفاتورة. لا نعرض عملك في معرض أعمالنا إلا بموافقتك."],
       ["هل يمكن لفريق واحد أن يصنع المحتوى والموقع أو التطبيق؟", "نعم. شوشي ديف يبني الموقع أو التطبيق أو النظام، وفريق الإنتاج يملؤه بالصور والفيديو والتصاميم. فريق واحد وخطة واحدة."],

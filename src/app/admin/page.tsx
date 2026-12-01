@@ -167,17 +167,7 @@ export default async function AdminHome() {
           {todayTasks.length === 0 ? <Empty>{t("No tasks for today.")}</Empty> : todayTasks.map((x) => <TaskCard key={x.id} me={user} t={x} />)}
           {later.length > 0 && <h2 className="mt-3 text-lg font-black">{t("Coming up")}</h2>}
           {later.map((x) => <TaskCard key={x.id} me={user} t={x} />)}
-        </div>
-        <div className="grid content-start gap-4">
-          {checklist.length > 0 && <div className="card"><div className="card-title">{t("Daily checklist")}</div><DailyChecklist items={checklist} userId={user.id} allDone={t("All done for today. Nice work.")} progress={t("{a} of {b} done")} /></div>}
-          {user.role !== "OWNER" && (
-            <DayReportForm
-              saved={!!report}
-              init={{ done: report?.done ?? suggestDone(finished, weekLogs.filter((l) => l.date >= dayStart).reduce((a, l) => a + l.minutes, 0), t("h")), blockers: report?.blockers ?? "", tomorrow: report?.tomorrow ?? "" }}
-              t={{ title: t("End of day check-in"), done: t("What I did today"), blockers: t("Stuck on anything?"), blockersPh: t("For example: waiting for the client's logo"), tomorrow: t("Tomorrow I will"), send: t("Send check-in"), update: t("Update"), sent: t("Sent") }}
-            />
-          )}
-          <div className="card scroll-mt-24 target:ring-2 target:ring-orange" id="thanks">
+          <div className="card mt-3 scroll-mt-24 target:ring-2 target:ring-orange" id="thanks">
             <div className="card-title">{t("Thank a teammate")} {star && starName && star.count > 1 && <span className="pill-y">★ {t("{name} this month", { name: starName })}</span>}</div>
             {thanks.length > 0 && (
               <ul className="mb-3 grid gap-2 text-sm">
@@ -198,6 +188,16 @@ export default async function AdminHome() {
               <Submit className="btn-o btn-sm justify-self-start">{t("Send thanks")}</Submit>
             </form>
           </div>
+        </div>
+        <div className="grid content-start gap-4">
+          {checklist.length > 0 && <div className="card"><div className="card-title">{t("Daily checklist")}</div><DailyChecklist items={checklist} userId={user.id} allDone={t("All done for today. Nice work.")} progress={t("{a} of {b} done")} /></div>}
+          {user.role !== "OWNER" && (
+            <DayReportForm
+              saved={!!report}
+              init={{ done: report?.done ?? suggestDone(finished, weekLogs.filter((l) => l.date >= dayStart).reduce((a, l) => a + l.minutes, 0), t("h")), blockers: report?.blockers ?? "", tomorrow: report?.tomorrow ?? "" }}
+              t={{ title: t("End of day check-in"), done: t("What I did today"), blockers: t("Stuck on anything?"), blockersPh: t("For example: waiting for the client's logo"), tomorrow: t("Tomorrow I will"), send: t("Send check-in"), update: t("Update"), sent: t("Sent") }}
+            />
+          )}
           <form action={logTime} className="card scroll-mt-24 target:ring-2 target:ring-orange" id="log-hours">
             <div className="card-title">{t("Log hours")} <span className="text-xs font-semibold text-ink-2">{t("{h} this week", { h: hours(weekMin) })}</span></div>
             <select name="taskId" className="input" aria-label={t("Task")}>

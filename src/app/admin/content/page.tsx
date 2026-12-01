@@ -110,7 +110,7 @@ export default async function Content({ searchParams }: { searchParams: Promise<
                     <details className="text-sm">
                       <summary className="cursor-pointer font-semibold text-teal-d">{t("Edit")}</summary>
                       <PostForm clientId={client.id} staff={staff} post={{ ...p, date: local(p.date) }} />
-                      <form action={deleteContentPost} className="mt-1"><input type="hidden" name="id" value={p.id} /><button className="text-xs text-ink-2 hover:text-bad">{t("Delete post")}</button></form>
+                      <form action={deleteContentPost} className="mt-1"><input type="hidden" name="id" value={p.id} /><button data-confirm="" className="text-xs text-ink-2 hover:text-bad">{t("Delete post")}</button></form>
                     </details>
                   </div>
                 </div>
