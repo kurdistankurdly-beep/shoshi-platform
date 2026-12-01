@@ -22,7 +22,7 @@ export default async function Home() {
           <div className="h-anim h-down text-[clamp(22px,3vw,34px)] font-medium text-orange" style={{ "--dl": ".05s" } as React.CSSProperties}>{t.hero.kick}</div>
           <h1 className="text-[clamp(56px,9vw,112px)] font-black leading-[.95] tracking-tight text-teal" aria-label={t.hero.big}>
             {(locale === "en" ? [...t.hero.big] : t.hero.big.split(/(\s+)/)).map((ch, i) => (
-              <span key={i} aria-hidden className={/\s/.test(ch) ? "" : "h-ch"} style={{ "--dl": `${0.18 + i * 0.05}s` } as React.CSSProperties}>{/\s/.test(ch) ? "\u00a0" : ch}</span>
+              <span key={i} aria-hidden className={/\s/.test(ch) ? "" : "h-ch"} style={{ "--dl": `${0.18 + i * 0.05}s`, "--k": [0.04, 0.1, 0.06, 0.12, 0.05, 0.09][i % 6] } as React.CSSProperties}>{/\s/.test(ch) ? "\u00a0" : ch}</span>
             ))}
           </h1>
           <div className="h-anim relative mt-1 inline-block text-[clamp(26px,3.8vw,48px)] font-extrabold text-orange" style={{ "--dl": ".6s" } as React.CSSProperties}>
@@ -39,7 +39,7 @@ export default async function Home() {
               <span aria-hidden className={`absolute end-6 top-6 grid h-10 w-10 place-items-center rounded-full border-2 border-line text-lg font-black transition duration-300 ease-out group-hover:border-transparent group-hover:text-white ${text} ${k === "prod" ? "group-hover:bg-teal" : "group-hover:bg-orange"}`}><span className="transition-transform duration-300 ease-out group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5">→</span></span>
               <span className={`absolute -top-4 start-6 rounded-full ${bg} px-3.5 py-1.5 text-[13px] font-extrabold tracking-wider text-white`}>{t[k].tag}</span>
               <h2 className="mb-3 mt-2 pe-12 text-[24px] font-black leading-tight sm:text-[28px]">{t[k].title}</h2>
-              <ul className="grid gap-3">
+              <ul className="stg grid gap-3">
                 {t[k].items.map(([a, b], i) => (
                   <li key={a} className="flex gap-3">
                     <i className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-panel font-extrabold not-italic ${text}`}>0{i + 1}</i>
@@ -56,7 +56,7 @@ export default async function Home() {
       <section className="reveal band-zoom my-6 overflow-hidden rounded-[28px] bg-ink px-6 py-9 text-white md:px-10">
         <div className="grid items-center gap-8 md:grid-cols-[1.1fr_1.4fr]">
           <h2 className="text-[clamp(24px,3vw,34px)] font-black leading-tight">{t.heads.trust}</h2>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="stg grid grid-cols-3 gap-3">
             {([[nProjects, t.more.statProjects, "text-teal"], [nClients, t.more.statClients, "text-orange"], [nTeam, t.more.statTeam, "text-yellow"]] as const).map(([n, l, c]) => (
               <div key={l} className="rounded-2xl bg-white/5 p-4 text-center">
                 <div className={`num text-4xl font-black ${c}`}><span data-count={n} suppressHydrationWarning>{n}</span>+</div>
@@ -66,7 +66,7 @@ export default async function Home() {
           </div>
         </div>
         {brandNames.length > 0 && (
-          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/10 pt-6 md:gap-x-8">
+          <div className="stg mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/10 pt-6 md:gap-x-8">
             {brandNames.map((b) => <span key={b} className="text-base font-black tracking-tight text-white/75 md:text-xl">{b}</span>)}
           </div>
         )}

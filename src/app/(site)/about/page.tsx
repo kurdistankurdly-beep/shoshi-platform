@@ -22,7 +22,7 @@ export default async function About() {
   const stats: [number, string][] = [[projects + portfolio, m.statProjects], [clients, m.statClients], [team.length, m.statTeam]];
   return (
     <>
-      <section className="grid items-center gap-8 py-10 md:grid-cols-[1.2fr_1fr]">
+      <section className="hero-out grid items-center gap-8 py-10 md:grid-cols-[1.2fr_1fr]" data-parallax style={{ "--px": ".1" } as React.CSSProperties}>
         <div>
           <span className="h-anim h-down pill-o">{m.aboutKick}</span>
           <h1 className="h-anim mt-3 text-[clamp(38px,6vw,66px)] font-black leading-[1.03] tracking-tight text-teal" style={{ "--dl": ".08s" } as React.CSSProperties}>{m.aboutTitle}</h1>
@@ -50,7 +50,7 @@ export default async function About() {
       </section>
 
       <h2 className="sec-h reveal mb-6 mt-14 text-3xl font-black">{m.team}</h2>
-      <div className="grid grid-cols-2 gap-5 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3">
         {team.map((p, i) => (
           <div key={p.id} style={{ "--d": `${(i % 3) * 0.08}s`, "--lift": ["var(--color-teal)", "var(--color-orange)", "var(--color-yellow)"][i % 3] } as React.CSSProperties} className="reveal lift group card flex gap-4 rounded-3xl p-5">
             <div className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl text-2xl font-black text-white ${COLORS[i % 3]}`} aria-hidden>{p.name.slice(0, 1)}</div>

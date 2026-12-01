@@ -26,7 +26,7 @@ export async function SidePage({ side }: { side: Side }) {
   return (
     <>
       <section className="py-10 md:py-14">
-        <div className={lean ? "grid items-center gap-10 md:grid-cols-[1.25fr_1fr]" : "grid items-center gap-10 md:grid-cols-[1.15fr_1fr]"}>
+        <div className={`hero-out grid items-center gap-10 ${lean ? "md:grid-cols-[1.25fr_1fr]" : "md:grid-cols-[1.15fr_1fr]"}`} data-parallax style={{ "--px": ".1" } as React.CSSProperties}>
           <div>
             <span className={`h-anim h-down ${side === "PRODUCTION" ? "pill-t" : "pill-o"}`}>{t[k].tag}</span>
             <h1 className={`h-anim mt-3 text-[clamp(38px,5.2vw,66px)] font-black leading-[1.02] tracking-tight ${accent}`} style={{ "--dl": ".1s" } as React.CSSProperties}>{t[k].title}</h1>

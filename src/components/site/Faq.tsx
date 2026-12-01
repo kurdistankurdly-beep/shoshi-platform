@@ -9,7 +9,7 @@ export async function Faq() {
       <h2 id="faq-title" className="sec-h reveal mb-6 text-3xl font-black">{t.faq.title}</h2>
       <div className="grid items-start gap-3 md:grid-cols-2">
         {t.faq.items.map(([q, a], i) => (
-          <details key={i} className="group rounded-2xl border border-line bg-white p-4 open:border-teal">
+          <details key={i} style={{ "--d": `${(i % 2) * 0.08 + Math.floor(i / 2) * 0.05}s` } as React.CSSProperties} className="reveal group rounded-2xl border border-line bg-white p-4 open:border-teal">
             <summary className="flex cursor-pointer list-none items-start justify-between gap-3 font-bold">
               {q}<span aria-hidden className="text-xl leading-none text-orange transition group-open:rotate-45">+</span>
             </summary>
