@@ -35,9 +35,10 @@ export default async function Home() {
       <section className="grid gap-6 pb-10 pt-4 md:grid-cols-2">
         {([["prod", "border-teal", "bg-teal-d", "text-teal-d", "", "/production"], ["dev", "border-orange", "bg-orange-d", "text-orange-d", "", "/dev"]] as const).map(
           ([k, border, bg, text, tilt, href]) => (
-            <Link href={href} key={k} style={{ "--lift": k === "prod" ? "var(--color-teal)" : "var(--color-orange)", "--d": k === "prod" ? "0s" : ".12s" } as React.CSSProperties} className={`reveal lift relative block rounded-[28px] border-[3px] ${border} bg-white p-7 ${tilt}`}>
+            <Link href={href} key={k} style={{ "--lift": k === "prod" ? "var(--color-teal)" : "var(--color-orange)", "--d": k === "prod" ? "0s" : ".12s" } as React.CSSProperties} className={`reveal lift group relative block rounded-[28px] border-[3px] ${border} bg-white p-7 ${tilt}`}>
+              <span aria-hidden className={`absolute end-6 top-6 grid h-10 w-10 place-items-center rounded-full border-2 border-line text-lg font-black transition duration-300 ease-out group-hover:border-transparent group-hover:text-white ${text} ${k === "prod" ? "group-hover:bg-teal" : "group-hover:bg-orange"}`}><span className="transition-transform duration-300 ease-out group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5">→</span></span>
               <span className={`absolute -top-4 start-6 rounded-full ${bg} px-3.5 py-1.5 text-[13px] font-extrabold tracking-wider text-white`}>{t[k].tag}</span>
-              <h2 className="mb-3 mt-2 text-[28px] font-black">{t[k].title}</h2>
+              <h2 className="mb-3 mt-2 pe-12 text-[28px] font-black">{t[k].title}</h2>
               <ul className="grid gap-3">
                 {t[k].items.map(([a, b], i) => (
                   <li key={a} className="flex gap-3">

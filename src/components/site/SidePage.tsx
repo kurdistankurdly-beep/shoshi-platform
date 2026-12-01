@@ -26,7 +26,7 @@ export async function SidePage({ side }: { side: Side }) {
   return (
     <>
       <section className="py-10 md:py-14">
-        <div className={lean ? "max-w-3xl" : "grid items-center gap-10 md:grid-cols-[1.15fr_1fr]"}>
+        <div className={lean ? "grid items-center gap-10 md:grid-cols-[1.25fr_1fr]" : "grid items-center gap-10 md:grid-cols-[1.15fr_1fr]"}>
           <div>
             <span className={`h-anim h-down ${side === "PRODUCTION" ? "pill-t" : "pill-o"}`}>{t[k].tag}</span>
             <h1 className={`h-anim mt-3 text-[clamp(38px,5.2vw,66px)] font-black leading-[1.02] tracking-tight ${accent}`} style={{ "--dl": ".1s" } as React.CSSProperties}>{t[k].title}</h1>
@@ -35,6 +35,18 @@ export async function SidePage({ side }: { side: Side }) {
             <div className="h-anim mt-7 flex flex-wrap gap-3" style={{ "--dl": ".3s" } as React.CSSProperties}><Link href="/quote" className="btn-o px-6 py-3 text-base shadow-[5px_5px_0_var(--color-yellow)]">{t.nav.quote}</Link><Link href="/register" className="btn-k px-6 py-3 text-base">{t.hero.c2}</Link></div>
           </div>
           {!lean && <div className="h-anim min-w-0" style={{ "--dl": ".25s" } as React.CSSProperties}><SideVisual side="DEV" /></div>}
+          {lean && (
+            <div className="h-anim min-w-0 rounded-3xl border-2 border-ink bg-white p-6 shadow-[6px_6px_0_var(--color-teal)]" style={{ "--dl": ".25s" } as React.CSSProperties}>
+              <h2 className="text-lg font-extrabold">{h.get}</h2>
+              <ul className="mt-4 grid gap-3">
+                {h.prodGets.map((g, i) => (
+                  <li key={g} className="gets-in flex items-center gap-3 text-[15px] font-semibold" style={{ "--i": i } as React.CSSProperties}>
+                    <span aria-hidden className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-teal-l text-xs font-black text-teal-d">✓</span>{g}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {t[k].items.map(([a, b], i) => (
@@ -58,6 +70,18 @@ export async function SidePage({ side }: { side: Side }) {
           ))}
         </ol>
       </section>
+      {side === "DEV" && (
+        <section className="py-8">
+          <h2 className="sec-h reveal mb-6 text-3xl font-black">{h.get}</h2>
+          <ul className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+            {h.devGets.map((g, i) => (
+              <li key={g} className="reveal flex items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3.5 text-[15px] font-semibold" style={{ "--d": `${(i % 3) * 0.08}s` } as React.CSSProperties}>
+                <span aria-hidden className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-orange-l text-xs font-black text-orange-d">✓</span>{g}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {side === "PRODUCTION" && (
         <section className="py-8">
           <div className="grid items-center gap-8 md:grid-cols-[1fr_1.5fr]">

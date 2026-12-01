@@ -27,6 +27,8 @@ html { -webkit-tap-highlight-color: transparent; }
 body { @apply bg-white text-ink antialiased; }
 h1, h2, h3 { text-wrap: balance; }
 :focus-visible { outline: 3px solid var(--color-teal); outline-offset: 2px; }
+html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+::selection { background: var(--color-yellow); color: var(--color-ink); }
 .num { font-variant-numeric: tabular-nums; }
 /* Text people write (comments, ideas, notes) reads in its own direction: English stays left-to-right inside Kurdish pages and the other way round. */
 .whitespace-pre-line { unicode-bidi: plaintext; text-align: start; }
@@ -42,7 +44,7 @@ h1, h2, h3 { text-wrap: balance; }
   border-inline-end: 14px solid var(--color-orange);
   @media (max-width: 768px) { border-inline-start-width: 6px; border-inline-end-width: 6px; }
 }
-@utility btn { @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition disabled:opacity-50; }
+@utility btn { @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition duration-200 ease-out select-none active:scale-[.97] disabled:pointer-events-none disabled:opacity-50; }
 @utility btn-o { @apply btn bg-orange text-white hover:bg-orange-d; }
 @utility btn-t { @apply btn bg-teal text-white hover:bg-teal-d; }
 @utility btn-k { @apply btn border-2 border-ink bg-white text-ink hover:bg-panel; }
@@ -58,7 +60,7 @@ h1, h2, h3 { text-wrap: balance; }
 @utility pill-g { @apply pill bg-good-l text-good; }
 @utility pill-r { @apply pill bg-bad-l text-bad; }
 @utility pill-k { @apply pill bg-[#eef1f3] text-ink-2; }
-@utility input { @apply w-full rounded-xl border-[1.5px] border-line bg-white px-3 py-2.5 text-sm outline-none focus:border-teal; }
+@utility input { @apply w-full rounded-xl border-[1.5px] border-line bg-white px-3 py-2.5 text-sm outline-none transition-[border-color,box-shadow] duration-200 focus:border-teal focus:shadow-[0_0_0_4px_rgb(75_184_208/.15)] aria-invalid:border-bad; }
 @utility label { @apply mb-1.5 mt-3 block text-[13px] font-bold; }
 @utility tbl {
   @apply w-full border-collapse text-sm;
@@ -305,11 +307,14 @@ html.io .steps-line.reveal:not(.in) { opacity: 1; translate: none; transform: sc
   .side-steps::before { content: ""; position: absolute; top: 28px; inset-inline: 28px 24%; border-top: 3px dashed var(--c); opacity: .6; }
 }
 .side-steps li:hover .side-dot { transform: translateY(-3px); background: var(--c); color: #fff; }
+/* Production hero: what you get, ticked in one by one */
+.gets-in { animation: h-up .6s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--sp) + .45s + var(--i) * 70ms); }
 .side-dot { transition: transform .3s cubic-bezier(.2, .8, .2, 1), background .3s, color .3s; }
 
 
 /* /book: day cards and time chips */
-.book-days { scrollbar-width: thin; }
+.book-days { scrollbar-width: thin; scroll-behavior: smooth; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); }
+[dir="rtl"] .book-days { -webkit-mask-image: linear-gradient(270deg, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(270deg, #000 calc(100% - 48px), transparent); }
 .book-day { position: relative; display: grid; justify-items: center; gap: 2px; min-width: 78px; padding: 12px 8px 10px; border-radius: 18px; border: 2px solid var(--color-line); background: #fff; transition: transform .2s, border-color .2s, box-shadow .2s, background .2s; }
 .book-day:not(:disabled):hover { transform: translateY(-3px); border-color: var(--color-ink); }
 .book-day:disabled { opacity: .45; cursor: not-allowed; background: var(--color-panel); }
@@ -357,6 +362,7 @@ html.io .work-cell .reveal:not(.in) { opacity: 1; transform: none; }
   html.io .reveal:not(.in) { opacity: 1; transform: none; translate: none; scale: none; }
   .h-ch, .sp-name span { filter: none; }
   .marquee-track { animation: none; }
+  html { scroll-behavior: auto; }
   [data-parallax] > * { translate: none; }
   .vf-label b { animation: none; }
   .code-line { clip-path: none; }

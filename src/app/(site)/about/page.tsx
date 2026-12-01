@@ -63,10 +63,12 @@ export default async function About() {
         ))}
       </div>
 
-      <div className="mt-12 flex flex-wrap justify-center gap-3">
-        {SHOW_WORK && <Link href="/work" className="btn-k">{t.nav.work}</Link>}
-        <Link href="/contact" className="btn-o">{m.contactUs}</Link>
-      </div>
+      {SHOW_WORK && (
+        <div className="mt-12 flex flex-wrap justify-center gap-3">
+          <Link href="/work" className="btn-k">{t.nav.work}</Link>
+          <Link href="/contact" className="btn-o">{m.contactUs}</Link>
+        </div>
+      )}
     </>
   );
 }

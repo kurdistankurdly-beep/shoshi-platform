@@ -37,7 +37,7 @@ export const viewport: Viewport = { themeColor: "#1f2428", width: "device-width"
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   return (
-    <html lang={locale === "ku" ? "ckb" : locale} className={`${montserrat.variable} ${arabic.variable}`} suppressHydrationWarning>
+    <html data-scroll-behavior="smooth" lang={locale === "ku" ? "ckb" : locale} className={`${montserrat.variable} ${arabic.variable}`} suppressHydrationWarning>
       <body>
         <Splash tagline="PRODUCTION · DEV" />
         {children}

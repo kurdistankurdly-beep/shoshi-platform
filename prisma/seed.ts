@@ -243,12 +243,13 @@ async function main() {
   // What the owner took out this year
   await db.ownerDraw.createMany({ data: [{ amountUsd: 1500, date: monthsAgo(2, 28), note: "Owner pay" }, { amountUsd: 1500, date: monthsAgo(1, 28), note: "Owner pay" }] });
 
-  // Thank-you notes between teammates
+  // Thank-you notes between teammates, kept inside this month so "most thanked this month" works on the 1st too
+  const inMonth = (n: number) => { const d = daysFromNow(-n), s = new Date(); s.setDate(1); s.setHours(0, 0, 0, 0); return d < s ? new Date(s.getTime() + (4 - n) * 60_000) : d; };
   await db.kudos.createMany({
     data: [
-      { fromId: u.Aram.id, toId: u.Shilan.id, body: "The Lana Café reel edit was fire. The client loved it.", createdAt: daysFromNow(-3) },
-      { fromId: u.Rebaz.id, toId: u.Aram.id, body: "Thanks for the extra drone shots in Amedi.", createdAt: daysFromNow(-2) },
-      { fromId: u.Shilan.id, toId: u.Aram.id, body: "Perfect footage, made editing easy.", createdAt: daysFromNow(-1) },
+      { fromId: u.Aram.id, toId: u.Shilan.id, body: "The Lana Café reel edit was fire. The client loved it.", createdAt: inMonth(3) },
+      { fromId: u.Rebaz.id, toId: u.Aram.id, body: "Thanks for the extra drone shots in Amedi.", createdAt: inMonth(2) },
+      { fromId: u.Shilan.id, toId: u.Aram.id, body: "Perfect footage, made editing easy.", createdAt: inMonth(1) },
     ],
   });
 
