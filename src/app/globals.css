@@ -200,6 +200,46 @@ html.io:not(.io-ok) .reveal { animation: rv-safe 0s 3s forwards; }
 [dir="rtl"] .sec-h::after { transform-origin: right; }
 html.io .reveal:not(.in) .sec-h::after, html.io .sec-h.reveal:not(.in)::after { transform: scaleX(0); }
 
+/* Scrolling back up: sections come in from above instead of below */
+html.io .reveal[data-up]:not(.in) { translate: 0 -24px; }
+html.io .reveal.pop[data-up]:not(.in) { translate: 0 -12px; }
+/* The two big cards on the home page slide in from their own side */
+html.io .reveal.from-s:not(.in) { translate: -44px 0; }
+html.io .reveal.from-e:not(.in) { translate: 44px 0; }
+[dir="rtl"] .reveal.from-s:not(.in) { translate: 44px 0; }
+[dir="rtl"] .reveal.from-e:not(.in) { translate: -44px 0; }
+
+/* Page tops: the title drifts slower than the page and fades a little as you scroll past it */
+.hero-out > * { opacity: max(.2, calc(1 - var(--sy, 0) / 700)); scale: max(.96, calc(1 - var(--sy, 0) / 9000)); transform-origin: 50% 0; }
+
+/* Back to top: a round button above WhatsApp, its ring fills as you scroll down */
+#to-top { position: fixed; bottom: 76px; inset-inline-end: 20px; z-index: 40; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--color-orange) calc(var(--p, 0) * 360deg), #dfe5e8 0); opacity: 0; translate: 0 12px; pointer-events: none; transition: opacity .3s, translate .35s cubic-bezier(.2, .8, .2, 1); }
+#to-top::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: #fff; }
+#to-top svg { position: relative; transition: translate .25s cubic-bezier(.2, .8, .2, 1); }
+#to-top:hover svg { translate: 0 -2px; }
+html.past #to-top { opacity: 1; translate: none; pointer-events: auto; }
+@media (min-width: 768px) { #to-top { bottom: 92px; inset-inline-end: 28px; } }
+
+/* Scroll-linked touches, in browsers that support them; they follow the scroll in both directions */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes band-zoom { from { scale: .92; } to { scale: 1; } }
+    .band-zoom { animation: band-zoom linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+    @keyframes fw-rise { from { translate: 0 70%; opacity: 0; } to { translate: none; opacity: 1; } }
+    .foot-word span { animation: fw-rise linear both; animation-timeline: view(); }
+    .foot-word span:nth-child(1) { animation-range: entry 0% entry 55%; }
+    .foot-word span:nth-child(2) { animation-range: entry 8% entry 63%; }
+    .foot-word span:nth-child(3) { animation-range: entry 16% entry 71%; }
+    .foot-word span:nth-child(4) { animation-range: entry 24% entry 79%; }
+    .foot-word span:nth-child(5) { animation-range: entry 32% entry 87%; }
+    .foot-word span:nth-child(6) { animation-range: entry 40% entry 95%; }
+    @keyframes line-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .side-steps { view-timeline: --steps block; }
+    .side-steps::before { transform-origin: left; animation: line-draw linear both; animation-timeline: --steps; animation-range: entry 30% cover 55%; }
+    [dir="rtl"] .side-steps::before { transform-origin: right; }
+  }
+}
+
 /* Hover */
 .lift { transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s cubic-bezier(.2, .8, .2, 1); }
 .reveal.lift { transition: opacity .8s cubic-bezier(.16, 1, .3, 1) var(--d, 0s), translate .8s cubic-bezier(.16, 1, .3, 1) var(--d, 0s), scale .8s cubic-bezier(.16, 1, .3, 1) var(--d, 0s), transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s cubic-bezier(.2, .8, .2, 1); }

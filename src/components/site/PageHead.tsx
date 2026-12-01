@@ -9,7 +9,7 @@ export function PageHead({ kick, title, sub, tone = "o", accent = "text-ink", ch
   kick: string; title: string; sub?: string; tone?: keyof typeof TONE; accent?: string; children?: React.ReactNode;
 }) {
   return (
-    <section className="relative py-10 md:py-14">
+    <section className="hero-out relative py-10 md:py-14" data-parallax style={{ "--px": ".1" } as React.CSSProperties}>
       <div className="relative flex flex-wrap items-end justify-between gap-6">
         <div className="max-w-2xl">
           <span className={`h-anim h-down ${TONE[tone]}`}>{kick}</span>

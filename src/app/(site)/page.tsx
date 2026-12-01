@@ -17,7 +17,7 @@ export default async function Home() {
   const brandNames = brands.map((b) => b.client!).filter((c) => !/^private$/i.test(c));
   return (
     <>
-      <section className="relative py-16 text-center md:py-24">
+      <section className="hero-out relative py-16 text-center md:py-24" data-parallax style={{ "--px": ".12" } as React.CSSProperties}>
         <div className="relative">
           <div className="h-anim h-down text-[clamp(22px,3vw,34px)] font-medium text-orange" style={{ "--dl": ".05s" } as React.CSSProperties}>{t.hero.kick}</div>
           <h1 className="text-[clamp(56px,9vw,112px)] font-black leading-[.95] tracking-tight text-teal" aria-label={t.hero.big}>
@@ -35,7 +35,7 @@ export default async function Home() {
       <section className="grid gap-6 pb-10 pt-4 md:grid-cols-2">
         {([["prod", "border-teal", "bg-teal-d", "text-teal-d", "", "/production"], ["dev", "border-orange", "bg-orange-d", "text-orange-d", "", "/dev"]] as const).map(
           ([k, border, bg, text, tilt, href]) => (
-            <Link href={href} key={k} style={{ "--lift": k === "prod" ? "var(--color-teal)" : "var(--color-orange)", "--d": k === "prod" ? "0s" : ".12s" } as React.CSSProperties} className={`reveal lift group relative block rounded-[28px] border-[3px] ${border} bg-white p-7 ${tilt}`}>
+            <Link href={href} key={k} style={{ "--lift": k === "prod" ? "var(--color-teal)" : "var(--color-orange)", "--d": k === "prod" ? "0s" : ".12s" } as React.CSSProperties} className={`reveal lift ${k === "prod" ? "from-s" : "from-e"} group relative block rounded-[28px] border-[3px] ${border} bg-white p-7 ${tilt}`}>
               <span aria-hidden className={`absolute end-6 top-6 grid h-10 w-10 place-items-center rounded-full border-2 border-line text-lg font-black transition duration-300 ease-out group-hover:border-transparent group-hover:text-white ${text} ${k === "prod" ? "group-hover:bg-teal" : "group-hover:bg-orange"}`}><span className="transition-transform duration-300 ease-out group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5">→</span></span>
               <span className={`absolute -top-4 start-6 rounded-full ${bg} px-3.5 py-1.5 text-[13px] font-extrabold tracking-wider text-white`}>{t[k].tag}</span>
               <h2 className="mb-3 mt-2 pe-12 text-[24px] font-black leading-tight sm:text-[28px]">{t[k].title}</h2>
@@ -53,7 +53,7 @@ export default async function Home() {
       </section>
 
       {/* Numbers and the brands we made work for */}
-      <section className="reveal my-6 overflow-hidden rounded-[28px] bg-ink px-6 py-9 text-white md:px-10">
+      <section className="reveal band-zoom my-6 overflow-hidden rounded-[28px] bg-ink px-6 py-9 text-white md:px-10">
         <div className="grid items-center gap-8 md:grid-cols-[1.1fr_1.4fr]">
           <h2 className="text-[clamp(24px,3vw,34px)] font-black leading-tight">{t.heads.trust}</h2>
           <div className="grid grid-cols-3 gap-3">
