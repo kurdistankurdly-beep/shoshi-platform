@@ -44,7 +44,7 @@ export function Shell({
     </>
   );
   return (
-    <div dir={dir} className="grid min-h-screen md:grid-cols-[240px_1fr] print:block">
+    <div dir={dir} className="grid min-h-screen max-md:grid-rows-[auto_1fr] md:grid-cols-[240px_1fr] print:block">
       {/* Desktop sidebar */}
       <div className="hidden bg-ink md:block print:hidden">
       <aside className="app-side sticky top-0 flex h-screen flex-col overflow-y-auto p-4 pt-5 text-white">
@@ -114,6 +114,12 @@ export function PageHead({ title, sub, children }: { title: string; sub?: React.
   );
 }
 
+/** An empty list: a calm box with the three brand colours, so a blank screen still looks finished. */
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-xl border-2 border-dashed border-line p-6 text-center text-sm text-ink-2">{children}</p>;
+  return (
+    <div className="empty grid place-items-center gap-3 rounded-2xl border-2 border-dashed border-line px-6 py-8 text-center text-sm text-ink-2">
+      <span className="empty-mark" aria-hidden><i /><i /><i /></span>
+      <p>{children}</p>
+    </div>
+  );
 }

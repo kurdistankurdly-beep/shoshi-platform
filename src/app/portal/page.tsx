@@ -86,7 +86,7 @@ export default async function PortalHome() {
             {shoot ? (
               <p className="text-sm"><b>{dateIn(locale, shoot.start, { weekday: "long", day: "numeric", month: "long" })}</b> · <span className="num">{String(shoot.start.getHours()).padStart(2, "0")}:00</span><span className="block text-ink-2">{shoot.location}</span></p>
             ) : <p className="text-sm text-ink-2">{h.noShoot}</p>}
-            <Link href="/portal/shoots" className="btn-ghost btn-sm mt-3">{h.bookShoot}</Link>
+            <Link href="/portal/shoots" className="btn-o btn-sm mt-3">{h.bookShoot}</Link>
           </div>
           <div className="card">
             <div className="card-title">{h.packages}</div>

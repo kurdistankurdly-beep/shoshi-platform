@@ -1,18 +1,22 @@
 {
+  "id": "/",
   "name": "Shoshi",
   "short_name": "Shoshi",
-  "description": "Shoshi Production and Shoshi Dev: your projects, ideas, files and Studio editor.",
+  "description": "Shoshi Production and Shoshi Dev: your projects, content, files, invoices and Studio editor.",
   "start_url": "/portal",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#1f2428",
+  "categories": ["business", "productivity"],
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ],
   "shortcuts": [
-    { "name": "Shoshi Studio", "url": "/portal/studio" },
-    { "name": "Send an idea", "url": "/portal/ideas" },
-    { "name": "Team tasks", "url": "/admin/tasks" }
+    { "name": "Posts to approve", "short_name": "Approve", "url": "/portal/content", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Book a shoot", "short_name": "Shoot", "url": "/portal/shoots", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Shoshi Studio", "short_name": "Studio", "url": "/portal/studio", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Team tasks", "short_name": "Tasks", "url": "/admin/tasks", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
   ]
 }

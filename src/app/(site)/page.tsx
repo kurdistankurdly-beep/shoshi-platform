@@ -52,6 +52,20 @@ export default async function Home() {
         )}
       </section>
 
+      {/* How we work: four steps with a line that draws in as you scroll */}
+      <section className="py-10">
+        <h2 className="sec-h reveal mb-8 text-[34px] font-black">{t.heads.homeHow}</h2>
+        <ol className="side-steps relative grid gap-6 md:grid-cols-4" style={{ "--c": "var(--color-orange)" } as React.CSSProperties}>
+          {(t.heads.homeSteps as [string, string][]).map(([a, b], i) => (
+            <li key={a} className="reveal relative" style={{ "--d": `${i * 0.12}s` } as React.CSSProperties}>
+              <span className="side-dot relative z-[1] grid h-14 w-14 place-items-center rounded-2xl border-[3px] border-ink bg-white text-xl font-black shadow-[4px_4px_0_var(--color-yellow)]">{i + 1}</span>
+              <h3 className="mt-4 text-lg font-extrabold">{a}</h3>
+              <p className="mt-1 text-sm text-ink-2">{b}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       {/* Numbers and the brands we made work for */}
       <section className="reveal band-zoom my-6 overflow-hidden rounded-[28px] bg-ink px-6 py-9 text-white md:px-10">
         <div className="grid items-center gap-8 md:grid-cols-[1.1fr_1.4fr]">

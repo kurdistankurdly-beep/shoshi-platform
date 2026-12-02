@@ -19,7 +19,7 @@ export default async function Files() {
   return (
     <>
       <PageHead title={x.title} sub={x.sub}>
-        <form action={uploadClientFile} className="flex items-center gap-2">
+        <form action={uploadClientFile} className="flex flex-wrap items-start gap-2">
           <FileInput name="files" multiple className="max-w-56 text-sm" aria-label={x.upload} />
           <Submit pending={x.uploading}>{x.upload}</Submit>
         </form>
