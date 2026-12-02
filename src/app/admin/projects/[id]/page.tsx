@@ -29,7 +29,7 @@ export default async function AdminProject({ params }: { params: Promise<{ id: s
     where: { id },
     include: {
       client: true, manager: true, package: true,
-      files: { orderBy: { createdAt: "desc" } },
+      files: { include: { uploader: { select: { name: true } } }, orderBy: { createdAt: "desc" } },
       comments: { include: { author: true }, orderBy: { createdAt: "asc" } },
       tasks: { include: { project: true, assignee: true }, orderBy: [{ status: "asc" }, { dueAt: "asc" }] },
       timeLogs: { include: { user: true }, orderBy: { date: "desc" } },
@@ -43,6 +43,22 @@ export default async function AdminProject({ params }: { params: Promise<{ id: s
   const byPerson = new Map<string, number>();
   p.timeLogs.forEach((l) => byPerson.set(l.user.name, (byPerson.get(l.user.name) ?? 0) + l.minutes));
   const iso = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : "");
+  // Project timeline: everything that happened, newest first, built from what the project already holds.
+  type Ev = { at: Date; text: string; c: string };
+  const events: Ev[] = [
+    { at: p.createdAt, text: t("Project started"), c: "bg-ink" },
+    ...p.comments.map((c) => ({ at: c.createdAt, text: t("{name} commented", { name: c.author?.name ?? p.client.company }), c: "bg-teal" })),
+    ...p.files.map((f) => ({ at: f.createdAt, text: t("File added: {f}", { f: f.uploader ? `${f.name} · ${f.uploader.name}` : f.name }), c: "bg-yellow" })),
+    ...p.tasks.filter((x) => x.completedAt).map((x) => ({ at: x.completedAt as Date, text: t("{name} finished “{task}”", { name: x.assignee?.name ?? "", task: x.title }), c: "bg-good" })),
+    ...p.invoices.flatMap((i) => [{ at: i.issuedAt, text: t("Invoice {no} sent", { no: i.number }), c: "bg-orange" }, ...(i.paidAt ? [{ at: i.paidAt, text: t("Invoice {no} paid", { no: i.number }), c: "bg-good" }] : [])]),
+  ].sort((a, b) => b.at.getTime() - a.at.getTime());
+  const evRow = (e: Ev, i: number) => (
+    <li key={i} className="relative ps-6">
+      <span className={`absolute start-0 top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-white ${e.c}`} aria-hidden />
+      <span className="block text-sm font-semibold">{e.text}</span>
+      <span className="block text-xs text-ink-2">{L.dateTime(e.at)}</span>
+    </li>
+  );
 
   return (
     <>
@@ -86,6 +102,16 @@ export default async function AdminProject({ params }: { params: Promise<{ id: s
             <textarea name="checklist" className="input mt-2" placeholder={t("Checklist, one item per line (optional)")} aria-label={t("Checklist")} />
             <div className="mt-2"><Submit>{t("Add task")}</Submit></div>
           </form>
+          <div className="card" id="timeline">
+            <div className="card-title">{t("Project timeline")}</div>
+            <ol className="timeline relative grid gap-3">{events.slice(0, 8).map(evRow)}</ol>
+            {events.length > 8 && (
+              <details className="mt-3">
+                <summary className="cursor-pointer text-sm font-bold text-orange-d">{t("Show all ({n})", { n: events.length })}</summary>
+                <ol className="timeline relative mt-3 grid gap-3">{events.slice(8).map((e, i) => evRow(e, i + 8))}</ol>
+              </details>
+            )}
+          </div>
         </div>
         <div className="grid content-start gap-5">
           {money && (

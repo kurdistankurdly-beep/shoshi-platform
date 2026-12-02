@@ -491,3 +491,6 @@ html:not([lang="ckb"]):not([lang="ar"]) .fi-l[data-l="en"], html[lang="ckb"] .fi
 .empty-mark i:nth-child(2) { height: 26px; background: var(--color-orange); animation-delay: .08s; }
 .empty-mark i:nth-child(3) { height: 19px; background: var(--color-yellow); animation-delay: .16s; }
 @keyframes empty-rise { from { transform: scaleY(0); transform-origin: bottom; } to { transform: scaleY(1); transform-origin: bottom; } }
+
+/* Project timeline: a thin line joining the dots */
+.timeline::before { content: ""; position: absolute; inset-inline-start: 4px; top: 8px; bottom: 8px; width: 2px; border-radius: 1px; background: var(--color-line); }

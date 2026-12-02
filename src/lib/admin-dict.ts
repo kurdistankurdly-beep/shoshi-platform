@@ -1343,6 +1343,14 @@ const T: Record<string, [string, string]> = {
   "Results, one per line (120k views in 7 days)": ["ئەنجامەکان، هەر هێڵێک یەک دانە (120 هەزار بینین لە 7 ڕۆژدا)", "النتائج، نتيجة في كل سطر (120 ألف مشاهدة في 7 أيام)"],
   "Show on home page": ["پیشاندان لە پەڕەی سەرەکی", "إظهار في الصفحة الرئيسية"],
   "Remove": ["لابردن", "إزالة"],
+  "Project timeline": ["مێژووی پڕۆژە", "سجل المشروع"],
+  "Project started": ["پڕۆژەکە دەستی پێکرد", "بدأ المشروع"],
+  "{name} commented": ["{name} کۆمێنتی نووسی", "علّق {name}"],
+  "File added: {f}": ["فایل زیادکرا: {f}", "أُضيف ملف: {f}"],
+  "{name} finished “{task}”": ["{name} «{task}»ی تەواو کرد", "أنهى {name} «{task}»"],
+  "Invoice {no} sent": ["پسوولەی {no} نێردرا", "أُرسلت الفاتورة {no}"],
+  "Invoice {no} paid": ["پسوولەی {no} درا", "دُفعت الفاتورة {no}"],
+  "Show all ({n})": ["هەمووی پیشان بدە ({n})", "عرض الكل ({n})"],
 };
 
 export const ADMIN_KU: Dict = Object.fromEntries(Object.entries(T).map(([en, [ku]]) => [en, ku]));

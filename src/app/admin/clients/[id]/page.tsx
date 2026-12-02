@@ -10,7 +10,7 @@ import { Kpi } from "@/components/app/Charts";
 import { Submit } from "@/components/app/Submit";
 import { addSubscription, stopSubscription, updateClient } from "@/app/actions/admin";
 import { projectProfits } from "@/lib/finance";
-import { INVOICE_STATUS_LABEL, POST_STATUS_LABEL, PROJECT_STATUS_LABEL, SIDE_LABEL } from "@/lib/constants";
+import { INVOICE_STATUS_LABEL, POST_STATUS_LABEL, POST_STATUS_PILL, PROJECT_STATUS_LABEL, SIDE_LABEL } from "@/lib/constants";
 import { usd } from "@/lib/format";
 import { getAdminT } from "@/lib/admin-i18n";
 import { LoginCard } from "./LoginCard";
@@ -125,7 +125,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
             </div>
             <div className="card">
               <div className="card-title">{t("Posts this month")}</div>
-              {!c.contentPosts.length ? <p className="text-sm text-ink-2">{t("No content plan.")}</p> : c.contentPosts.slice(0, 6).map((p) => <div key={p.id} className="flex justify-between py-1 text-sm"><span>{p.title}</span><span className="text-xs text-ink-2">{t(POST_STATUS_LABEL[p.status])}</span></div>)}
+              {!c.contentPosts.length ? <p className="text-sm text-ink-2">{t("No content plan.")}</p> : c.contentPosts.slice(0, 6).map((p) => <div key={p.id} className="flex items-center justify-between gap-2 py-1 text-sm"><span className="min-w-0 truncate">{p.title}</span><span className={`${POST_STATUS_PILL[p.status]} shrink-0`}>{t(POST_STATUS_LABEL[p.status])}</span></div>)}
             </div>
           </div>
         </div>
@@ -158,16 +158,16 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           <form action={updateClient} className="card grid gap-2">
             <div className="card-title">{t("Details and notes")}</div>
             <input type="hidden" name="id" value={c.id} />
-            <input name="company" defaultValue={c.company} className="input" aria-label={t("Company or brand")} required />
-            <input name="contact" defaultValue={c.contact} className="input" aria-label={t("Contact person")} required />
+            <label className="grid gap-1 text-xs font-semibold text-ink-2">{t("Company or brand")} <input name="company" defaultValue={c.company} className="input text-sm font-normal text-ink" required /></label>
+            <label className="grid gap-1 text-xs font-semibold text-ink-2">{t("Contact person")} <input name="contact" defaultValue={c.contact} className="input text-sm font-normal text-ink" required /></label>
             <div className="grid grid-cols-2 gap-2">
-              <input name="phone" defaultValue={c.phone ?? ""} className="input" placeholder={t("Phone")} aria-label={t("Phone")} dir="ltr" />
-              <input name="email" defaultValue={c.email ?? ""} className="input" placeholder={t("Email")} aria-label={t("Email")} dir="ltr" />
-              <input name="city" defaultValue={c.city ?? ""} className="input" placeholder={t("City")} aria-label={t("City")} />
-              <input name="industry" defaultValue={c.industry ?? ""} className="input" placeholder={t("Industry")} aria-label={t("Industry")} />
+              <label className="grid gap-1 text-xs font-semibold text-ink-2">{t("Phone")} <input name="phone" defaultValue={c.phone ?? ""} className="input text-sm font-normal text-ink" dir="ltr" /></label>
+              <label className="grid gap-1 text-xs font-semibold text-ink-2">{t("Email")} <input name="email" defaultValue={c.email ?? ""} className="input text-sm font-normal text-ink" dir="ltr" /></label>
+              <label className="grid gap-1 text-xs font-semibold text-ink-2">{t("City")} <input name="city" defaultValue={c.city ?? ""} className="input text-sm font-normal text-ink" /></label>
+              <label className="grid gap-1 text-xs font-semibold text-ink-2">{t("Industry")} <input name="industry" defaultValue={c.industry ?? ""} className="input text-sm font-normal text-ink" /></label>
             </div>
-            <label className="text-xs font-semibold text-ink-2">{t("Loyalty points")} <input name="points" type="number" min={0} defaultValue={c.points} className="input mt-1" /></label>
-            <textarea name="notes" defaultValue={c.notes ?? ""} className="input min-h-24" placeholder={t("Private notes: likes, dislikes, best time to call…")} aria-label={t("Notes")} />
+            <label className="grid gap-1 text-xs font-semibold text-ink-2">{t("Loyalty points")} <input name="points" type="number" min={0} defaultValue={c.points} className="input text-sm font-normal text-ink" /></label>
+            <label className="grid gap-1 text-xs font-semibold text-ink-2">{t("Notes")} <textarea name="notes" defaultValue={c.notes ?? ""} className="input min-h-24 text-sm font-normal text-ink" placeholder={t("Private notes: likes, dislikes, best time to call…")} /></label>
             <Submit className="btn-d btn-sm justify-self-start">{t("Save")}</Submit>
             <p className="text-xs text-ink-2">{t("{n} files", { n: c._count.files })} · <Link className="text-teal-d" href={`/admin/search?q=${encodeURIComponent(c.company)}`}>{t("search everything")}</Link></p>
           </form>
