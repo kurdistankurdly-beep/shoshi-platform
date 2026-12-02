@@ -5,6 +5,7 @@ import { ContactForm } from "./ContactForm";
 import { CONTACT, shoshiWhatsApp } from "@/lib/contact";
 import { PageHead } from "@/components/site/PageHead";
 import { Faq } from "@/components/site/Faq";
+import { OpenNow } from "@/components/site/OpenNow";
 
 const I = { pin: "M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z", clock: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.4 3.5 2.1-.9 1.5L11 13V7h2z", mail: "M3 5h18v14H3zm2 2v.5l7 4.5 7-4.5V7l-7 4.5z" };
 const Ico = ({ d, c }: { d: string; c: string }) => <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${c}`}><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden><path d={d} /></svg></span>;
@@ -35,7 +36,7 @@ export default async function Contact() {
         <div style={{ "--d": ".2s" } as React.CSSProperties} className="reveal grid gap-4 rounded-[28px] border-2 border-line bg-white p-6">
           <h2 className="text-lg font-black">{m.visit}</h2>
           <div className="flex items-center gap-3"><Ico d={I.pin} c="bg-teal-l text-teal-d" /><p className="font-semibold">{m.address}</p></div>
-          <div className="flex items-center gap-3"><Ico d={I.clock} c="bg-orange-l text-orange-d" /><p className="text-ink-2">{m.hours}</p></div>
+          <div className="flex items-center gap-3"><Ico d={I.clock} c="bg-orange-l text-orange-d" /><div><p className="text-ink-2">{m.hours}</p><OpenNow open={m.openNow} closed={m.closedNow} /></div></div>
           <div className="flex items-center gap-3"><Ico d={I.mail} c="bg-yellow-l text-[#8a6a0a]" /><a className="font-semibold text-teal-d hover:underline" dir="ltr" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></div>
         </div>
       </aside>

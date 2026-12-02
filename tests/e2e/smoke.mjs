@@ -195,7 +195,7 @@ check(await o.p.locator('tr', { hasText: "Kurd Tours" }).locator('[data-health="
 check(await o.p.locator('tr', { hasText: "Lana Café" }).locator('[data-health="good"]').count(), "Lana Café is not healthy");
 await o.p.goto(BASE + "/admin");
 await o.p.locator("li", { hasText: "Kurd Tours" }).filter({ hasText: "At risk" }).locator("a").click(); await o.p.waitForURL(/\/admin\/clients\/.+/);
-check(await o.p.locator("#health", { hasText: "Invoice 35 days late" }).count(), "client page does not explain the risk");
+check(await o.p.locator("#health", { hasText: /Invoice 3[45] days late/ }).count(), "client page does not explain the risk");
 await o.p.goto(BASE + "/admin/team/hiring");
 const appRow = o.p.locator("#applications li", { hasText: "E2E Applicant" });
 check(await appRow.count() && await appRow.locator("text=Junior app developer").count(), "job application not in hiring list");

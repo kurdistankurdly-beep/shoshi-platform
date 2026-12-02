@@ -9,7 +9,7 @@ import { DailyChecklist } from "@/components/app/DailyChecklist";
 import { Submit } from "@/components/app/Submit";
 import { logTime } from "@/app/actions/admin";
 import { monthly, projectProfits } from "@/lib/finance";
-import { DAILY_CHECKLIST, ROLE_LABEL } from "@/lib/constants";
+import { DAILY_CHECKLIST, POST_STATUS_LABEL, POST_STATUS_PILL, ROLE_LABEL } from "@/lib/constants";
 import { usd } from "@/lib/format";
 import { getAdminT } from "@/lib/admin-i18n";
 import { clientsHealth } from "@/lib/health-data";
@@ -71,6 +71,7 @@ export default async function AdminHome() {
     const riskIds = [...health.entries()].filter(([, h]) => h.level === "risk").map(([id]) => id);
     const riskClients = riskIds.length ? await db.client.findMany({ where: { id: { in: riskIds } }, select: { id: true, company: true } }) : [];
     const calls = await db.lead.findMany({ where: { callAt: { gte: now, lt: in2 }, stage: { notIn: ["WON", "LOST"] } }, orderBy: { callAt: "asc" }, select: { id: true, name: true, phone: true, callAt: true } });
+    const nextPosts = await db.contentPost.findMany({ where: { status: { not: "PUBLISHED" }, date: { gte: startToday } }, include: { client: { select: { company: true } } }, orderBy: { date: "asc" }, take: 3 });
     const when = (d: Date) => `${d.toDateString() === now.toDateString() ? t("Today") : L.weekday(d)} ${L.time(d)}`;
     const [prev, cur] = rows;
     const over = profits.filter((p) => p.overBudget && p.status !== "DELIVERED");
@@ -115,6 +116,17 @@ export default async function AdminHome() {
             <div className="num text-4xl font-black">{postsWaiting}</div>
             <p className="text-sm text-ink-2">{t("posts waiting for the client's OK")}</p>
             {postsAtRisk.length > 0 && <p className="mt-2 text-sm font-semibold text-orange-d">{t("{n} due in 3 days and not ready", { n: postsAtRisk.length })}</p>}
+            {nextPosts.length > 0 && (
+              <ul className="mt-4 grid gap-2 border-t border-line pt-3 text-sm">
+                {nextPosts.map((x) => (
+                  <li key={x.id} className="flex min-w-0 items-center gap-2">
+                    <b className="num shrink-0 whitespace-nowrap text-xs text-ink-2">{when(x.date)}</b>
+                    <span className="min-w-0 flex-1 truncate"><b>{x.title}</b> <span className="text-ink-2">· {x.client.company}</span></span>
+                    <span className={`${POST_STATUS_PILL[x.status]} shrink-0`}>{t(POST_STATUS_LABEL[x.status])}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </Link>
           <div className="card">
             <div className="card-title">{t("Needs attention")}</div>

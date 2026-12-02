@@ -437,3 +437,29 @@ button[aria-busy="true"] { cursor: progress; opacity: .65; }
   .vf-label b { animation: none; }
   .code-line { clip-path: none; }
 }
+
+/* Office and portal tables on a phone: each row becomes a small card, every value with its column name */
+@media (max-width: 639px) {
+  table[data-cards], table[data-cards] tbody, table[data-cards] tfoot { display: block; width: 100%; }
+  table[data-cards] thead { display: none; }
+  table[data-cards] tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; padding: 14px 2px; border-bottom: 1px solid var(--color-line); }
+  table[data-cards] tbody tr:last-child { border-bottom: 0; }
+  table[data-cards] tfoot tr { border-top: 2px solid var(--color-line); border-bottom: 0; }
+  table[data-cards] td { display: block; min-width: 0; padding: 0; border: 0; text-align: start; white-space: normal; }
+  table[data-cards] td::before { content: attr(data-label); display: block; margin-bottom: 2px; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--color-ink-2); }
+  table[data-cards] td:not([data-label])::before, table[data-cards] td:first-child::before { display: none; }
+  table[data-cards] td:first-child, table[data-cards] td[colspan], table[data-cards] td:not([data-label]) { grid-column: 1 / -1; }
+  table[data-cards] td:first-child { font-size: 15px; }
+  table[data-cards] td:empty { display: none; }
+}
+
+/* Contact: live "open now / closed now" line under the opening hours */
+.open-now { margin-top: 4px; display: flex; align-items: flex-start; gap: 7px; font-size: 13px; font-weight: 700; line-height: 1.45; }
+.open-now[hidden] { display: none; }
+.open-now i { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--color-ink-2); }
+.open-now[data-open="1"] { color: var(--color-good); }
+.open-now[data-open="1"] i { background: var(--color-good); box-shadow: 0 0 0 0 rgb(46 158 98 / .5); animation: open-ping 2s ease-out infinite; }
+.open-now[data-open="0"] { color: var(--color-ink-2); }
+.open-now[data-open="1"] .off, .open-now[data-open="0"] .on, .open-now:not([data-open]) .off { display: none; }
+@keyframes open-ping { 70% { box-shadow: 0 0 0 7px rgb(46 158 98 / 0); } 100% { box-shadow: 0 0 0 0 rgb(46 158 98 / 0); } }
+@media (prefers-reduced-motion: reduce) { .open-now i { animation: none !important; } }
